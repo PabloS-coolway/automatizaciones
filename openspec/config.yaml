@@ -1,0 +1,69 @@
+# coolway-sdd: v2
+# Configuración de OpenSpec con la capa Coolway. La genera /sdd:iniciar y la pone al día /sdd:actualizar.
+# - Lo marcado «Coolway» es común a todos los repos: no lo edites aquí, cámbialo en PabloS-coolway/coolway-sdd.
+# - Lo marcado «Este repo» es de este proyecto: edítalo libremente (actualizar lo respeta).
+schema: spec-driven
+
+context: |
+  ## Coolway (común)
+  Grupo Yorga / Coolway: marca de calzado con tiendas Shopify por país (EU, US, CL, MX, AU, AE…), cada una con su
+  moneda, y herramientas internas propias. Los cambios los pide el negocio (marketing, atención al cliente,
+  operaciones, dirección) y se gestionan en Tareas Yorga (https://tareas-yorga-ewv2n.ondigitalocean.app) con una
+  clave de tarea, p. ej. COOL-212.
+  - Idioma: todo en español (artefactos, código, comentarios, commits, PR). Mantén en inglés solo los
+    encabezados estructurales de OpenSpec y las palabras SHALL/MUST.
+  - Cada cambio nace de una tarea: el nombre del cambio empieza por su clave en minúsculas (cool-212-…) y la
+    rama, los commits y el PR llevan la clave (COOL-212) para que Tareas los enlace.
+  - Quien lee las propuestas no siempre es técnico: el porqué y los criterios de aceptación en lenguaje de
+    negocio, sin jerga; lo técnico va en design.md.
+  - main se despliega sola en muchos repos: nada llega a main sin PR revisado por Pablo.
+  - Shopify: los metafields se definen POR TIENDA (la misma función puede tener otra clave en cada una); una
+    moneda por tienda (no sumar importes de tiendas distintas); lo que se toca en el admin de una tienda no
+    pasa solo a las demás.
+
+  ## Este repo
+  Plataforma de automatizaciones del Grupo Yorga. La principal es Etiquetas: a partir de un pedido de compra de SAP
+  (PDF) genera el fichero de etiquetas usando el maestro de códigos (EAN13, UPC, CODE128) que vive en Postgres;
+  la usa Silvia (operaciones). También RRHH (empleados, permisos, festivos por sociedad/zona/convenio) y un MCP de
+  solo lectura del maestro para el agente de consulta Yorgi.
+  - Stack: monorepo npm workspaces + Turborepo. apps/etiquetas-coolway-api (NestJS hexagonal + Prisma/Postgres),
+    apps/etiquetas-coolway-web (React + Vite + react-bootstrap), packages/contracts (@yorga/contracts, DTOs API↔web).
+  - Pruebas: `npm test` (jest en la API, vitest en la web), `npm run typecheck`, `npm run build`. Arranque local:
+    `npm run setup` (Postgres en Docker :5544) y `npm run dev` (API :3000, web :5173). Requiere `pdftotext` (poppler-utils).
+  - Despliegue: DigitalOcean App Platform (.do/app.yaml): `main` se despliega sola (deploy_on_push); migraciones
+    automáticas al arrancar la API.
+  - Secretos: variables de entorno en DigitalOcean (DATABASE_URL, JWT_SECRET, MCP_TOKENS, ADMIN_*); en local
+    apps/etiquetas-coolway-api/.env (ignorado). Estado y traspaso: ESTADO.md; diseño: diseño/iniciativas/REQ-XXX/.
+
+rules:
+  proposal:
+    - "Coolway: empieza con una línea «Tarea: <CLAVE> — <título>» con el enlace a la tarea en Tareas Yorga."
+    - "Coolway: incluye una sección «Criterios de aceptación» con 3–7 frases que el negocio pueda comprobar sin leer código (qué ve o qué pasa, en qué tienda o mercado)."
+    - "Coolway: incluye «Fuera de alcance» con lo que se ha decidido NO hacer."
+    - "Coolway: en Impact, nombra las tiendas, mercados o herramientas afectadas y quién lo notará (clientes, atención al cliente, marketing…)."
+  specs:
+    - "Coolway: los escenarios usan casos reales del negocio (tienda, mercado, moneda, método de pago, producto) en vez de ejemplos genéricos."
+    - "Los escenarios usan pedidos, modelos, colores y referencias reales del maestro (p. ej. GOAL NAV 8643956, pedido 4603418)."
+  design:
+    - "Coolway: incluye «Despliegue y vuelta atrás»: cómo se pone en producción, en qué orden si hay varios repos o tiendas, y cómo se deshace si algo va mal."
+    - "Coolway: si hay datos o secretos, di dónde viven (variables de entorno en DigitalOcean, .env ignorado en local) y nunca los pongas en el repo."
+    - "Los códigos de barras NUNCA se inventan: el maestro es la única autoridad; lo que falte se reporta como faltante."
+    - "Cuadre obligatorio: los pares del fichero de etiquetas cuadran con los del pedido."
+  tasks:
+    - "Un BUG registra síntoma, causa raíz y test de regresión, y se rompe el código a propósito para ver el test en rojo antes de darlo por arreglado."
+    - "Coolway: la primera tarea es crear la rama con la clave (feat/<CLAVE>-<descripcion> o fix/<CLAVE>-<descripcion>)."
+    - "Coolway: cada tarea dice cómo se verifica (test, comando, comprobación en preview o en la tienda)."
+    - "Coolway: el último grupo es «Verificación con el negocio»: comprobar cada criterio de aceptación de la propuesta y dejar el resultado en la tarea de Tareas Yorga."
+    - "Coolway: si algún criterio solo se puede comprobar en producción (caso B), las tareas de despliegue y verificación van después de una tarea «Merge del PR» y lo dicen."
+
+operations:
+  apply:
+    guidance:
+      - "Coolway: trabaja en la rama con la clave de la tarea, nunca en main; commits pequeños con la clave en el mensaje."
+      - "Coolway: antes de cada commit, pasa las comprobaciones del repo (tests, typecheck, lint) y no sigas en rojo."
+      - "Coolway: no despliegues a producción ni toques el admin de una tienda en vivo sin OK explícito de Pablo."
+      - "Coolway: lo que se despliega sale siempre de main, nunca de una rama: si para verificar hay que desplegar (caso B), primero se mergea el PR."
+  archive:
+    guidance:
+      - "Coolway: archiva solo con todas las tareas hechas y los criterios de aceptación verificados. Caso A (se pueden verificar antes del merge: tests, preview, entorno de pruebas): archiva en la MISMA rama y PR, como último paso antes del merge. Caso B (solo se pueden verificar en producción): el PR se mergea con el cambio abierto, se despliega desde main y se archiva después en un PR corto."
+      - "Coolway: al archivar, resume en la tarea de Tareas Yorga qué especificaciones quedaron vivas; se mueve a completada cuando el PR se mergea."
