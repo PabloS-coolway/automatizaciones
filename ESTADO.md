@@ -1,7 +1,7 @@
 # Estado del proyecto · dónde vamos y qué sigue
 
 > Documento de traspaso. Si retomas el trabajo (o cambias de ordenador), **empieza por aquí**.
-> Última actualización: **2026-09-14** (desplegado REQ-012 RRHH Fase 2 + Guía de uso + rediseño visual). Historial detallado en [`CHANGELOG.md`](CHANGELOG.md).
+> Última actualización: **2026-12-01** (AUTO-46 Fase A en rama: control de jornada en la API). Antes: 2026-09-14, desplegado REQ-012 RRHH Fase 2. Historial detallado en [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Arranque en un ordenador nuevo
 
@@ -35,6 +35,17 @@ leer los PDFs de SAP).
 
 > No hace falta que te acuerdes: **`npm run setup` los comprueba** (preflight) y aborta diciéndote qué
 > falta y cómo instalarlo. `pdftotext` es dependencia **de sistema**, no de npm: `sudo apt-get install -y poppler-utils`.
+
+## En curso · AUTO-46 app de fichaje con cuadrantes (rama `feat/AUTO-46-app-fichaje`)
+
+Cambio SDD en `openspec/changes/auto-46-app-fichaje-cuadrantes/` (tareas en su `tasks.md`). Se entrega en 3 PRs:
+- **Fase A (API + datos)** — hecha en la rama: zona horaria por tienda con historial y congelada en cada fichaje,
+  horario de tienda, límites de convenio, cuadrantes, control de jornada al fichar, tablet con PIN, rutas del panel.
+  Migración aditiva `20261201111742_auto46_fichaje_cuadrantes`. Nada cambia hasta activar el control.
+- **Fase B (panel)** y **Fase C (app `/fichar`, nuevo `static_site` en DO)** — pendientes.
+- Probar en local con su propia base: `CREATE DATABASE coolway_auto46` en el Postgres de Docker y `DATABASE_URL`
+  apuntando a ella; la integración contra Postgres se ejecuta con `RRHH_IT_DATABASE_URL`.
+- Antes de activar el bloqueo en tiendas: que RRHH/asesoría lo valide (el registro debe reflejar la jornada real).
 
 ## Resumen en una línea
 
