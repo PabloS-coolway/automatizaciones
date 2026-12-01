@@ -87,6 +87,7 @@ export interface DiaJornada {
 /** Detalle de un día para la revisión de RRHH: cada marcaje con si está anulado, + minutos efectivos. */
 export interface DiaDetalle {
   fecha: string;
+  zona: string;
   minutosTrabajados: number;
   entradas: { row: TimeEntryRow; anulado: boolean }[];
 }
@@ -323,6 +324,7 @@ export class FichajeService {
     const efectivos = fichajesEfectivos(crudos);
     return {
       fecha: ymd,
+      zona,
       minutosTrabajados: minutosTrabajados(efectivos, ultimoInstante(efectivos, desde)),
       entradas: rows.map((row) => ({ row, anulado: estaAnulado(row.id, crudos) })),
     };

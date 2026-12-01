@@ -7,7 +7,7 @@ import { gestionaPlantilla } from '../domain/rrhh-org';
 import { claveDiaEn, esYmd, esZonaValida, instanteDe, lunesDe, sumarDias, ZONA_POR_DEFECTO } from '../domain/zona-horaria';
 import { FichajeError } from './fichaje.service';
 import { HorarioTiendaRow, JORNADA_ADMIN_REPOSITORY, JornadaAdminRepository } from './jornada-admin.port';
-import { JORNADA_REPOSITORY, JornadaRepository, TurnoRow } from './jornada.port';
+import { controlActivo, JORNADA_REPOSITORY, JornadaRepository, TurnoRow } from './jornada.port';
 import { EmployeeRow } from './ports';
 import { RRHH_ACTIVITY_RECORDER, RrhhActivityRecorder } from './rrhh-activity.port';
 import { RrhhService } from './rrhh.service';
@@ -18,6 +18,9 @@ export interface PersonaCuadrante {
   minutosSemanaCorresponden: number;
   turnos: TurnoRow[];
   excepciones: { fecha: string; motivo: string }[];
+  controlJornada: boolean | null;
+  controlEfectivo: boolean;
+  tienePin: boolean;
 }
 
 export type ResultadoTurno = { ok: true; turno: TurnoRow | null } | { ok: false; motivos: string[] };
@@ -214,10 +217,11 @@ export class JornadaPanelService {
     if (centerId != null) personas = personas.filter((p) => p.centerId === centerId);
     const ids = personas.map((p) => p.id);
     const domingo = sumarDias(lunes, 6);
-    const [turnos, excepciones, configs] = await Promise.all([
+    const [turnos, excepciones, configs, pins] = await Promise.all([
       this.admin.turnosDe(ids, lunes, domingo),
       this.admin.excepcionesJornadaDe(ids, lunes, domingo),
       Promise.all(ids.map((id) => this.jornada.config(id))),
+      Promise.all(ids.map((id) => this.jornada.datosPin(id))),
     ]);
     return {
       lunes,
@@ -226,6 +230,9 @@ export class JornadaPanelService {
         minutosSemanaCorresponden: resolverLimites(configs[i]?.convenio ?? null, p.weeklyMinutes).minSemana,
         turnos: turnos.filter((t) => t.employeeId === p.id),
         excepciones: excepciones.filter((e) => e.employeeId === p.id).map(({ fecha, motivo }) => ({ fecha, motivo })),
+        controlJornada: configs[i]?.controlEmpleado ?? null,
+        controlEfectivo: controlActivo(configs[i] ?? null),
+        tienePin: Boolean(pins[i]?.pinHash),
       })),
     };
   }

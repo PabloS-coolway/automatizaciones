@@ -7,6 +7,7 @@ import { useRrhh } from '../rrhh/RrhhContext';
 import { formatearMinutos } from '../../domain/fichaje-csv';
 import { MiMesFichajes } from './personas/MiMesFichajes';
 import { Skeleton, SkeletonLines } from '../components/Skeleton';
+import { etiquetaZona, horaFichaje } from '../../domain/jornada';
 
 const ICONO: Record<Marcaje, JSX.Element> = {
   IN: <BoxArrowInRight />,
@@ -24,8 +25,10 @@ type Ubicacion = { latitude: number; longitude: number; accuracy: number };
 type GeoEstado = 'idle' | 'cargando' | 'ok' | 'no';
 
 /** Hora local HH:MM de un ISO. */
-function hora(iso: string): string {
-  return new Date(iso).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+/** AUTO-46 · Hora de un fichaje en la zona con la que se registró (y la zona, si no es la peninsular). */
+function hora(e: { at: string; timeZone?: string | null }): string {
+  const z = e.timeZone && e.timeZone !== 'Europe/Madrid' ? ` (${etiquetaZona(e.timeZone)})` : '';
+  return `${horaFichaje(e)}${z}`;
 }
 
 /** Desde móvil (puntero grueso) marcamos el origen como MOBILE; si no, WEB. Es sólo informativo. */
@@ -213,7 +216,7 @@ export function FicharPage() {
                   {jornada.fichajes.map((e) => (
                     <li key={e.id} className="d-flex justify-content-between align-items-center py-1 border-bottom">
                       <span className="d-inline-flex align-items-center gap-2">{ICONO[e.kind]} {MARCAJE_LABELS[e.kind]}</span>
-                      <span className="text-secondary">{hora(e.at)}</span>
+                      <span className="text-secondary">{hora(e)}</span>
                     </li>
                   ))}
                 </ul>

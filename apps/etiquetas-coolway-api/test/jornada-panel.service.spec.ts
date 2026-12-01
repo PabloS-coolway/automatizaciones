@@ -68,6 +68,7 @@ function montar(festivos: Record<string, string> = {}) {
     },
     apertura: async (_c: number, fecha: string) => ({ semanal: partido, excepcion: null, festivo: festivos[fecha] ?? null }),
     guardarPin: async () => undefined,
+    datosPin: async () => null,
   } as unknown as JornadaRepository;
   /** Rama visible: RRHH ve a todos; un encargado, a sí mismo y a quien depende de él. */
   const servicioRrhh = {

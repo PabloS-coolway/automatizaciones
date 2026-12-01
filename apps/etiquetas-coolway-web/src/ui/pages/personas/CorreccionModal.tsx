@@ -4,9 +4,12 @@ import { GeoAlt } from 'react-bootstrap-icons';
 import { MARCAJE_LABELS, MARCAJES, type DiaDetalleFichajeDto, type Marcaje } from '@yorga/contracts';
 import { rrhhGateway } from '../../composition';
 import { formatearMinutos } from '../../../domain/fichaje-csv';
+import { etiquetaZona, horaFichaje, isoDeHoraLocal } from '../../../domain/jornada';
 
-function hora(iso: string): string {
-  return new Date(iso).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+/** AUTO-46 · Hora de un fichaje en la zona con la que se registró (y la zona, si no es la peninsular). */
+function hora(e: { at: string; timeZone?: string | null }): string {
+  const z = e.timeZone && e.timeZone !== 'Europe/Madrid' ? ` (${etiquetaZona(e.timeZone)})` : '';
+  return `${horaFichaje(e)}${z}`;
 }
 
 /**
@@ -60,7 +63,9 @@ export function CorreccionModal({
     setBusy(true);
     setError('');
     try {
-      const at = new Date(`${fecha}T${nuevaHora}:00`).toISOString();
+      // AUTO-46 · La hora se teclea en la zona del trabajador (su tienda), no en la del navegador.
+      const at = isoDeHoraLocal(fecha, nuevaHora, dia?.zona ?? 'Europe/Madrid');
+      if (!at) throw new Error('Esa hora no existe ese día (cambio de hora).');
       setDia(await rrhhGateway.corregirFichaje(employeeId, { action: 'ADD', kind: nuevoKind, at }));
       onCorregido();
     } catch (err) {
@@ -94,7 +99,7 @@ export function CorreccionModal({
                 return (
                   <li key={e.id} className="d-flex align-items-center gap-2 py-1 border-bottom">
                     <span className={`flex-grow-1 ${e.anulado ? 'text-decoration-line-through text-secondary' : ''}`}>
-                      {esVoid ? <em className="text-secondary">anulación</em> : MARCAJE_LABELS[e.kind as Marcaje]} · {hora(e.at)}
+                      {esVoid ? <em className="text-secondary">anulación</em> : MARCAJE_LABELS[e.kind as Marcaje]} · {hora(e)}
                       {e.actorEmail && <Badge bg="info-subtle" text="info" className="ms-2">corrección</Badge>}
                       {e.anulado && <Badge bg="secondary-subtle" text="secondary" className="ms-2">anulado</Badge>}
                       {e.latitude != null && e.longitude != null && (
@@ -125,6 +130,7 @@ export function CorreccionModal({
               <div>
                 <Form.Label className="small mb-1">Hora</Form.Label>
                 <Form.Control type="time" value={nuevaHora} onChange={(ev) => setNuevaHora(ev.target.value)} size="sm" required />
+                {dia?.zona && dia.zona !== 'Europe/Madrid' && <Form.Text className="text-nowrap">en {etiquetaZona(dia.zona)}</Form.Text>}
               </div>
               <Button size="sm" type="submit" className="btn-brand" disabled={busy}>
                 {busy ? <Spinner as="span" size="sm" animation="border" /> : 'Añadir'}

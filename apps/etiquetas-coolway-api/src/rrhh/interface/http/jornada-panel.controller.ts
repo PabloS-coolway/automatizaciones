@@ -161,6 +161,9 @@ export class JornadaPanelController {
         minutosSemanaCorresponden: p.minutosSemanaCorresponden,
         turnos: p.turnos.map(toTurnoDto),
         excepciones: p.excepciones,
+        controlJornada: p.controlJornada,
+        controlEfectivo: p.controlEfectivo,
+        tienePin: p.tienePin,
       })),
     };
   }

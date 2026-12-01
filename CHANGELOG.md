@@ -3,6 +3,30 @@
 Registro de avances del proyecto de automatizaciones de Yorga.
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es/).
 
+## [2026-12-01] AUTO-46 · Fase B · Pantallas del panel para el control de jornada (rama `feat/AUTO-46-panel-jornada`)
+
+### Añadido
+- Personas › **Cuadrante**: semana × personas de la rama visible; se pulsa una celda para poner entrada, salida y
+  descanso (o libre); si no cabe, el motivo de la API sale en la propia celda. «Copiar a la semana siguiente».
+  Columna «Control» (como la tienda / sí / no) y «Asignar PIN» para RRHH; excepción del día desde la celda.
+- Personas › **Horarios y tablets**: horario semanal (dos tramos), excepciones por fecha, zona horaria con
+  historial y fecha de efecto, control de jornada de la tienda y tablets (enlace de un solo uso). El encargado ve
+  su tienda. Debajo, para RRHH, los **límites de jornada por convenio**.
+- Control de fichajes: incidencias «siguen trabajando pasado su turno» aparte y botón «abrir excepción» para hoy.
+- Guía de uso: secciones 5–8 de Personas (cuadrante, horarios y tablets, control/excepciones/PIN, límites).
+
+### Cambiado
+- Cada fichaje se pinta en la zona con la que se registró (un fichaje de Canarias se ve a las 10:00 aunque lo mire
+  RRHH desde Valencia). Al corregir, la hora tecleada se interpreta en la zona del trabajador (la API devuelve
+  `zona` en el detalle del día), no en la del navegador.
+- `vite.config.ts`: el proxy de `/api` admite `API_PORT` (para probar contra una API de otro worktree).
+
+### Verificado
+- 114 tests de la web (nuevos: ayudas de jornada, Cuadrante, Horarios y tablets) y 573 de la API en verde.
+- Navegador real (Playwright en Docker) contra la API local: cuadrante con datos, turno rechazado con su motivo
+  («La tienda está cerrada ese día»), horarios/zona/tablets/límites, control de fichajes y guía, sin errores en
+  consola.
+
 ## [2026-12-01] AUTO-46 · Fase A · Control de jornada en la API: zona horaria, cuadrantes, límites y tablet (rama `feat/AUTO-46-app-fichaje`)
 
 Cambio SDD `openspec/changes/auto-46-app-fichaje-cuadrantes/`. Esta fase es solo API + datos: **no cambia nada para

@@ -9,6 +9,7 @@ import { HttpPodaGateway } from '../infrastructure/http-poda-gateway';
 import { HttpSurtidosGateway } from '../infrastructure/http-surtidos-gateway';
 import { HttpRrhhGateway } from '../infrastructure/http-rrhh-gateway';
 import { HttpActividadGateway } from '../infrastructure/http-actividad-gateway';
+import { HttpJornadaGateway } from '../infrastructure/http-jornada-gateway';
 
 /** Raíz de composición: instancia los adapters concretos para los puertos. */
 export const gateway = new HttpLabelsGateway();
@@ -22,3 +23,4 @@ export const podaGateway = new HttpPodaGateway();
 export const surtidosGateway = new HttpSurtidosGateway();
 export const rrhhGateway = new HttpRrhhGateway();
 export const actividadGateway = new HttpActividadGateway();
+export const jornadaGateway = new HttpJornadaGateway();

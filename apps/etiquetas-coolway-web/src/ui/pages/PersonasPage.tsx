@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import { Alert, Badge, Button, Card, Form, Modal, Nav, Spinner } from 'react-bootstrap';
-import { Diagram3, Download, PencilSquare, PersonDash, PersonCheck, PlusLg, Building, ClockHistory, ListUl, Search, FileEarmarkArrowUp, Collection } from 'react-bootstrap-icons';
+import { Diagram3, Download, PencilSquare, PersonDash, PersonCheck, PlusLg, Building, ClockHistory, ListUl, Search, FileEarmarkArrowUp, Collection, CalendarWeek, Shop } from 'react-bootstrap-icons';
 import {
   RRHH_ROLE_LABELS,
   RRHH_ROLES,
@@ -20,12 +20,15 @@ import { EstructuraManager } from './personas/EstructuraManager';
 import { MaestrosRrhhManager } from './personas/MaestrosRrhhManager';
 import { PanelFichajes } from './personas/PanelFichajes';
 import { ActividadRrhh } from './personas/ActividadRrhh';
+import { CuadranteSemana } from './personas/CuadranteSemana';
+import { JornadaTiendas } from './personas/JornadaTiendas';
+import { LimitesConvenios } from './personas/LimitesConvenios';
 import { Skeleton, SkeletonTable } from '../components/Skeleton';
 import { plantillaACsv } from '../../domain/plantilla-csv';
 import { ImportFichasModal } from './ImportFichasModal';
 
 const VACIO = { email: '', fullName: '', rrhhRole: 'EMPLEADO' as RrhhRole, position: '', managerId: '', centerId: '', departmentId: '', weeklyHours: '', annualLeaveDays: '', birthDate: '', hideBirthday: false, fichajeDesde: '', companyId: '', employeeCode: '', dni: '', categoriaId: '', contractTypeId: '', seccionId: '', fechaAntiguedad: '' };
-type Vista = 'plantilla' | 'organigrama' | 'fichajes' | 'estructura' | 'maestros' | 'actividad';
+type Vista = 'plantilla' | 'organigrama' | 'fichajes' | 'cuadrante' | 'jornada' | 'estructura' | 'maestros' | 'actividad';
 
 /**
  * REQ-008 · Personas. El empleado ve su ficha y (según su rol RRHH) la plantilla que le corresponde. RRHH/Admin
@@ -48,6 +51,10 @@ export function PersonasPage() {
   const [notice, setNotice] = useState('');
   const [vista, setVista] = useState<Vista>('plantilla');
   const [buscar, setBuscar] = useState('');
+  // AUTO-46 · Tiendas para el cuadrante y los horarios: RRHH/Admin, todas; un encargado, las de su equipo visible.
+  const centrosJornada: CenterDto[] = puedeGestionar
+    ? centros
+    : Array.from(new Map(empleados.filter((e) => e.centerId != null).map((e) => [e.centerId!, { id: e.centerId!, name: e.center ?? `Tienda ${e.centerId}`, brand: e.brand ?? '', employees: 0 } as CenterDto])).values());
 
   const [abierto, setAbierto] = useState(false);
   const [editId, setEditId] = useState<number | null>(null);
@@ -356,6 +363,12 @@ export function PersonasPage() {
             {employee.rrhhRole !== 'EMPLEADO' && (
               <Nav.Item><Nav.Link eventKey="fichajes"><ClockHistory className="me-1" />Control de fichajes</Nav.Link></Nav.Item>
             )}
+            {employee.rrhhRole !== 'EMPLEADO' && (
+              <Nav.Item><Nav.Link eventKey="cuadrante"><CalendarWeek className="me-1" />Cuadrante</Nav.Link></Nav.Item>
+            )}
+            {(puedeGestionar || (employee.rrhhRole === 'MANAGER' && employee.centerId != null)) && (
+              <Nav.Item><Nav.Link eventKey="jornada"><Shop className="me-1" />Horarios y tablets</Nav.Link></Nav.Item>
+            )}
             {puedeGestionar && (
               <Nav.Item><Nav.Link eventKey="estructura"><Building className="me-1" />Centros y departamentos</Nav.Link></Nav.Item>
             )}
@@ -403,6 +416,17 @@ export function PersonasPage() {
           )}
 
           {vista === 'fichajes' && employee.rrhhRole !== 'EMPLEADO' && <PanelFichajes />}
+
+          {vista === 'cuadrante' && employee.rrhhRole !== 'EMPLEADO' && (
+            <CuadranteSemana centros={centrosJornada} rol={employee.rrhhRole} miId={employee.id} />
+          )}
+
+          {vista === 'jornada' && (puedeGestionar || employee.rrhhRole === 'MANAGER') && (
+            <div className="d-flex flex-column gap-4">
+              <JornadaTiendas centros={centrosJornada} puedeGestionar={puedeGestionar} miCentroId={employee.centerId} />
+              {puedeGestionar && <LimitesConvenios />}
+            </div>
+          )}
 
           {vista === 'estructura' && puedeGestionar && (
             <EstructuraManager centros={centros} departamentos={departamentos} onChange={reload} />
