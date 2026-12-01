@@ -201,9 +201,9 @@ export function JornadaTiendas({ centros, puedeGestionar, miCentroId }: { centro
                           {tramos.length === 0 && <span className="text-secondary small me-2">cerrada</span>}
                           {tramos.map((t, i) => (
                             <span key={i} className="d-inline-flex align-items-center gap-1 me-3 mb-1">
-                              <Form.Control size="sm" type="time" value={t.abre} disabled={!puedeGestionar} onChange={(e) => cambiarTramo(d, i, 'abre', e.target.value)} aria-label={`Abre ${DIAS_LARGOS[d]}`} style={{ width: 110 }} />
+                              <Form.Control size="sm" type="time" value={t.abre} disabled={!puedeGestionar} onChange={(e) => cambiarTramo(d, i, 'abre', e.target.value)} aria-label={`Abre ${DIAS_LARGOS[d]}`} style={{ width: 130 }} />
                               –
-                              <Form.Control size="sm" type="time" value={t.cierra} disabled={!puedeGestionar} onChange={(e) => cambiarTramo(d, i, 'cierra', e.target.value)} aria-label={`Cierra ${DIAS_LARGOS[d]}`} style={{ width: 110 }} />
+                              <Form.Control size="sm" type="time" value={t.cierra} disabled={!puedeGestionar} onChange={(e) => cambiarTramo(d, i, 'cierra', e.target.value)} aria-label={`Cierra ${DIAS_LARGOS[d]}`} style={{ width: 130 }} />
                               {puedeGestionar && <Button size="sm" variant="link" className="text-danger p-0" onClick={() => quitarTramo(d, i)} aria-label="Quitar tramo"><Trash /></Button>}
                             </span>
                           ))}

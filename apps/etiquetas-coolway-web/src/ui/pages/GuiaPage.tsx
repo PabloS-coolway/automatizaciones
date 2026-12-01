@@ -162,6 +162,7 @@ const CAPITULOS: Capitulo[] = [
       'La hora la pone el servidor, no tu móvil.',
       'Se pide la ubicación con permiso; si la deniegas, fichas igual sin ella.',
       'Si te dejas un fichaje abierto, al salir te pregunta cómo cerrarlo.',
+      'Si tu tienda tiene el control de jornada activado, solo puedes fichar la entrada dentro de tu turno del cuadrante y del horario de la tienda; la app te dice por qué si no te deja. La salida se puede fichar siempre.',
     ],
   },
   {
@@ -193,6 +194,7 @@ const CAPITULOS: Capitulo[] = [
       '(RRHH/Admin) Dar de alta, importar fichas, editar, dar de baja o reactivar.',
       'Ver el organigrama y exportar la plantilla a CSV.',
       '(RRHH/Admin) Gestionar empresas, zonas, convenios y los permisos de cada convenio.',
+      '(Encargados y RRHH) Montar el cuadrante semanal, los horarios de las tiendas y las tablets de fichaje.',
     ],
     secciones: [
       {
@@ -228,6 +230,42 @@ const CAPITULOS: Capitulo[] = [
         ],
         nota: 'Mientras un convenio no tenga permisos definidos, el sistema usa el catálogo general como respaldo: puedes completar los convenios de forma progresiva, sin que nada se rompa.',
         img: personasPermisosImg,
+      },
+      {
+        titulo: '5. Cuadrante semanal',
+        texto: 'En la pestaña «Cuadrante» el encargado pone el turno de cada persona de su equipo para cada día de la semana: hora de entrada, hora de salida y minutos de descanso, o «libre». Pulsa una celda para editarla. RRHH ve y edita a toda la plantilla; un encargado, a quien depende de él.',
+        pasos: [
+          'Elige la semana con las flechas (o «Esta semana») y, si quieres, una tienda.',
+          'Pulsa la celda de una persona y un día, pon entrada, salida y descanso, y guarda.',
+          'Para repetir la semana, pulsa «Copiar a la semana siguiente».',
+        ],
+        nota: 'Al guardar se comprueba que el turno cabe en el horario de la tienda, que la semana no pasa de las horas del contrato, que no pasa del máximo diario del convenio y que deja el descanso mínimo entre jornadas. Si no cabe, se dice el motivo en la propia celda. Los días pasados no se pueden cambiar: las correcciones de días pasados las hace RRHH sobre los fichajes.',
+      },
+      {
+        titulo: '6. Horarios, zona horaria y tablets de cada tienda',
+        texto: 'En «Horarios y tablets» eliges una tienda y gestionas su horario de apertura (hasta dos tramos por día), las excepciones por fecha (Black Friday, inventario, domingos de apertura), su zona horaria y sus tablets de fichaje.',
+        pasos: [
+          'Horario: pon los tramos de cada día y pulsa «Guardar horario». Un día sin tramos es un día cerrado.',
+          'Excepción: elige la fecha, el horario de ese día (o «Cerrada») y el motivo.',
+          'Zona horaria: elige la zona (por ejemplo, Canarias) y la fecha desde la que vale.',
+          'Tablet: ponle un nombre y pulsa «Activar tablet»; abre el enlace que aparece en la tablet de la tienda.',
+        ],
+        nota: 'La zona horaria se cambia con fecha de efecto y queda el historial. Cada fichaje guarda la zona con la que se hizo, así que cambiar la zona nunca altera las horas ya fichadas. El enlace de la tablet solo se enseña una vez: si se pierde, desactiva esa tablet y activa otra.',
+      },
+      {
+        titulo: '7. Control de jornada, excepciones y PIN',
+        texto: 'El control de jornada hace que la app no deje fichar la entrada sin turno, fuera del turno, con la tienda cerrada o con las horas ya cumplidas. Se activa por tienda («Horarios y tablets») o por persona (columna «Control» del cuadrante). La salida y la pausa se pueden fichar siempre.',
+        pasos: [
+          'Pon primero el cuadrante de la semana y después activa el control (si alguien no tiene turnos, se avisa).',
+          'Si un día alguien tiene que trabajar fuera de lo previsto, ábrele una excepción con su motivo desde la celda del cuadrante o desde «Control de fichajes».',
+          'Para la tablet, cada persona necesita un PIN de 4 a 6 cifras: se lo pone ella desde la app del móvil, o se lo asigna RRHH con «Asignar PIN».',
+        ],
+        nota: 'La excepción no salta el máximo diario del convenio ni el descanso mínimo. Si alguien sigue fichado pasado su turno, aparece en «Control de fichajes» como «sigue trabajando pasado su turno»: la jornada no se cierra sola, porque el registro tiene que decir la hora real a la que se va.',
+      },
+      {
+        titulo: '8. Límites de jornada por convenio',
+        texto: 'Al final de «Horarios y tablets», RRHH pone para cada convenio el máximo de horas al día y a la semana, el descanso mínimo entre jornadas y el margen para fichar antes del turno. Se aplican al momento en los turnos y fichajes de las zonas con ese convenio.',
+        nota: 'Si un campo se deja vacío, se usa el valor general: 9 h al día, 40 h a la semana, 12 h de descanso y 10 minutos de margen. Las horas de la semana de cada persona son las de su contrato, sin pasar del máximo del convenio.',
       },
     ],
     notas: [
@@ -508,7 +546,8 @@ export function GuiaPage() {
                 <section key={si} className="mt-5 pt-4" style={{ borderTop: '1px solid var(--bs-border-color, #dee2e6)' }}>
                   <h3 className="h5 mb-3">{s.titulo}</h3>
                   <div className="row g-4 align-items-start">
-                    <div className="col-lg-6">
+                    {/* Sin imagen, el texto ocupa todo el ancho (con un máximo legible) en vez de media columna vacía. */}
+                    <div className={s.img ? 'col-lg-6' : 'col-12'} style={{ maxWidth: s.img ? undefined : '80ch' }}>
                       {s.texto && <p>{s.texto}</p>}
                       {s.pasos && s.pasos.length > 0 && (
                         <ol className="ps-3 mb-0">{s.pasos.map((p, pi) => <li key={pi} className="mb-2">{p}</li>)}</ol>

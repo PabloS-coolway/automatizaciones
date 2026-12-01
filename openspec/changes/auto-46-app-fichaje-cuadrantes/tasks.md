@@ -32,15 +32,15 @@ Caso B: los criterios de tablet, piloto y tiendas solo se comprueban en producci
 - [x] 4.4 Rutas de tablet (alta con secreto mostrado una vez, desactivar, estado, fichar con código + PIN, bloqueo 5 fallos / 15 min, solo trabajadores del centro); tests de «Intentos fallidos», «Trabajador de otra tienda» y «Tablet desactivada»
 - [x] 4.5 Rutas del panel: horario/excepciones de tienda, límites de convenio, cuadrante (leer, guardar con `evaluarTurno`, copiar semana con aviso de lo no copiado), excepciones de jornada, activar control, asignar PIN (creando usuario interno `@fichaje.invalid` si no tiene); todas por la rama del organigrama y con `RrhhActivityRecorder`; tests de «Encargado de otra tienda», «Turno de ayer» y «Copia con choque de festivo» — hecho; además el importador de fichas crea un usuario interno (`@fichaje.invalid`, solo tablet) para quien no tiene correo, en vez de saltarlo
 - [x] 4.6 Incidencia «sigue trabajando pasado su turno» en el panel de fichajes; test con un turno hasta las 14:00 y la jornada abierta a las 14:15
-- [ ] 4.7 `npm run typecheck && npm test && npm run build` en verde, CHANGELOG/ESTADO actualizados y PR de Fase A con la clave AUTO-46 (lo revisa y mergea Pablo) — comprobaciones en verde (527 tests + los 3 e2e de etiquetas en contenedor con pdftotext), CHANGELOG/ESTADO hechos; falta push + PR con OK de Pablo
+- [x] 4.7 `npm run typecheck && npm test && npm run build` en verde, CHANGELOG/ESTADO actualizados y PR de Fase A con la clave AUTO-46 (lo revisa y mergea Pablo) — comprobaciones en verde (527 tests + los 3 e2e de etiquetas en contenedor con pdftotext), CHANGELOG/ESTADO hechos; PR de la fase A subido el 1-dic-2026
 
 ## 5. Fase B · Panel de RRHH
 
-- [ ] 5.1 Maestros: límites en Convenios; horario partido, zona horaria, excepciones y «control de jornada» en Tiendas; tests vitest de los formularios y comprobación en el navegador local
-- [ ] 5.2 Pestaña Cuadrante (semana × personas, editar celda, libre, copiar semana anterior, error por celda con el motivo); comprobar en local montando el cuadrante de la hoja de Informática y un turno rechazado por apertura
-- [ ] 5.3 Tablets de la tienda (alta con enlace/QR mostrado una vez, desactivar) y PIN en la ficha del empleado; comprobar en local que el secreto no vuelve a enseñarse
-- [ ] 5.4 Panel de fichajes: incidencia de turno pasado y botón «abrir excepción» con motivo obligatorio; aviso al activar el control si hay trabajadores sin turnos esta semana
-- [ ] 5.5 Actualizar la guía de uso del panel (ruta /guia) con cuadrante, horarios, límites, tablets, PIN y excepciones; comprobar que se ve en local
+- [x] 5.1 Maestros: límites en Convenios; horario partido, zona horaria, excepciones y «control de jornada» en Tiendas; tests vitest de los formularios y comprobación en el navegador local
+- [x] 5.2 Pestaña Cuadrante (semana × personas, editar celda, libre, copiar semana anterior, error por celda con el motivo); comprobar en local montando el cuadrante de la hoja de Informática y un turno rechazado por apertura
+- [x] 5.3 Tablets de la tienda (alta con enlace/QR mostrado una vez, desactivar) y PIN en la ficha del empleado; comprobar en local que el secreto no vuelve a enseñarse
+- [x] 5.4 Panel de fichajes: incidencia de turno pasado y botón «abrir excepción» con motivo obligatorio; aviso al activar el control si hay trabajadores sin turnos esta semana
+- [x] 5.5 Actualizar la guía de uso del panel (ruta /guia) con cuadrante, horarios, límites, tablets, PIN y excepciones; comprobar que se ve en local
 - [ ] 5.6 typecheck + test + build en verde y PR de Fase B con la clave AUTO-46
 
 ## 6. Fase C · App de fichaje

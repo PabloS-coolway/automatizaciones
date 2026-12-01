@@ -118,8 +118,8 @@ export function CuadranteSemana({ centros, rol, miId }: { centros: CenterDto[]; 
               <tr className="small">
                 <th style={{ minWidth: 180 }}>Persona</th>
                 {dias.map((d, i) => <th key={d} className={`text-center ${d === hoy ? 'table-primary' : ''}`}>{DIAS_CORTOS[i]} {fechaCorta(d)}</th>)}
-                <th className="text-center">Semana</th>
-                {gestiona && <th className="text-center">Control</th>}
+                <th className="text-center text-nowrap">Semana</th>
+                {gestiona && <th className="text-center" style={{ minWidth: 170 }}>Control</th>}
               </tr>
             </thead>
             <tbody>
@@ -146,22 +146,17 @@ export function CuadranteSemana({ centros, rol, miId }: { centros: CenterDto[]; 
                           aria-label={`${p.nombre}, ${d}: ${t ? textoTurno(t) : 'libre'}`}
                         >
                           {t ? textoTurno(t) : <span className="text-secondary">libre</span>}
-                          {exc && <div><Badge bg="warning" text="dark" title={exc.motivo}>excepción</Badge></div>}
-                          {(gestiona || rol === 'MANAGER') && d >= hoy && p.employeeId !== (gestiona ? -1 : miId) && (
-                            <Button size="sm" variant="link" className="p-0 d-block mx-auto small" onClick={(e) => { e.stopPropagation(); setExcepcion({ persona: p, fecha: d, motivo: '' }); }}>
-                              <ShieldExclamation /> excepción
-                            </Button>
-                          )}
+                          {exc && <div><Badge bg="warning" text="dark" title={exc.motivo}>excepción: {exc.motivo}</Badge></div>}
                         </td>
                       );
                     })}
-                    <td className={`text-center small ${total > p.minutosSemanaCorresponden ? 'text-danger' : ''}`}>
+                    <td className={`text-center small text-nowrap ${total > p.minutosSemanaCorresponden ? 'text-danger' : ''}`}>
                       {horasTexto(total)} <span className="text-secondary">/ {horasTexto(p.minutosSemanaCorresponden)}</span>
                     </td>
                     {gestiona && (
                       <td className="small">
                         <Form.Select size="sm" value={p.controlJornada === null ? 'hereda' : p.controlJornada ? 'si' : 'no'} onChange={(e) => cambiarControl(p, e.target.value)} aria-label={`Control de jornada de ${p.nombre}`}>
-                          <option value="hereda">Como su tienda ({p.controlEfectivo ? 'sí' : 'no'})</option>
+                          <option value="hereda">Como la tienda ({p.controlEfectivo ? 'sí' : 'no'})</option>
                           <option value="si">Sí</option>
                           <option value="no">No</option>
                         </Form.Select>
@@ -199,6 +194,9 @@ export function CuadranteSemana({ centros, rol, miId }: { centros: CenterDto[]; 
               <p className="small text-secondary mt-2 mb-0">Si la salida es anterior a la entrada, el turno acaba al día siguiente.</p>
             </Modal.Body>
             <Modal.Footer>
+              <Button variant="link" className="me-auto px-0" onClick={() => { setExcepcion({ persona: edicion.persona, fecha: edicion.fecha, motivo: '' }); setEdicion(null); }}>
+                <ShieldExclamation className="me-1" />Abrir excepción este día
+              </Button>
               <Button variant="outline-secondary" onClick={(e) => guardarCelda(e as unknown as FormEvent, true)}>Dejar libre</Button>
               <Button type="submit" className="btn-brand">Guardar turno</Button>
             </Modal.Footer>

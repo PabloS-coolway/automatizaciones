@@ -133,10 +133,19 @@ relativas como el panel.
 - Las respuestas de rechazo devuelven 409 con `{ motivo, desde? }` para que la app lo enseñe tal cual.
 
 ### D9 · Panel (apps/etiquetas-coolway-web)
-- Personas › Maestros: límites en Convenios; horario, zona horaria, excepciones y control en Tiendas.
-- Nueva pestaña **Cuadrante**: rejilla semana × personas de la rama visible, edición por celda, «copiar semana
-  anterior», errores por celda con el motivo de `evaluarTurno`.
-- Panel de fichajes: nueva incidencia «sigue trabajando pasado su turno» y botón «abrir excepción».
+- Personas › **Cuadrante** (encargados y RRHH): rejilla semana × personas de la rama visible, edición por celda
+  (entrada, salida, descanso o libre), «copiar a la semana siguiente», motivo del rechazo en la propia celda;
+  excepción del día desde el editor de la celda; columna «Control» (hereda / sí / no) y «Asignar PIN» (RRHH).
+- Personas › **Horarios y tablets** (RRHH; el encargado ve su tienda): horario semanal con dos tramos, excepciones
+  por fecha, zona horaria con historial y fecha de efecto, control de jornada de la tienda y tablets (enlace de
+  un solo uso). Debajo, para RRHH, **límites de jornada por convenio**.
+- Panel de fichajes: incidencia «sigue trabajando pasado su turno» aparte y botón «abrir excepción» para hoy.
+- Las horas de cada fichaje se pintan en la zona con la que se registró, y las correcciones interpretan la hora
+  tecleada en la zona del trabajador (la API devuelve `zona` en el detalle del día).
+
+*Cambio respecto al primer diseño:* iban dentro de «Maestros» (límites en Convenios; horarios en Tiendas). Se han
+puesto en pestañas propias porque las usan también los encargados, que no ven «Maestros», y porque «Maestros»
+ya es una pantalla muy cargada.
 
 ## Risks / Trade-offs
 
