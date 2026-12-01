@@ -203,3 +203,18 @@ describe('MaestroQuery · lectura para el MCP (temporada, sin código, lista com
     expect(p.reference.count).toHaveBeenCalledWith({ where: { AND: [{ OR: [{ ean13: null }, { ean13: '' }] }] } });
   });
 });
+
+describe('buildWhere · AUTO-45 filtro por marca', () => {
+  it('filtra por las marcas marcadas', () => {
+    expect(buildWhere({ marca: ['ULANKA'] })).toEqual({ AND: [{ marca: { in: ['ULANKA'] } }] });
+  });
+
+  it('un valor que no es una marca (o «(vacío)») no llega a Prisma: la columna es un enum NOT NULL', () => {
+    expect(buildWhere({ marca: ['ULANKA', VALOR_VACIO, 'OTRA'] })).toEqual({ AND: [{ marca: { in: ['ULANKA'] } }] });
+  });
+
+  it('la marca es una columna con autofiltro y su desplegable ignora su propio filtro', () => {
+    expect(esColumnaDeFacetas('marca')).toBe(true);
+    expect(buildWhere({ marca: ['ULANKA'], style: ['DALI'] }, 'marca')).toEqual({ AND: [{ style: { in: ['DALI'] } }] });
+  });
+});

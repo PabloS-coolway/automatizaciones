@@ -114,6 +114,8 @@ export interface UpdateDestinationDto {
 
 /** Fila del maestro (BD) expuesta al front. */
 export interface ReferenceDto {
+  /** AUTO-45 · Marca de la fila (COOLWAY, ULANKA, MUSSE_CLOUD). */
+  marca: string;
   style: string;
   color: string;
   ref: string;
@@ -170,11 +172,11 @@ export interface ReferencesPageDto {
  */
 
 /** Columnas por las que se puede ORDENAR. Lista blanca: nunca un `orderBy` que venga del cliente. */
-export const REFERENCE_SORT_COLUMNS = ['style', 'color', 'ref', 'size', 'sku', 'ean13', 'upc', 'colorNameWeb'] as const;
+export const REFERENCE_SORT_COLUMNS = ['marca', 'style', 'color', 'ref', 'size', 'sku', 'ean13', 'upc', 'colorNameWeb'] as const;
 export type ReferenceSortColumn = (typeof REFERENCE_SORT_COLUMNS)[number];
 
 /** Columnas con autofiltro de casillas (pocos valores distintos → desplegable usable). */
-export const REFERENCE_FACET_COLUMNS = ['style', 'color', 'size', 'colorNameWeb'] as const;
+export const REFERENCE_FACET_COLUMNS = ['marca', 'style', 'color', 'size', 'colorNameWeb'] as const;
 export type ReferenceFacetColumn = (typeof REFERENCE_FACET_COLUMNS)[number];
 
 /** Cómo se representa "la celda está vacía" en un filtro de valores. Compartido API↔web. */
@@ -185,6 +187,8 @@ export type SortDir = 'asc' | 'desc';
 /** Filtros del maestro. Los de casillas son multivalor; los de texto, "contiene". */
 export interface ReferenceFiltersDto {
   search?: string; // búsqueda global (la que ya existía)
+  /** AUTO-45 · Marcas (valores de `MARCAS`: COOLWAY, ULANKA, MUSSE_CLOUD). */
+  marca?: string[];
   style?: string[];
   color?: string[];
   size?: string[];
@@ -216,7 +220,7 @@ export interface FacetsDto {
 export interface ImportIssueDto {
   ref: string;
   size: string;
-  reason: 'missing_upc' | 'missing_ean13' | 'invalid_ean13' | 'invalid_upc' | 'style_color_mismatch';
+  reason: 'missing_upc' | 'missing_ean13' | 'invalid_ean13' | 'invalid_upc' | 'style_color_mismatch' | 'otra_marca';
   detail?: string;
 }
 
@@ -226,7 +230,8 @@ export interface SeedIssueDto {
   color: string;
   ref: string;
   size: string;
-  reason: 'duplicate_ean13' | 'rejected';
+  /** `otra_marca` (AUTO-45): la referencia ya existe en el maestro con otra marca; no se toca. */
+  reason: 'duplicate_ean13' | 'rejected' | 'otra_marca';
   detail?: string;
 }
 

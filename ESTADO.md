@@ -213,6 +213,15 @@ admin por la consola del componente, y cargar el maestro desde la web. Usa el su
   y los códigos salen siempre de esa ref. Detalle en CHANGELOG. **No hace falta borrar refs antiguas del maestro.**
 - **Pendiente:** que Silvia lo confirme generando un pedido real tras el despliegue.
 
+## AUTO-45 · REQ-013 Etiquetas multimarca (1-dic-2026)
+- **Hecho en `feat/AUTO-45-etiquetas-multimarca`:** marca en el maestro (todo lo anterior = Coolway), carga de códigos
+  por marca con informe, marca del pedido desde el PDF y búsqueda solo en esa marca, surtidos 00F/00G/0NY, marca en
+  «Base de datos», exportación y MCP. Cambio SDD: `openspec/changes/auto-45-etiquetas-multimarca/`. Detalle en CHANGELOG.
+- **Pendiente tras el merge (caso B):** Silvia carga los Excel de Ulanka (`modelos_EAN13 Y UPC-81.xlsm`) y Musse&Cloud
+  (`modelos_EAN13-62.xlsm`) desde la web y genera 4603728, 4603719 y 4603726.
+- **Preguntas abiertas a Silvia:** referencias de MCDANZARIN (BLK, CUE, ICE, RED) y KALITA PNK/PUR comparten la
+  ref 1438160 en su Excel de Ulanka (¿cuál es la de PUR?). Muestras en `docs/requerimientos/validaciones/01-12-2026/`.
+
 ## En vuelo (30/07)
 
 - **Ya en `main`:** BUG-006 + **REQ-010** (poda configurable: sociedad + surtidos), **REQ-011** (surtidos por

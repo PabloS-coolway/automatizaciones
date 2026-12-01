@@ -27,7 +27,7 @@ export interface MasterReference {
 export interface MergeIssue {
   ref: string;
   size: string;
-  reason: 'missing_upc' | 'missing_ean13' | 'invalid_ean13' | 'invalid_upc' | 'style_color_mismatch';
+  reason: 'missing_upc' | 'missing_ean13' | 'invalid_ean13' | 'invalid_upc' | 'style_color_mismatch' | 'otra_marca';
   detail?: string;
 }
 

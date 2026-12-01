@@ -1,3 +1,4 @@
+import { REFERENCE_FACET_COLUMNS } from '@yorga/contracts';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import type { ReferenceDto } from '@yorga/contracts';
@@ -43,6 +44,17 @@ describe('toApiFilters · traduce el estado de la tabla a la API', () => {
 });
 
 describe('filtersToParams · serialización a query string', () => {
+  it('AUTO-45 · manda el filtro de marca (antes se quedaba fuera y el servidor devolvía todo)', () => {
+    expect(filtersToParams({ marca: ['ULANKA'] }).toString()).toBe('marca=ULANKA');
+    expect(filtersToParams({ marca: [] }).toString()).toBe('marca=');
+  });
+
+  it('manda TODAS las columnas de casillas de contracts (ninguna se puede quedar fuera)', () => {
+    for (const col of REFERENCE_FACET_COLUMNS) {
+      expect(filtersToParams({ [col]: ['X'] }).get(col)).toBe('X');
+    }
+  });
+
   it('multivalor → un parámetro repetido', () => {
     expect(filtersToParams({ style: ['GOAL', 'BECKS'] }).toString()).toBe('style=GOAL&style=BECKS');
   });

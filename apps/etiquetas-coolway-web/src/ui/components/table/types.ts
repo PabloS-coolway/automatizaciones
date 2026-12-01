@@ -45,6 +45,8 @@ export interface Column<T> {
   render?: (row: T) => ReactNode;
   /** Por defecto se decide solo según cuántos valores distintos tenga la columna. */
   filter?: FilterKind;
+  /** Cómo se enseña un valor en el desplegable del filtro (p. ej. MUSSE_CLOUD → «Musse&Cloud»). Se filtra por el crudo. */
+  facetLabel?: (value: string) => string;
   sortable?: boolean; // por defecto true
   align?: 'start' | 'end';
 }

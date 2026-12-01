@@ -2,6 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, Button, Card, Form, InputGroup, Spinner, Tab, Tabs } from 'react-bootstrap';
 import { Database, Download, FileEarmarkExcel, Search, Upload } from 'react-bootstrap-icons';
 import {
+  isMarca,
+  MARCA_LABEL,
   VALOR_VACIO,
   type ImportReportDto,
   type MaestroStatsDto,
@@ -14,8 +16,12 @@ import {
 import { maestroGateway } from '../composition';
 import { FileDropzone } from '../components/FileDropzone';
 import { ColorWebCell } from '../components/ColorWebCell';
+import { CargaMarcaCard } from '../components/CargaMarcaCard';
 import { useAuth } from '../auth/AuthContext';
 import { Column, DataTable, toApiFilters, useMemoryTable, useServerTable } from '../components/table';
+
+const motivoRechazo = (r: SeedIssueDto['reason']) =>
+  r === 'duplicate_ean13' ? 'EAN13 duplicado' : r === 'otra_marca' ? 'referencia de otra marca' : 'rechazada';
 
 /** Filas rechazadas al cargar el maestro. Filtrable por modelo/motivo: así se atacan por lotes. */
 function TablaRechazadas({ issues }: { issues: SeedIssueDto[] }) {
@@ -28,10 +34,10 @@ function TablaRechazadas({ issues }: { issues: SeedIssueDto[] }) {
       {
         key: 'reason',
         label: 'motivo',
-        value: (i) => (i.reason === 'duplicate_ean13' ? 'EAN13 duplicado' : 'rechazada'),
+        value: (i) => motivoRechazo(i.reason),
         render: (i) => (
           <>
-            {i.reason === 'duplicate_ean13' ? 'EAN13 duplicado' : 'rechazada'}
+            {motivoRechazo(i.reason)}
             {i.detail && <div className="text-secondary">{i.detail}</div>}
           </>
         ),
@@ -84,6 +90,9 @@ function TablaEanCompartidos({ shared }: { shared: SharedEan13Dto[] }) {
   const model = useMemoryTable(shared, columns);
   return <DataTable model={model} allRows={shared} rowKey={(s) => s.ean13} />;
 }
+
+/** AUTO-45 · COOLWAY → «Coolway», MUSSE_CLOUD → «Musse&Cloud». */
+const nombreMarca = (v: string) => (isMarca(v) ? MARCA_LABEL[v] : v);
 
 export function BaseDatosPage() {
   const { isAdmin, hasFeature } = useAuth();
@@ -150,6 +159,14 @@ export function BaseDatosPage() {
    */
   const columns = useMemo<Column<ReferenceDto>[]>(
     () => [
+      {
+        key: 'marca',
+        label: 'marca',
+        value: (r) => r.marca,
+        filter: 'values',
+        facetLabel: nombreMarca,
+        render: (r) => nombreMarca(r.marca),
+      },
       { key: 'style', label: 'modelo', value: (r) => r.style, filter: 'values' },
       { key: 'color', label: 'color', value: (r) => r.color, filter: 'values' },
       { key: 'ref', label: 'ref.', value: (r) => r.ref, filter: 'text' },
@@ -249,7 +266,7 @@ export function BaseDatosPage() {
     <div className="page page-wide">
       <header className="page-head mb-4">
         <h1 className="h4 mb-1">Base de datos</h1>
-        <p className="text-secondary mb-0">El maestro de códigos Coolway (fuente de verdad).</p>
+        <p className="text-secondary mb-0">El maestro de códigos del grupo: Coolway, Ulanka y Musse&amp;Cloud (fuente de verdad).</p>
       </header>
 
       {error && <Alert variant="danger">⚠ {error}</Alert>}
@@ -344,7 +361,7 @@ export function BaseDatosPage() {
           <Tab eventKey="cargas" title="Cargas y actualizaciones">
             <Card className="mb-4">
               <Card.Body className="p-4">
-                <Card.Title className="mb-1">Cargar maestro completo</Card.Title>
+                <Card.Title className="mb-1">Cargar maestro completo de Coolway</Card.Title>
                 <p className="text-secondary small">
                   Sube el Excel <strong>REFERENCIAS COOLWAY.xlsx</strong> (la colección entera). Se guarda por{' '}
                   <strong>ref + talla</strong>: añade lo que falte y actualiza lo existente, sin borrar nada. Es lo que hay que
@@ -427,9 +444,16 @@ export function BaseDatosPage() {
               </Card.Body>
             </Card>
 
+            <CargaMarcaCard
+              onCargado={() => {
+                loadStats();
+                maestro.reload?.();
+              }}
+            />
+
             <Card className="mb-4">
               <Card.Body className="p-4">
-                <Card.Title className="mb-1">Actualizar códigos (prepedidos)</Card.Title>
+                <Card.Title className="mb-1">Actualizar códigos de Coolway (prepedidos)</Card.Title>
                 <p className="text-secondary small">
                   Sube los exports de prepedidos <strong>EAN.xlsm</strong> y <strong>UPC.xlsm</strong>. Se unen por ref+talla,
                   se calcula el SKU y se guardan en la base de datos (los códigos existentes se actualizan).
