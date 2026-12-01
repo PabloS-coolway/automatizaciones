@@ -207,6 +207,12 @@ Todo el andamiaje está hecho y **probado construyendo la imagen de verdad**. Gu
 --spec .do/app.yaml` o importar el spec en el panel), poner el `JWT_SECRET` como secreto, crear el primer
 admin por la consola del componente, y cargar el maestro desde la web. Usa el subdominio `.ondigitalocean.app`.
 
+## AUTO-44 · BUG-010 (1-dic-2026)
+- **Refs re-referenciadas:** el fichero de etiquetas mezclaba la ref vieja y la nueva según la talla (GOAL NAV/ROS, pedido
+  4603663). Arreglado en `fix/AUTO-44-ref-del-pedido`: la ref del pedido decide entre candidatas (huella dígitos 1-2 + 4-7)
+  y los códigos salen siempre de esa ref. Detalle en CHANGELOG. **No hace falta borrar refs antiguas del maestro.**
+- **Pendiente:** que Silvia lo confirme generando un pedido real tras el despliegue.
+
 ## En vuelo (30/07)
 
 - **Ya en `main`:** BUG-006 + **REQ-010** (poda configurable: sociedad + surtidos), **REQ-011** (surtidos por

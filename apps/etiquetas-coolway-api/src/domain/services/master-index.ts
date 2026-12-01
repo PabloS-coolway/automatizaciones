@@ -21,39 +21,68 @@ const codigos = (row: MasterReference): number => (row.ean13 ? 1 : 0) + (row.upc
  * ⚠️ REQ-003 · Se indexa por la **talla SAP**, que es la que viene en el PDF del pedido. Indexar por
  * la talla impresa haría que la ropa no se encontrase nunca: el PDF dice `31` y el maestro guarda `S`.
  */
+/**
+ * AUTO-44 · "Huella" de una referencia: dígitos 1-2 + 4-7. El tercer dígito no cuenta porque en SAP es
+ * 0 y en el maestro es el color (RN-01): `76033980200S36` (SAP) y `7643398` (maestro) dan `763398`.
+ * Solo sirve para ELEGIR entre filas que ya existen en el maestro; nunca para reconstruir una ref.
+ */
+export const huellaRef = (ref: string): string => ref.slice(0, 2) + ref.slice(3, 7);
+
+/** Criterio de siempre: la fila con más códigos y, a igualdad, la primera que entró (BUG-005). */
+const masCompleta = (rows: MasterReference[]): MasterReference =>
+  rows.reduce((mejor, row) => (codigos(row) > codigos(mejor) ? row : mejor));
+
 export class MasterIndex {
-  private readonly byKey = new Map<string, MasterReference>();
+  /** Todas las candidatas por clave, en orden de entrada (AUTO-44: antes se guardaba solo una). */
+  private readonly byKey = new Map<string, MasterReference[]>();
 
   constructor(rows: MasterReference[]) {
     for (const row of rows) {
       const gender = genderFromRef(row.ref);
       const k = key(row.style, row.color, tallaDeBusqueda(row), gender);
-      const prev = this.byKey.get(k);
       // Una misma clave puede llegar en varias refs: un producto re-referenciado en SAP conserva su
-      // código en la ref vieja y en la nueva (misma identidad style+color+talla). Nos quedamos con la
-      // fila MÁS COMPLETA —la que trae código— y NO dejamos que una ref vacía pise a una con EAN sólo
-      // por entrar después. Antes se hacía `set()` a secas (last-write-wins) y la talla salía como
-      // "faltante" aunque el código sí existía en la BD (BUG-005).
-      if (!prev || codigos(row) > codigos(prev)) this.byKey.set(k, row);
+      // código en la ref vieja y en la nueva (misma identidad style+color+talla). Se guardan TODAS y se
+      // elige al buscar (ver `find`).
+      const lista = this.byKey.get(k);
+      if (lista) lista.push(row);
+      else this.byKey.set(k, [row]);
     }
   }
 
-  /** Busca la fila exacta por (style, color, size, género). */
-  find(style: string, color: string, size: Size, gender: Gender): MasterReference | undefined {
-    return this.byKey.get(key(style, color, size, gender));
+  /**
+   * Busca la fila por (style, color, size, género).
+   * Si hay varias referencias candidatas y se pasa la ref SAP de la línea del pedido, gana la que
+   * coincide con ella por huella (AUTO-44: GOAL NAV/ROS mezclaban la ref vieja y la nueva según la
+   * talla). Si no se pasa o ninguna coincide (BARESI FUX: la 42 vive en otra ref), el criterio de
+   * siempre: la más completa y, a igualdad, la primera.
+   */
+  find(style: string, color: string, size: Size, gender: Gender, refSap?: string): MasterReference | undefined {
+    const candidatas = this.byKey.get(key(style, color, size, gender));
+    if (!candidatas?.length) return undefined;
+    if (candidatas.length === 1) return candidatas[0];
+    if (refSap) {
+      const huella = huellaRef(refSap);
+      const coinciden = candidatas.filter((row) => huellaRef(row.ref) === huella);
+      if (coinciden.length) return masCompleta(coinciden);
+    }
+    return masCompleta(candidatas);
   }
 
   /**
    * RN-05 · UPC con respaldo entre géneros: si la fila no tiene UPC (típico en tallas
    * solapadas 40-42 de la ref chica), se toma el de la ref del otro género (comparten UPC).
+   * AUTO-44 · El UPC propio sale de la MISMA fila que elige `find` con la ref del pedido: nunca se
+   * completa con el de otra referencia del mismo género. En el otro género la ref del pedido no
+   * coincide nunca (76 frente a 86), así que allí se aplica el criterio de siempre.
    */
-  resolveUpc(style: string, color: string, size: Size, gender: Gender): string | undefined {
-    const own = this.find(style, color, size, gender)?.upc;
+  resolveUpc(style: string, color: string, size: Size, gender: Gender, refSap?: string): string | undefined {
+    const own = this.find(style, color, size, gender, refSap)?.upc;
     if (own) return own;
     const other: Gender = gender === 'W' ? 'M' : 'W';
     return this.find(style, color, size, other)?.upc;
   }
 
+  /** Número de claves distintas (modelo|color|talla|género), no de filas. */
   get size(): number {
     return this.byKey.size;
   }

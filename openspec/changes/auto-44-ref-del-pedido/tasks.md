@@ -2,20 +2,20 @@
 
 ## 1. Rama
 
-- [ ] 1.1 Trabajar en la rama `fix/AUTO-44-ref-del-pedido` (creada sobre `chore/AUTO-44-sdd`). Verificación: `git branch --show-current`.
+- [x] 1.1 Trabajar en la rama `fix/AUTO-44-ref-del-pedido` (creada sobre `chore/AUTO-44-sdd`). Verificación: `git branch --show-current`.
 
 ## 2. Test de regresión (rojo primero)
 
-- [ ] 2.1 Añadir en `test/label-builder.spec.ts` (o `test/master-index.spec.ts`) los casos GOAL NAV (8643602/8643956, tallas 40-46) y GOAL ROS (7633403/7633551) con la vieja entrando primero en el maestro, y un pedido con la ref SAP nueva. Verificación: `npx jest label-builder` en ROJO con el código actual.
-- [ ] 2.2 Casos de no regresión: pedido con ref vieja → sale la vieja; BARESI FUX (42 en 7693169) → como hoy; ref nueva sin EAN13 → `missing_ean13` sin código de la vieja. Verificación: el test describe cada criterio de aceptación.
+- [x] 2.1 Añadir en `test/label-builder.spec.ts` (o `test/master-index.spec.ts`) los casos GOAL NAV (8643602/8643956, tallas 40-46) y GOAL ROS (7633403/7633551) con la vieja entrando primero en el maestro, y un pedido con la ref SAP nueva. Verificación: `npx jest label-builder` en ROJO con el código actual.
+- [x] 2.2 Casos de no regresión: pedido con ref vieja → sale la vieja; BARESI FUX (42 en 7693169) → como hoy; ref nueva sin EAN13 → `missing_ean13` sin código de la vieja. Verificación: el test describe cada criterio de aceptación.
 
 ## 3. Arreglo
 
-- [ ] 3.1 `MasterIndex`: guardar todas las candidatas por clave; `find(..., refSap?)` elige por huella (dígitos 1-2 + 4-7) y, sin coincidencia, por el criterio actual. Verificación: tests de 2.x en VERDE.
-- [ ] 3.2 `resolveUpc(..., refSap?)` usa la fila elegida para el UPC propio; respaldo entre géneros sin cambios. `buildLabels` pasa `line.refSap` a ambos. Verificación: tests en verde.
-- [ ] 3.3 Romper el arreglo a propósito (ignorar `refSap`) y comprobar que el test vuelve a ROJO; restaurar. Verificación: salida de jest en rojo y luego en verde, pegada en la tarea.
-- [ ] 3.4 Registrar el bug (síntoma, causa raíz, test) en `CHANGELOG.md` y en `ESTADO.md`. Verificación: diff.
-- [ ] 3.5 Comprobaciones del repo: `npm test`, `npm run typecheck`, `npm run build`. Verificación: todo en verde (los e2e con PDF requieren `pdftotext`).
+- [x] 3.1 `MasterIndex`: guardar todas las candidatas por clave; `find(..., refSap?)` elige por huella (dígitos 1-2 + 4-7) y, sin coincidencia, por el criterio actual. Verificación: tests de 2.x en VERDE.
+- [x] 3.2 `resolveUpc(..., refSap?)` usa la fila elegida para el UPC propio; respaldo entre géneros sin cambios. `buildLabels` pasa `line.refSap` a ambos. Verificación: tests en verde.
+- [x] 3.3 Romper el arreglo a propósito (ignorar `refSap`) y comprobar que el test vuelve a ROJO; restaurar. Verificación: salida de jest en rojo y luego en verde, pegada en la tarea.
+- [x] 3.4 Registrar el bug (síntoma, causa raíz, test) en `CHANGELOG.md` y en `ESTADO.md`. Verificación: diff.
+- [x] 3.5 Comprobaciones del repo: `npm test`, `npm run typecheck`, `npm run build`. Verificación: todo en verde (los e2e con PDF requieren `pdftotext`).
 
 ## 4. Verificación con el negocio
 
