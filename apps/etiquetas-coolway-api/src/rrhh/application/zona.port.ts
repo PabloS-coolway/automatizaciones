@@ -9,12 +9,15 @@ export const ZONA_RESOLVER = Symbol('ZONA_RESOLVER');
 export interface ZonaResolver {
   zonaDe(employeeId: number, en: Date): Promise<string>;
   zonasDe(employeeIds: number[], en: Date): Promise<Map<number, string>>;
+  /** Zona vigente de una tienda en el instante `en` (para la tablet y el cuadrante). */
+  zonaDeCentro(centerId: number, en: Date): Promise<string>;
 }
 
 /** Resolver fijo (Europe/Madrid): el de los tests y el comportamiento si no se inyecta otro. */
 export const ZONA_FIJA: ZonaResolver = {
   zonaDe: async () => ZONA_POR_DEFECTO,
   zonasDe: async (ids) => new Map(ids.map((id) => [id, ZONA_POR_DEFECTO])),
+  zonaDeCentro: async () => ZONA_POR_DEFECTO,
 };
 
 /**

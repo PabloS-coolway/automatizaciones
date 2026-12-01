@@ -492,6 +492,11 @@ export const RRHH_ACTIVITY_ENTITIES = [
   'CATEGORIA',
   'TIPO_CONTRATO',
   'SECCION',
+  // AUTO-46 · Control de jornada.
+  'HORARIO_TIENDA',
+  'TURNO',
+  'EXCEPCION_JORNADA',
+  'TABLET',
 ] as const;
 export type RrhhActivityEntity = (typeof RRHH_ACTIVITY_ENTITIES)[number];
 
@@ -509,6 +514,10 @@ export const RRHH_ACTIVITY_ENTITY_LABELS: Record<RrhhActivityEntity, string> = {
   CONVENIO_PERMISO: 'Permisos de convenio',
   CATEGORIA: 'Categoría',
   TIPO_CONTRATO: 'Tipo de contrato',
+  HORARIO_TIENDA: 'Horario de tienda',
+  TURNO: 'Turno del cuadrante',
+  EXCEPCION_JORNADA: 'Excepción de jornada',
+  TABLET: 'Tablet de fichaje',
   SECCION: 'Sección',
 };
 

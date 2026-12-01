@@ -13,6 +13,11 @@ import { SurtidosController } from '../../surtidos/interface/http/surtidos.contr
 import { RrhhController } from '../../rrhh/interface/http/rrhh.controller';
 import { FichajeAppController, FichajeAppGuard } from '../../rrhh/interface/http/fichaje-app.controller';
 import { FichajeAppService } from '../../rrhh/application/fichaje-app.service';
+import { TabletController } from '../../rrhh/interface/http/tablet.controller';
+import { JornadaPanelController } from '../../rrhh/interface/http/jornada-panel.controller';
+import { TabletService } from '../../rrhh/application/tablet.service';
+import { TABLET_REPOSITORY } from '../../rrhh/application/tablet.port';
+import { PrismaTabletRepository } from '../../rrhh/infrastructure/prisma-tablet.repository';
 import { ActividadController } from '../../actividad/interface/http/actividad.controller';
 import { ActivityQueryService } from '../../actividad/application/activity-query.service';
 import { ImportUsuariosController } from './import-usuarios.controller';
@@ -28,11 +33,14 @@ import { PrismaConvenioPermisosRepository } from '../../rrhh/infrastructure/pris
 /** Módulo de la API HTTP: auth (guards globales) + proveedores comunes + subida de ficheros + controladores. */
 @Module({
   imports: [AuthModule, MulterModule.register({ dest: tmpdir() })],
-  controllers: [LabelsController, MaestroController, DestinationsController, PodaController, SurtidosController, RrhhController, ActividadController, ImportUsuariosController, ImportFichasController, ConvenioPermisosController, FichajeAppController],
+  controllers: [LabelsController, MaestroController, DestinationsController, PodaController, SurtidosController, RrhhController, ActividadController, ImportUsuariosController, ImportFichasController, ConvenioPermisosController, FichajeAppController, TabletController, JornadaPanelController],
   providers: [
     ...coreProviders,
     FichajeAppService,
     FichajeAppGuard,
+    TabletService,
+    PrismaTabletRepository,
+    { provide: TABLET_REPOSITORY, useExisting: PrismaTabletRepository },
     MaestroQuery,
     MaestroExcelSerializer,
     ActivityQueryService,

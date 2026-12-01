@@ -45,6 +45,7 @@ const recorder: RrhhActivityRecorder = { record: async () => undefined };
 const zonas = (porEmpleado: Record<number, string>): ZonaResolver => ({
   zonaDe: async (id) => porEmpleado[id] ?? 'Europe/Madrid',
   zonasDe: async (ids) => new Map(ids.map((id) => [id, porEmpleado[id] ?? 'Europe/Madrid'])),
+  zonaDeCentro: async () => 'Europe/Madrid',
 });
 
 describe('AUTO-46 · fichaje en la zona del trabajador', () => {

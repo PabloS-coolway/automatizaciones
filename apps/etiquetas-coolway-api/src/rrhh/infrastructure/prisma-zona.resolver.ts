@@ -33,4 +33,11 @@ export class PrismaZonaResolver implements ZonaResolver {
     for (const id of employeeIds) if (!out.has(id)) out.set(id, ZONA_POR_DEFECTO);
     return out;
   }
+
+  async zonaDeCentro(centerId: number, en: Date): Promise<string> {
+    const c = await this.prisma.center.findUnique({ where: { id: centerId }, select: { timeZone: true, zonas: { select: { timeZone: true, desde: true } } } });
+    if (!c) return ZONA_POR_DEFECTO;
+    const historial = c.zonas.map((z) => ({ timeZone: z.timeZone, desde: ymdDeFechaBd(z.desde) }));
+    return historial.length ? zonaVigente(historial, en, claveDiaEn) : c.timeZone;
+  }
 }
