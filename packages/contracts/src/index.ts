@@ -8,3 +8,4 @@ export * from './auth';
 export * from './rrhh';
 export * from './rrhh-fichas';
 export * from './rrhh-permisos';
+export * from './fichaje-app';

@@ -1,4 +1,4 @@
-import { BadRequestException, Body, Controller, Delete, ForbiddenException, Get, HttpCode, Param, Patch, Post, Put, Query, Res, UploadedFile, UseGuards, UseInterceptors } from '@nestjs/common';
+import { BadRequestException, Body, ConflictException, Controller, Delete, ForbiddenException, Get, HttpCode, Param, Patch, Post, Put, Query, Res, UploadedFile, UseGuards, UseInterceptors } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { memoryStorage } from 'multer';
 import type { Response } from 'express';
@@ -77,9 +77,10 @@ import { diasDeRango, diasSolicitados } from '../../domain/ausencia';
 import { esMarcaje } from '../../domain/fichaje';
 import { jornadaDiariaMin } from '../../domain/horario';
 import { resumenMensual, type TrabajoDia } from '../../domain/jornada-mes';
-import { DIAS_AUTOEDICION } from '../../application/fichaje.service';
+import { DIAS_AUTOEDICION, FichajeBloqueadoError, zonaDeFila } from '../../application/fichaje.service';
 import { gestionaPlantilla } from '../../domain/rrhh-org';
 import { RrhhActor, RrhhGuard } from './rrhh.guard';
+import { claveDiaEn, desfaseMin, esYmd, sumarDias } from '../../domain/zona-horaria';
 
 function toDto(e: EmployeeRow): EmployeeDto {
   return {
@@ -124,9 +125,14 @@ const toCategoriaDto = (c: CatalogoRow): CategoriaDto => ({ id: c.id, code: c.co
 const toContractTypeDto = (c: CatalogoRow): ContractTypeDto => ({ id: c.id, code: c.code ?? '', name: c.name, employees: c.employees });
 const toSeccionDto = (c: CatalogoRow): SeccionDto => ({ id: c.id, code: c.code ?? '', name: c.name, employees: c.employees });
 const toConvenioPermisoDto = (p: ConvenioPermisoRow): ConvenioPermisoDto => ({ absenceTypeId: p.absenceTypeId, name: p.name, diasMax: p.diasMax, remunerado: p.remunerado });
-const toEntryDto = (e: TimeEntryRow): TimeEntryDto => ({ id: e.id, kind: e.kind as TimeEntryDto['kind'], at: e.at.toISOString(), source: e.source, note: e.note });
+/** Zona y desfase con los que se registró un fichaje (los anteriores a AUTO-46: Europe/Madrid, desfase de su instante). */
+const zonaDto = (e: TimeEntryRow) => {
+  const timeZone = zonaDeFila(e);
+  return { timeZone, utcOffsetMin: e.utcOffsetMin ?? desfaseMin(e.at, timeZone) };
+};
+const toEntryDto = (e: TimeEntryRow): TimeEntryDto => ({ id: e.id, kind: e.kind as TimeEntryDto['kind'], at: e.at.toISOString(), source: e.source, note: e.note, ...zonaDto(e) });
 const toJornadaDto = (j: Jornada, jornadaTeoricaMin: number): JornadaHoyDto => ({
-  fecha: j.fecha.toISOString().slice(0, 10),
+  fecha: j.fecha,
   estado: j.estado,
   posibles: j.posibles,
   minutosTrabajados: j.minutosTrabajados,
@@ -134,9 +140,9 @@ const toJornadaDto = (j: Jornada, jornadaTeoricaMin: number): JornadaHoyDto => (
   fichajes: j.fichajes.map(toEntryDto),
 });
 const toPanelDto = (p: Panel): PanelFichajeDto => ({ ahora: p.ahora, incidencias: p.incidencias });
-const toHistoricoDto = (desde: Date, hasta: Date, dias: DiaJornada[]): HistoricoFichajeDto => ({
-  desde: desde.toISOString().slice(0, 10),
-  hasta: hasta.toISOString().slice(0, 10),
+const toHistoricoDto = (desde: string, hasta: string, dias: DiaJornada[]): HistoricoFichajeDto => ({
+  desde,
+  hasta,
   dias: dias.map((d) => ({ fecha: d.fecha, minutosTrabajados: d.minutosTrabajados, minutosExtra: d.minutosExtra, fichajes: d.fichajes.map(toEntryDto) })),
   totalMinutos: dias.reduce((s, d) => s + d.minutosTrabajados, 0),
   totalExtra: dias.reduce((s, d) => s + d.minutosExtra, 0),
@@ -155,6 +161,7 @@ const toDiaDetalleDto = (d: DiaDetalle): DiaDetalleFichajeDto => ({
     latitude: row.latitude,
     longitude: row.longitude,
     accuracy: row.accuracy,
+    ...zonaDto(row),
   })),
 });
 
@@ -191,8 +198,19 @@ const toAusenciaDto = (a: AbsenceRow): AbsenceDto => ({
   createdAt: a.createdAt.toISOString(),
 });
 
-/** Rango `[desde, hasta)` a partir de query YYYY-MM-DD; por defecto, los últimos 30 días hasta mañana. */
-function rangoDesdeQuery(desde?: string, hasta?: string): { desde: Date; hasta: Date } {
+/**
+ * Rango `[desde, hasta)` de fechas locales (YYYY-MM-DD) a partir de la query; por defecto, los últimos 30 días hasta
+ * mañana. `hoy` es la fecha local del trabajador en su zona (AUTO-46), no la del servidor.
+ */
+function rangoDesdeQuery(hoy: string, desde?: string, hasta?: string): { desde: string; hasta: string } {
+  const h = hasta ?? sumarDias(hoy, 1);
+  const d = desde ?? sumarDias(h, -31);
+  if (!esYmd(d) || !esYmd(h)) throw new BadRequestException('Fechas inválidas (usa YYYY-MM-DD).');
+  return { desde: d, hasta: h };
+}
+
+/** Rango `[desde, hasta)` para el calendario de AUSENCIAS (columnas DATE, no instantes): igual que antes de AUTO-46. */
+function rangoAusenciasDesdeQuery(desde?: string, hasta?: string): { desde: Date; hasta: Date } {
   const hoy = new Date();
   const finPorDefecto = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() + 1);
   const iniPorDefecto = new Date(finPorDefecto);
@@ -203,6 +221,13 @@ function rangoDesdeQuery(desde?: string, hasta?: string): { desde: Date; hasta: 
   return { desde: d, hasta: h };
 }
 
+/** Fecha local (YYYY-MM-DD) de la query, o la de hoy del trabajador. */
+function fechaDeQuery(hoy: string, fecha?: string): string {
+  const ymd = fecha ?? hoy;
+  if (!esYmd(ymd)) throw new BadRequestException('Fecha inválida (usa YYYY-MM-DD).');
+  return ymd;
+}
+
 /** Sólo RRHH/Admin gestionan la plantilla. */
 function exigeGestion(actor: EmployeeRow): void {
   if (!gestionaPlantilla(actor.rrhhRole)) throw new ForbiddenException('Sólo RRHH o Admin pueden gestionar la plantilla.');
@@ -210,6 +235,8 @@ function exigeGestion(actor: EmployeeRow): void {
 
 /** Un dato inválido es culpa de quien lo manda (400), no un fallo del servidor: se dice qué pasa. */
 function traducir(e: unknown): never {
+  // AUTO-46 · Bloqueo del control de jornada: 409 con el motivo (y desde cuándo se podrá), para enseñarlo tal cual.
+  if (e instanceof FichajeBloqueadoError) throw new ConflictException({ statusCode: 409, codigo: e.codigo, message: e.message, desde: e.desde?.toISOString() ?? null });
   if (e instanceof RrhhError) throw new BadRequestException(e.message);
   throw e;
 }
@@ -230,6 +257,12 @@ export class RrhhController {
     private readonly notificaciones: NotificacionService,
     private readonly actividad: RrhhActivityQueryService,
   ) {}
+
+  /** Fecha local de hoy (YYYY-MM-DD) del trabajador, en su zona (AUTO-46). */
+  private async hoyDe(employeeId: number): Promise<string> {
+    const ahora = new Date();
+    return claveDiaEn(ahora, await this.fichaje.zonaDe(employeeId, ahora));
+  }
 
   @Get('me')
   async me(@CurrentUser() u: JwtPayload): Promise<RrhhMeDto> {
@@ -339,7 +372,7 @@ export class RrhhController {
   @Get('fichajes/historico')
   @UseGuards(RrhhGuard)
   async miHistorico(@RrhhActor() actor: EmployeeRow, @Query('desde') desde?: string, @Query('hasta') hasta?: string): Promise<HistoricoFichajeDto> {
-    const r = rangoDesdeQuery(desde, hasta);
+    const r = rangoDesdeQuery(await this.hoyDe(actor.id), desde, hasta);
     return toHistoricoDto(r.desde, r.hasta, await this.fichaje.historico(actor.id, r.desde, r.hasta, actor.weeklyMinutes));
   }
 
@@ -347,17 +380,16 @@ export class RrhhController {
   @Get('fichajes/resumen-mes')
   @UseGuards(RrhhGuard)
   async resumenMes(@RrhhActor() actor: EmployeeRow, @Query('year') year?: string, @Query('month') month?: string): Promise<ResumenMesDto> {
-    const hoy = new Date();
-    const y = year ? Number(year) : hoy.getFullYear();
-    const m = month ? Number(month) : hoy.getMonth() + 1; // 1-12
+    const hoyISO = await this.hoyDe(actor.id); // fecha local del trabajador en su zona (AUTO-46)
+    const y = year ? Number(year) : Number(hoyISO.slice(0, 4));
+    const m = month ? Number(month) : Number(hoyISO.slice(5, 7)); // 1-12
     if (!Number.isInteger(y) || !Number.isInteger(m) || m < 1 || m > 12) throw new BadRequestException('Año o mes inválido.');
 
     const inicio = new Date(y, m - 1, 1);
-    const finExclusivo = new Date(y, m, 1);
     const finInclusivo = new Date(y, m, 0);
 
     const [dias, festivos, ausencias] = await Promise.all([
-      this.fichaje.historico(actor.id, inicio, finExclusivo, actor.weeklyMinutes),
+      this.fichaje.historico(actor.id, `${y}-${String(m).padStart(2, '0')}-01`, m === 12 ? `${y + 1}-01-01` : `${y}-${String(m + 1).padStart(2, '0')}-01`, actor.weeklyMinutes),
       this.festivos.listBetween(inicio, finInclusivo, actor.centerId),
       this.ausencias.diasConAusenciaAprobada([actor.id], inicio, finInclusivo),
     ]);
@@ -367,8 +399,6 @@ export class RrhhController {
     const mapaAusencias = new Map<string, string>();
     for (const a of ausencias) for (const d of diasDeRango({ start: a.startDate, end: a.endDate })) mapaAusencias.set(d, a.typeName);
 
-    const pad = (n: number) => String(n).padStart(2, '0');
-    const hoyISO = `${hoy.getFullYear()}-${pad(hoy.getMonth() + 1)}-${pad(hoy.getDate())}`;
     const resumen = resumenMensual({ year: y, month: m, hoyISO, trabajado, festivos: mapaFestivos, ausencias: mapaAusencias, fichajeDesdeISO: actor.fichajeDesde });
 
     return {
@@ -386,8 +416,7 @@ export class RrhhController {
   @Get('fichajes/mi-dia')
   @UseGuards(RrhhGuard)
   async miDia(@RrhhActor() actor: EmployeeRow, @Query('fecha') fecha?: string): Promise<DiaDetalleFichajeDto> {
-    const dia = fecha ? new Date(`${fecha}T00:00:00`) : new Date();
-    if (Number.isNaN(dia.getTime())) throw new BadRequestException('Fecha inválida (usa YYYY-MM-DD).');
+    const dia = fechaDeQuery(await this.hoyDe(actor.id), fecha);
     return toDiaDetalleDto(await this.fichaje.diaDetalle(actor.id, dia));
   }
 
@@ -426,7 +455,7 @@ export class RrhhController {
     @Query('hasta') hasta?: string,
   ): Promise<HistoricoFichajeDto> {
     const objetivo = await this.exigeVisible(actor, Number(id));
-    const r = rangoDesdeQuery(desde, hasta);
+    const r = rangoDesdeQuery(await this.hoyDe(objetivo.id), desde, hasta);
     return toHistoricoDto(r.desde, r.hasta, await this.fichaje.historico(objetivo.id, r.desde, r.hasta, objetivo.weeklyMinutes));
   }
 
@@ -435,8 +464,7 @@ export class RrhhController {
   async diaEmpleado(@RrhhActor() actor: EmployeeRow, @Param('id') id: string, @Query('fecha') fecha?: string): Promise<DiaDetalleFichajeDto> {
     exigeGestion(actor);
     const objetivo = await this.exigeVisible(actor, Number(id));
-    const dia = fecha ? new Date(`${fecha}T00:00:00`) : new Date();
-    if (Number.isNaN(dia.getTime())) throw new BadRequestException('Fecha inválida (usa YYYY-MM-DD).');
+    const dia = fechaDeQuery(await this.hoyDe(objetivo.id), fecha);
     return toDiaDetalleDto(await this.fichaje.diaDetalle(objetivo.id, dia));
   }
 
@@ -502,7 +530,7 @@ export class RrhhController {
   @Get('ausencias/calendario')
   @UseGuards(RrhhGuard)
   async calendario(@RrhhActor() actor: EmployeeRow, @Query('desde') desde?: string, @Query('hasta') hasta?: string): Promise<CalendarioAusenciasDto> {
-    const r = rangoDesdeQuery(desde, hasta);
+    const r = rangoAusenciasDesdeQuery(desde, hasta);
     const ids = (await this.service.listVisible(actor)).map((e) => e.id);
     const aus = await this.ausencias.calendario(ids, r.desde, r.hasta);
     return { desde: r.desde.toISOString().slice(0, 10), hasta: r.hasta.toISOString().slice(0, 10), ausencias: aus.map(toAusenciaDto) };

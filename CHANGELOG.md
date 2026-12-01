@@ -3,6 +3,41 @@
 Registro de avances del proyecto de automatizaciones de Yorga.
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es/).
 
+## [2026-12-01] AUTO-46 · Fase A · Control de jornada en la API: zona horaria, cuadrantes, límites y tablet (rama `feat/AUTO-46-app-fichaje`)
+
+Cambio SDD `openspec/changes/auto-46-app-fichaje-cuadrantes/`. Esta fase es solo API + datos: **no cambia nada para
+nadie** mientras no se active el control de jornada (por persona o por tienda).
+
+### Añadido
+- **Zona horaria por tienda con historial** (`hr_center_zona`, fecha de efecto) y **congelada en cada fichaje**
+  (`hr_time_entry.time_zone` + `utc_offset_min`). Siempre zonas IANA con nombre (Europe/Madrid, Atlantic/Canary…),
+  nunca desfases fijos. Los fichajes antiguos se leen como Europe/Madrid.
+- **Horario de apertura** por tienda (hasta dos tramos por día), **excepciones por fecha** y festivos.
+- **Límites de jornada por convenio** (máximo diario y semanal, descanso entre jornadas, margen para fichar antes);
+  sin rellenar → 9 h / 40 h / 12 h / 10 min.
+- **Cuadrantes semanales** (`hr_turno`) con sus comprobaciones al guardar (`evaluarTurno`) y «copiar semana».
+- **Control de jornada al fichar** (`evaluarMarcaje`), activable por persona o por tienda: bloquea la entrada y la
+  vuelta de la pausa sin turno, fuera del turno o de la apertura, sin el descanso mínimo o con las horas cumplidas.
+  La salida y el inicio de pausa no se bloquean nunca. Rechazo = 409 con el motivo.
+- **Excepción del encargado** (persona + día + motivo), que no salta el máximo diario ni el descanso mínimo.
+- **API de la app** `/api/fichaje/*` (sesión de 30 días que solo sirve para fichar, hoy, marcar, semana, PIN) y de
+  la **tablet de tienda** `/api/fichaje/tablet/*` (secreto de un solo uso, número + PIN, 5 fallos = 15 min).
+- **Panel** `/api/rrhh/*`: tablets, horario y zona de tienda, límites de convenio, cuadrante, excepciones, control y
+  PIN. Incidencia nueva en el panel de fichajes: «sigue trabajando pasado su turno».
+- Importador de fichas: quien no tiene correo se crea con un usuario interno (`@fichaje.invalid`, solo tablet).
+
+### Cambiado
+- Los «días» de fichaje se calculan en la zona del trabajador. Antes se usaba la hora del servidor (UTC en
+  producción), y los días cortaban a la 01:00/02:00 de Madrid.
+- `fichar` va en una transacción con bloqueo por empleado (dos toques simultáneos ya no registran dos entradas).
+
+### Verificado
+- Tests nuevos: zona horaria (cambios de hora del 28-mar y 31-oct-2027, Canarias), límites y apertura, reglas al
+  fichar y al guardar turnos, control en el servicio, tablet/PIN, panel, alcance del token. Regla rota a propósito
+  (semana) → 2 tests en rojo. Integración contra Postgres (`RRHH_IT_DATABASE_URL`): 8 entradas simultáneas → 1
+  (sin el bloqueo, la carrera aparece).
+- curl contra la API local: sesión, hoy en Atlantic/Canary, 409 sin turno, tablet de punta a punta, panel.
+
 ## [2026-12-01] AUTO-45 · REQ-013 · Etiquetas multimarca: Ulanka y Musse&Cloud (rama `feat/AUTO-45-etiquetas-multimarca`)
 
 ### Añadido

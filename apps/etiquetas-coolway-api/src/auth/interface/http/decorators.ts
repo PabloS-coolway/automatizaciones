@@ -6,6 +6,10 @@ import { JwtPayload } from '../../application/auth.service';
 export const IS_PUBLIC = 'isPublic';
 export const Public = () => SetMetadata(IS_PUBLIC, true);
 
+/** AUTO-46 · La ruta acepta también el token largo de la app de fichaje (`scope: 'fichaje'`). */
+export const PERMITE_TOKEN_FICHAJE = 'permiteTokenFichaje';
+export const PermiteTokenFichaje = () => SetMetadata(PERMITE_TOKEN_FICHAJE, true);
+
 /**
  * REQ-006 · Restringe una ruta a quien tenga la feature (implica autenticación). Sustituye a `@Roles`:
  * el permiso ya no se ata a un nombre de rol, sino a una FEATURE del catálogo cerrado. Si se declaran

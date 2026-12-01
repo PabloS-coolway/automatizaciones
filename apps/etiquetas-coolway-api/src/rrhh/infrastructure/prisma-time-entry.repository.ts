@@ -15,6 +15,8 @@ type Fila = {
   latitude: number | null;
   longitude: number | null;
   accuracy: number | null;
+  timeZone: string | null;
+  utcOffsetMin: number | null;
 };
 
 const toRow = (e: Fila): TimeEntryRow => ({
@@ -29,6 +31,8 @@ const toRow = (e: Fila): TimeEntryRow => ({
   latitude: e.latitude,
   longitude: e.longitude,
   accuracy: e.accuracy,
+  timeZone: e.timeZone,
+  utcOffsetMin: e.utcOffsetMin,
 });
 
 /** Adapter: fichajes sobre Postgres (Prisma). Solo-añadir: sólo `create` y lecturas. */
@@ -48,6 +52,8 @@ export class PrismaTimeEntryRepository implements TimeEntryRepository {
         latitude: entry.latitude,
         longitude: entry.longitude,
         accuracy: entry.accuracy,
+        timeZone: entry.timeZone,
+        utcOffsetMin: entry.utcOffsetMin,
         ...(entry.at ? { at: entry.at } : {}),
       },
     });
@@ -59,8 +65,8 @@ export class PrismaTimeEntryRepository implements TimeEntryRepository {
     return e ? toRow(e) : null;
   }
 
-  async listBetween(employeeId: number, desde: Date, hasta: Date): Promise<TimeEntryRow[]> {
-    const list = await this.prisma.timeEntry.findMany({
+  async listBetween(employeeId: number, desde: Date, hasta: Date, tx?: Prisma.TransactionClient): Promise<TimeEntryRow[]> {
+    const list = await (tx ?? this.prisma).timeEntry.findMany({
       where: { employeeId, at: { gte: desde, lt: hasta } },
       orderBy: { at: 'asc' },
     });

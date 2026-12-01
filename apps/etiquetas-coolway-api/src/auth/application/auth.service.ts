@@ -11,6 +11,11 @@ export interface JwtPayload {
   email: string;
   name: string;
   role: User['role'];
+  /**
+   * AUTO-46 · `fichaje` = token largo de la app de fichaje: SOLO vale en las rutas marcadas con
+   * `@PermiteTokenFichaje()` (el guard global lo rechaza en el resto). Sin `scope` = token normal del panel.
+   */
+  scope?: 'fichaje';
 }
 
 @Injectable()

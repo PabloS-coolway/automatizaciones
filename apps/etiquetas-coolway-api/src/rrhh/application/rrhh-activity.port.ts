@@ -21,7 +21,12 @@ export interface RrhhActivityRecord {
     | 'CONVENIO_PERMISO'
     | 'CATEGORIA'
     | 'TIPO_CONTRATO'
-    | 'SECCION';
+    | 'SECCION'
+    // AUTO-46 · Control de jornada.
+    | 'HORARIO_TIENDA'
+    | 'TURNO'
+    | 'EXCEPCION_JORNADA'
+    | 'TABLET';
   entityId: string;
   before?: unknown;
   after?: unknown;

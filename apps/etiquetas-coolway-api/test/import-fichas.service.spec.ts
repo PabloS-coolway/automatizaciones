@@ -126,12 +126,23 @@ describe('ImportFichasService · idempotencia', () => {
       ficha({ empresaCodigo: '105', empleadoCodigo: '99', nombre: 'SIN CORREO', email: '' }),
       ficha({ empresaCodigo: '105', empleadoCodigo: '36', nombre: 'OK', email: 'ok@y.com' }),
     ]);
-    expect(res.totales.creados).toBe(1);
-    expect(res.totales.saltados).toBe(2);
-    expect(res.saltados.map((s) => s.motivo)).toEqual([
-      'sin código de empleado',
-      'sin correo: no se puede crear el login del empleado',
-    ]);
+    // AUTO-46 · La ficha sin correo YA NO se salta: se crea con usuario interno (solo tablet).
+    expect(res.totales.creados).toBe(2);
+    expect(res.totales.saltados).toBe(1);
+    expect(res.saltados.map((s) => s.motivo)).toEqual(['sin código de empleado']);
+  });
+
+  it('AUTO-46 · Trabajador sin correo: se crea con un usuario interno que no puede entrar desde el móvil (solo tablet)', async () => {
+    const repo = new FakeRepo();
+    const service = new ImportFichasService(repo, hasher);
+    const res = await service.importar([ficha({ empresaCodigo: '120', empleadoCodigo: '77', nombre: 'DEPENDIENTA SIN CORREO', email: '' })]);
+    expect(res.creados).toEqual([expect.objectContaining({ email: null, soloTablet: true })]);
+    expect(res.creados[0].passwordTemporal).toBeUndefined();
+    expect(repo.employees.size).toBe(1);
+    // Reimportar la misma ficha la actualiza (clave de negocio empresa + código), no la duplica.
+    const otra = await service.importar([ficha({ empresaCodigo: '120', empleadoCodigo: '77', nombre: 'DEPENDIENTA SIN CORREO', email: '' })]);
+    expect(otra.totales.actualizados).toBe(1);
+    expect(repo.employees.size).toBe(1);
   });
 
   it('una tienda va a CENTRO (con zona) y un grupo que no es tienda (SISTEMAS) va a DEPARTAMENTO', async () => {

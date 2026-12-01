@@ -137,6 +137,8 @@ export interface FichaImportadaDto {
   email: string | null;
   /** Contraseña temporal generada para el login nuevo; el usuario la cambia al entrar. Solo en creados. */
   passwordTemporal?: string;
+  /** AUTO-46 · Creada sin correo: no puede entrar desde el móvil, solo fichar en la tablet de su tienda con PIN. */
+  soloTablet?: boolean;
 }
 
 /** Una fila que NO se importó, con el motivo (fila de grupo/total, datos incompletos, choque de identidad…). */

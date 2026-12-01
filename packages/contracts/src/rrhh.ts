@@ -205,6 +205,9 @@ export interface TimeEntryDto {
   at: string;
   source: string;
   note: string | null;
+  /** AUTO-46 · Zona IANA y desfase con UTC (min) con los que se registró: se enseña SIEMPRE con ellos. */
+  timeZone: string;
+  utcOffsetMin: number;
 }
 
 /** Petición de fichaje. La hora la pone el servidor; el cliente dice qué marca, desde dónde y (si lo permite) dónde. */
@@ -241,6 +244,13 @@ export interface IncidenciaFichajeDto {
   employeeId: number;
   fullName: string;
   fecha: string;
+  /**
+   * AUTO-46 · Tipo de incidencia: `SIN_CERRAR` (un día anterior que no cerró; la de siempre) o `PASADO_TURNO` (hoy
+   * sigue trabajando pasado el fin de su turno más el margen). Ausente = `SIN_CERRAR`.
+   */
+  tipo?: 'SIN_CERRAR' | 'PASADO_TURNO';
+  /** Texto para el panel, p. ej. «sigue trabajando pasado su turno (acababa a las 14:00)». */
+  detalle?: string;
 }
 
 /** Cuadro de mando de fichajes, acotado a los empleados que el usuario puede ver (su rama del organigrama). */
@@ -320,6 +330,9 @@ export interface EntradaFichajeDto {
   latitude: number | null;
   longitude: number | null;
   accuracy: number | null;
+  /** AUTO-46 · Zona IANA y desfase con UTC (min) con los que se registró: se enseña SIEMPRE con ellos. */
+  timeZone: string;
+  utcOffsetMin: number;
 }
 
 /** Detalle de un día de un empleado, para que RRHH lo revise y corrija. */
@@ -486,6 +499,11 @@ export const RRHH_ACTIVITY_ENTITIES = [
   'CATEGORIA',
   'TIPO_CONTRATO',
   'SECCION',
+  // AUTO-46 · Control de jornada.
+  'HORARIO_TIENDA',
+  'TURNO',
+  'EXCEPCION_JORNADA',
+  'TABLET',
 ] as const;
 export type RrhhActivityEntity = (typeof RRHH_ACTIVITY_ENTITIES)[number];
 
@@ -503,6 +521,10 @@ export const RRHH_ACTIVITY_ENTITY_LABELS: Record<RrhhActivityEntity, string> = {
   CONVENIO_PERMISO: 'Permisos de convenio',
   CATEGORIA: 'Categoría',
   TIPO_CONTRATO: 'Tipo de contrato',
+  HORARIO_TIENDA: 'Horario de tienda',
+  TURNO: 'Turno del cuadrante',
+  EXCEPCION_JORNADA: 'Excepción de jornada',
+  TABLET: 'Tablet de fichaje',
   SECCION: 'Sección',
 };
 

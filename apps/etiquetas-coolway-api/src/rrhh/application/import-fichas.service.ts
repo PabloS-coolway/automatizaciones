@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto';
 import { Inject, Injectable } from '@nestjs/common';
 import { FichaImportadaDto, FichaSaltadaDto, ImportFichasResultDto } from '@yorga/contracts';
 import { PASSWORD_HASHER, PasswordHasher } from '../../auth/application/ports';
@@ -20,6 +21,12 @@ function esTienda(grupo: string): boolean {
 /** Convierte una fecha YYYY-MM-DD (o `null`) a Date en UTC, para persistirla sin desfase de zona horaria. */
 function aFecha(iso: string | null): Date | null {
   return iso ? new Date(`${iso}T00:00:00.000Z`) : null;
+}
+
+/** AUTO-46 · Correo interno (dominio `.invalid`, que no existe) para el usuario de un trabajador sin correo. */
+export function correoInternoFichaje(empresaCodigo: string, empleadoCodigo: string): string {
+  const limpio = (x: string) => x.toLowerCase().replace(/[^a-z0-9]+/g, '');
+  return `${limpio(empresaCodigo)}-${limpio(empleadoCodigo)}@fichaje.invalid`;
 }
 
 /**
@@ -84,7 +91,17 @@ export class ImportFichasService {
         }
 
         // Ficha nueva: necesita un usuario de login (Employee ↔ User es 1:1).
-        if (!f.email) { saltar('sin correo: no se puede crear el login del empleado'); continue; }
+        if (!f.email) {
+          // AUTO-46 · Dependiente sin correo: se le crea un usuario INTERNO (correo no enrutable, contraseña aleatoria
+          // que no se comunica). No puede entrar desde el móvil, pero sí fichar en la tablet de su tienda con su PIN.
+          const interno = correoInternoFichaje(f.empresaCodigo, f.empleadoCodigo);
+          const ya = await this.repo.findUserByEmail(interno);
+          if (ya?.hasEmployee) { saltar(`la ficha ${f.empresaCodigo}-${f.empleadoCodigo} ya existe`); continue; }
+          const userIdInterno = ya ? ya.id : (await this.repo.createUser({ email: interno, name: f.nombre, passwordHash: await this.hasher.hash(randomBytes(24).toString('base64url')), role: ROL_DEFECTO })).id;
+          await this.repo.createEmployee(userIdInterno, datos);
+          creados.push({ ...base, email: null, soloTablet: true });
+          continue;
+        }
         const usuario = await this.repo.findUserByEmail(f.email);
         let userId: number;
         let passwordTemporal: string | undefined;
