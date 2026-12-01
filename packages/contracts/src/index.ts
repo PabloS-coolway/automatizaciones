@@ -1,4 +1,5 @@
 export * from './variants';
+export * from './marcas';
 export * from './dtos';
 export * from './permissions';
 export * from './poda';

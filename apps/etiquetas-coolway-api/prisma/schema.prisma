@@ -35,13 +35,25 @@ model Reference {
   colorNameWebEditedBy String?   @map("color_name_web_edited_by")
   colorNameWebEditedAt DateTime? @map("color_name_web_edited_at")
   season               String?
+  /// REQ-013 / AUTO-45 · Marca de la fila. Lo cargado antes de la multimarca es Coolway (default).
+  /// La identidad sigue siendo (ref, size): una referencia SAP es única en el grupo, así que una carga
+  /// que traiga una ref ya existente con OTRA marca se rechaza y se reporta (no se le cambia la marca).
+  marca                Marca     @default(COOLWAY)
   createdAt            DateTime  @default(now()) @map("created_at")
   updatedAt            DateTime  @updatedAt @map("updated_at")
 
   @@unique([ref, size]) // un SKU por talla de cada referencia
+  @@index([marca])
   @@index([style, color])
   @@index([ean13]) // se consulta por código, pero sin exigir unicidad
   @@map("reference")
+}
+
+/// REQ-013 / AUTO-45 · Marcas del grupo (mismo catálogo que `MARCAS` en @yorga/contracts).
+enum Marca {
+  COOLWAY
+  ULANKA
+  MUSSE_CLOUD
 }
 
 /// REQ-004 · Destino de un pedido. Decide QUÉ CÓDIGOS lleva la etiqueta (`variant`) y el texto

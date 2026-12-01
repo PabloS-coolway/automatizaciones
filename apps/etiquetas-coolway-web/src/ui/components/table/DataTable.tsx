@@ -90,6 +90,7 @@ export function DataTable<T>({
                     filter={model.filters[col.key]}
                     onChange={(f) => model.setColumnFilter(col.key, f)}
                     onClose={() => setAbierta(null)}
+                    facetLabel={col.facetLabel}
                   />
                 </Popover>
               }

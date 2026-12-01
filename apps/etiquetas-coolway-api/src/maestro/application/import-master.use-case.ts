@@ -1,5 +1,7 @@
 import { isValidEan13, isValidUpc, mergeCodes, MergeIssue } from '../domain/codes';
+import { MARCA_LABEL } from '@yorga/contracts';
 import { CodesFileReader, ReferenceRepository } from './ports';
+import { separarOtraMarca } from './otra-marca';
 
 export interface ImportReport {
   eanRows: number;
@@ -32,8 +34,14 @@ export class ImportMasterUseCase {
       .map((r) => ({ ...r, ean13: isValidEan13(r.ean13) ? r.ean13 : undefined, upc: isValidUpc(r.upc) ? r.upc : undefined }))
       .filter((r) => r.ean13 || r.upc);
 
+    // AUTO-45 · EAN.xlsm + UPC.xlsm es la carga de Coolway: una ref que ya es de otra marca no se toca.
+    const { propias, deOtraMarca } = separarOtraMarca(clean, await this.repo.allKeys(), 'COOLWAY');
+    for (const r of deOtraMarca) {
+      issues.push({ ref: r.ref, size: r.size, reason: 'otra_marca', detail: `Ya está en el maestro como ${MARCA_LABEL[r.marcaActual]}.` });
+    }
+
     const before = await this.repo.count();
-    const upserted = await this.repo.upsertMany(clean);
+    const upserted = await this.repo.upsertMany(propias);
     const after = await this.repo.count();
     const created = after - before;
 
@@ -44,7 +52,7 @@ export class ImportMasterUseCase {
       upserted,
       created,
       updated: upserted - created,
-      skipped: references.length - clean.length,
+      skipped: references.length - propias.length,
       issues,
     };
   }

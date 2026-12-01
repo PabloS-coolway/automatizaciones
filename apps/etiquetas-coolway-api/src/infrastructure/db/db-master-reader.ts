@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { Marca } from '@yorga/contracts';
 import { MasterReference } from '../../domain/model/reference';
 import { PrismaService } from './prisma.service';
 
@@ -7,8 +8,9 @@ import { PrismaService } from './prisma.service';
 export class DbMasterReader {
   constructor(private readonly prisma: PrismaService) {}
 
-  async readAll(): Promise<MasterReference[]> {
-    const rows = await this.prisma.reference.findMany();
+  /** AUTO-45 · Con `marca`, solo las filas de esa marca (un pedido de Ulanka no ve los códigos de Coolway). */
+  async readAll(marca?: Marca): Promise<MasterReference[]> {
+    const rows = await this.prisma.reference.findMany(marca ? { where: { marca } } : undefined);
     return rows.map((r) => ({
       style: r.style,
       color: r.color,

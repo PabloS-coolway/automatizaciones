@@ -1,6 +1,8 @@
 import type {
   FacetsDto,
+  ImportBrandReportDto,
   ImportReportDto,
+  Marca,
   MaestroStatsDto,
   ReferenceFacetColumn,
   ReferenceFiltersDto,
@@ -21,6 +23,8 @@ export interface MaestroGateway {
   exportReferences(filters: ReferenceFiltersDto): Promise<{ blob: Blob; fileName: string }>;
   /** Actualiza códigos a partir de los exports de prepedidos (EAN.xlsm + UPC.xlsm). */
   importCodes(ean: File, upc: File): Promise<ImportReportDto>;
+  /** AUTO-45 · Carga el Excel de códigos de una marca (EAN y UPC opcional en un solo fichero). */
+  importBrandCodes(marca: Marca, codigos: File): Promise<ImportBrandReportDto>;
   /** Carga el maestro completo (REFERENCIAS COOLWAY.xlsx). */
   seedMaster(master: File): Promise<SeedReportDto>;
   /** REQ-009 · Edita el "color web" de una referencia+color (propaga a todas sus tallas). */

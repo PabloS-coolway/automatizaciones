@@ -38,6 +38,39 @@ nadie** mientras no se active el control de jornada (por persona o por tienda).
   (sin el bloqueo, la carrera aparece).
 - curl contra la API local: sesión, hoy en Atlantic/Canary, 409 sin turno, tablet de punta a punta, panel.
 
+## [2026-12-01] AUTO-45 · REQ-013 · Etiquetas multimarca: Ulanka y Musse&Cloud (rama `feat/AUTO-45-etiquetas-multimarca`)
+
+### Añadido
+- **Marca en el maestro** (`Reference.marca`, enum COOLWAY | ULANKA | MUSSE_CLOUD, default COOLWAY): la migración deja
+  todo lo existente como Coolway. La identidad sigue siendo (ref, talla).
+- **Carga de códigos por marca** (`POST /api/maestro/import-marca`, tarjeta «Cargar códigos de una marca»): un Excel con
+  MODELO/STYLE, COLOR, REF/REF., SIZE, EAN y UPC opcional. Solo añade o corrige, nunca borra. Informe con altas, tallas
+  completadas, correcciones (antes → ahora) y lo que no entra con su fila y motivo: sin referencia, código inválido,
+  EAN/UPC repetido en otro producto (se quita ese código de todas las filas implicadas), misma ref+talla con códigos
+  distintos, referencia de otra marca. Recargar el mismo Excel no escribe nada.
+- **Generación por marca:** la marca sale de la cabecera BRAND del PDF y cada pedido busca solo en el maestro de su
+  marca (un índice por marca). Marca desconocida con el maestro de la BD → 422 y no se genera ninguno.
+- **Surtidos** `F` (00F), `G` (00G) y `NY` (0NY), leídos columna a columna en 4603728, 4603719 y 4603726.
+- **Marca visible:** columna con filtro en «Base de datos», en la exportación y en el MCP (filtro `marca` y campo en
+  `buscar_referencias`).
+
+### Cambiado
+- La carga del maestro completo y la de EAN.xlsm + UPC.xlsm son de Coolway: no tocan refs de otra marca (se reportan
+  como `otra_marca`) y la limpieza de huérfanas solo mira filas de Coolway.
+
+### Arreglado
+- `filtersToParams` (web) tenía la lista de columnas filtrables a mano: una columna nueva no viajaba al servidor y la
+  pantalla decía «1 filtro» con todas las filas. Ahora recorre `REFERENCE_FACET_COLUMNS` (test en rojo con el código
+  anterior).
+
+### Verificado
+- Excel reales de Silvia contra la API local: Ulanka 1.111 altas (fuera y reportados: VEGA BLU/TUR 42, HALO FUX/LIL,
+  y KALITA PNK/PUR con la misma ref 1438160); Musse&Cloud 949 altas (MCDANZARIN sin referencia, 26 filas).
+- 4603728 (Ulanka) idéntico al fichero hecho a mano por Silvia (54 filas, 3.480 pares, mismos EAN/CODE128).
+  4603719 cuadra (3.704). 4603726: 3.287 pares y MCDANZARIN como faltante (1.570) hasta que tenga referencias.
+  4603663 (Coolway) idéntico antes y después con el maestro local ya cargado con las tres marcas.
+- API 59 suites (e2e con `pdftotext` en contenedor), web 99 tests, typecheck y build en verde; navegador con Playwright.
+
 ## [2026-12-01] AUTO-44 · BUG-010 · GOAL NAV/ROS mezclaban referencia vieja y nueva según la talla (rama `fix/AUTO-44-ref-del-pedido`)
 
 ### Síntoma

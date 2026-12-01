@@ -1,6 +1,8 @@
 import { buildSku, isValidEan13, isValidUpc } from '../domain/codes';
 import { MasterFileReader, ReferenceRepository, RemovedRow, SeedFailure, SeedRow } from './ports';
+import { MARCA_LABEL } from '@yorga/contracts';
 import { findOrphanRows } from './orphan-rows';
+import { separarOtraMarca } from './otra-marca';
 
 /** Un EAN13 que aparece en productos distintos (modelo/color). Se avisa, no se rechaza. */
 export interface SharedEan13 {
@@ -86,12 +88,31 @@ export class SeedMasterUseCase {
         colorNameWeb: r.colorNameWeb,
       }));
 
+    // AUTO-45 · Esta carga es de Coolway: una ref que ya es de otra marca no se toca (se reporta).
+    const enBd = await this.repo.allKeys();
+    const { propias, deOtraMarca } = separarOtraMarca(clean, enBd, 'COOLWAY');
+
     const before = await this.repo.count();
-    const { ok, failures, colorWebProtegidas } = await this.repo.upsertManySeed(clean);
+    const { ok, failures: fallosBd, colorWebProtegidas } = await this.repo.upsertManySeed(propias);
+    const failures: SeedFailure[] = [
+      ...fallosBd,
+      ...deOtraMarca.map((r) => ({
+        style: r.style,
+        color: r.color,
+        ref: r.ref,
+        size: r.size,
+        reason: 'otra_marca' as const,
+        detail: `La referencia ya está en el maestro como ${MARCA_LABEL[r.marcaActual]}.`,
+      })),
+    ];
 
     // Huérfanas: en la BD, ya no en el Excel, y su producto SÍ viene. Es lo que deja atrás corregir
     // una talla (la fila vieja se quedaba y además ganaba al generar). Se borran y se reportan.
-    const orphans = findOrphanRows(await this.repo.allKeys(), clean);
+    // AUTO-45 · Solo entre filas de Coolway: la limpieza nunca borra filas de otra marca.
+    const orphans = findOrphanRows(
+      (await this.repo.allKeys()).filter((f) => f.marca === 'COOLWAY'),
+      propias,
+    );
     if (orphans.length) await this.repo.deleteMany(orphans.map((o) => ({ ref: o.ref, size: o.size })));
 
     const total = await this.repo.count();
