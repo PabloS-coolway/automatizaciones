@@ -58,6 +58,9 @@ describe('SeedMasterUseCase · carga del maestro', () => {
       count: async () => (guardadas.length ? guardadas.length : previas),
       upsertMany: async () => 0,
       allKeys: async () => enBd.map((f) => ({ marca: 'COOLWAY' as Marca, ...f })),
+      filasConCodigos: async () => [],
+      upsertMarca: async () => 0,
+      countMarca: async () => 0,
       deleteMany: async (keys) => {
         borradas.push(...keys);
         return keys.length;
@@ -192,6 +195,9 @@ describe('SeedMasterUseCase · carga del maestro', () => {
       count: async () => 1,
       upsertMany: async () => 0,
       allKeys: async () => [],
+      filasConCodigos: async () => [],
+      upsertMarca: async () => 0,
+      countMarca: async () => 0,
       deleteMany: async () => 0,
       upsertManySeed: async () => ({ ok: 1, failures: [], colorWebProtegidas: 2 }),
       existingColorWebValues: async () => [],

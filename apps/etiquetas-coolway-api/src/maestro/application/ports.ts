@@ -1,10 +1,25 @@
 import { Prisma } from '@prisma/client';
 import { Marca } from '@yorga/contracts';
 import { CodeRow, MasterReference } from '../domain/codes';
+import { FilaCodigosMarca } from '../domain/carga-marca';
 
 /** Puerto: leer un export de códigos (EAN.xlsm / UPC.xlsm). */
 export interface CodesFileReader {
   read(source: string, codeColumn: 'EAN' | 'UPC'): Promise<CodeRow[]>;
+}
+
+/** AUTO-45 · Puerto: leer el Excel de códigos de una marca (un solo fichero con EAN y UPC opcional). */
+export interface BrandCodesFileReader {
+  read(source: string): Promise<FilaCodigosMarca[]>;
+}
+
+/** AUTO-45 · Fila del maestro con sus códigos actuales (para el informe de correcciones y los avisos). */
+export interface FilaConCodigos extends RefSize {
+  style: string;
+  color: string;
+  marca: Marca;
+  ean13: string | null;
+  upc: string | null;
 }
 
 /** Fila del Excel maestro completo (REFERENCIAS COOLWAY): trae también el color web. */
@@ -78,6 +93,15 @@ export interface ReferenceRepository {
   upsertManySeed(rows: SeedRow[]): Promise<{ ok: number; failures: SeedFailure[]; colorWebProtegidas: number }>;
   /** Todas las filas del maestro (identidad + producto + marca), para detectar huérfanas y refs de otra marca. */
   allKeys(): Promise<FilaConMarca[]>;
+  /** AUTO-45 · Todas las filas con sus códigos actuales. */
+  filasConCodigos(): Promise<FilaConCodigos[]>;
+  /**
+   * AUTO-45 · Alta o actualización por (ref, talla) con la marca indicada. Un código vacío NO borra el que
+   * ya hubiera (vacío = «no lo sé», como en la carga del maestro). Nunca borra filas.
+   */
+  upsertMarca(rows: MasterReference[], marca: Marca): Promise<number>;
+  /** AUTO-45 · Cuántas filas tiene una marca. */
+  countMarca(marca: Marca): Promise<number>;
   /** Borra las filas indicadas por (ref, talla). Devuelve cuántas se borraron. */
   deleteMany(keys: RefSize[]): Promise<number>;
   /** REQ-009 · Valores de "color web" que ya existen (para no crear uno nuevo por un typo). */
