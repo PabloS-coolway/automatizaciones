@@ -149,6 +149,7 @@ const toHistoricoDto = (desde: string, hasta: string, dias: DiaJornada[]): Histo
 });
 const toDiaDetalleDto = (d: DiaDetalle): DiaDetalleFichajeDto => ({
   fecha: d.fecha,
+  zona: d.zona,
   minutosTrabajados: d.minutosTrabajados,
   entradas: d.entradas.map(({ row, anulado }) => ({
     id: row.id,

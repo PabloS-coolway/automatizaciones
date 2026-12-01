@@ -37,7 +37,8 @@ export default defineConfig({
     port: 5173,
     proxy: {
       // El front llama a /api y Vite lo redirige a la API NestJS en desarrollo.
-      '/api': { target: 'http://localhost:3000', changeOrigin: true },
+      // API_PORT permite apuntar a otra API local (p. ej. un worktree en :3046) sin tocar este fichero.
+      '/api': { target: `http://localhost:${process.env.API_PORT ?? 3000}`, changeOrigin: true },
     },
   },
 });

@@ -180,6 +180,10 @@ export interface CuadranteDto {
     minutosSemanaCorresponden: number;
     turnos: TurnoDto[];
     excepciones: { fecha: string; motivo: string }[];
+    /** Control propio (`null` = hereda de su tienda) y el que se le aplica de verdad. */
+    controlJornada: boolean | null;
+    controlEfectivo: boolean;
+    tienePin: boolean;
   }[];
 }
 

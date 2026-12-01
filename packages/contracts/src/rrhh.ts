@@ -338,6 +338,8 @@ export interface EntradaFichajeDto {
 /** Detalle de un día de un empleado, para que RRHH lo revise y corrija. */
 export interface DiaDetalleFichajeDto {
   fecha: string;
+  /** AUTO-46 · Zona del trabajador: la hora que se teclee al corregir se interpreta en ella, no en la del navegador. */
+  zona: string;
   minutosTrabajados: number;
   entradas: EntradaFichajeDto[];
 }

@@ -687,3 +687,8 @@ button, a, [role='button'], .form-control, .form-select { touch-action: manipula
 
 /* — Barra de progreso en color de marca (coherente con navegación y activos). */
 .progress-bar { background-color: var(--brand); }
+
+/* — AUTO-46 · Cuadrante semanal: celdas editables con foco y hover visibles. */
+.cuadrante .celda-editable { cursor: pointer; }
+.cuadrante .celda-editable:hover,
+.cuadrante .celda-editable:focus-visible { background-color: var(--bs-primary-bg-subtle); outline: none; }
