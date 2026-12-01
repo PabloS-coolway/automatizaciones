@@ -109,17 +109,25 @@ model User {
 /// REQ-008 · Centro de trabajo (con su marca/enseña). Un empleado pertenece a un centro; el organigrama
 /// es multimarca segmentado por marca/centro.
 model Center {
-  id        Int        @id @default(autoincrement())
-  name      String
+  id             Int               @id @default(autoincrement())
+  name           String
   /// Marca/enseña del grupo Yorga (COOLWAY, …). Segmenta el organigrama y los permisos.
-  brand     String
+  brand          String
   /// REQ-012 · Zona/área del centro. El convenio del empleado se deriva por `center.zone.convenio`.
-  zoneId    Int?       @map("zone_id")
-  zone      Zone?      @relation(fields: [zoneId], references: [id])
+  zoneId         Int?              @map("zone_id")
+  zone           Zone?             @relation(fields: [zoneId], references: [id])
   /// REQ-012 · Código de sucursal (SUC.01…) del maestro de RRHH, si consta.
-  code      String?
-  employees Employee[]
-  holidays  Holiday[]
+  code           String?
+  employees      Employee[]
+  holidays       Holiday[]
+  /// AUTO-46 · Zona horaria IANA VIGENTE de la tienda (caché de la última fila de `zonas`). Nunca un desfase fijo.
+  timeZone       String            @default("Europe/Madrid") @map("time_zone")
+  /// AUTO-46 · Control de jornada (bloqueo por cuadrante y límites) para todos los trabajadores del centro.
+  controlJornada Boolean           @default(false) @map("control_jornada")
+  zonas          CenterZona[]
+  horarios       CenterHorario[]
+  excepciones    CenterExcepcion[]
+  tablets        Tablet[]
 
   @@map("hr_center")
 }
@@ -179,12 +187,17 @@ model Zone {
 
 /// REQ-012 · Convenio colectivo. Estructura vacía hasta que RRHH la rellene; `ConvenioPermiso` define qué concede.
 model Convenio {
-  id        Int               @id @default(autoincrement())
-  code      String?
-  name      String            @unique
-  zones     Zone[]
-  permisos  ConvenioPermiso[]
-  createdAt DateTime          @default(now()) @map("created_at")
+  id                       Int               @id @default(autoincrement())
+  code                     String?
+  name                     String            @unique
+  zones                    Zone[]
+  permisos                 ConvenioPermiso[]
+  /// AUTO-46 · Límites de jornada. `null` = valor general (9 h/día, 40 h/semana, 12 h de descanso, 10 min de margen).
+  maxMinDia                Int?              @map("max_min_dia")
+  maxMinSemana             Int?              @map("max_min_semana")
+  descansoMinEntreJornadas Int?              @map("descanso_min_entre_jornadas")
+  margenMinEntrada         Int?              @map("margen_min_entrada")
+  createdAt                DateTime          @default(now()) @map("created_at")
 
   @@map("hr_convenio")
 }
@@ -239,60 +252,68 @@ model Seccion {
 /// `User`, por correo). `rrhhRole` es el rol DENTRO del módulo (no reutiliza REQ-006). `managerId` sostiene el
 /// organigrama y la visibilidad jerárquica. Baja = `active=false` (archiva, no borra).
 model Employee {
-  id              Int              @id @default(autoincrement())
+  id                 Int                @id @default(autoincrement())
   /// Identidad compartida: el empleado entra con este usuario del login existente.
-  userId          Int              @unique @map("user_id")
-  user            User             @relation(fields: [userId], references: [id])
-  fullName        String           @map("full_name")
-  position        String?
+  userId             Int                @unique @map("user_id")
+  user               User               @relation(fields: [userId], references: [id])
+  fullName           String             @map("full_name")
+  position           String?
   /// EMPLEADO | MANAGER | RRHH | ADMIN (rol del módulo RRHH, jerárquico).
-  rrhhRole        String           @default("EMPLEADO") @map("rrhh_role")
+  rrhhRole           String             @default("EMPLEADO") @map("rrhh_role")
   /// Responsable directo → organigrama automático.
-  managerId       Int?             @map("manager_id")
-  manager         Employee?        @relation("Org", fields: [managerId], references: [id])
-  reports         Employee[]       @relation("Org")
-  departmentId    Int?             @map("department_id")
-  department      Department?      @relation(fields: [departmentId], references: [id])
-  centerId        Int?             @map("center_id")
-  center          Center?          @relation(fields: [centerId], references: [id])
-  contractType    String?          @map("contract_type")
+  managerId          Int?               @map("manager_id")
+  manager            Employee?          @relation("Org", fields: [managerId], references: [id])
+  reports            Employee[]         @relation("Org")
+  departmentId       Int?               @map("department_id")
+  department         Department?        @relation(fields: [departmentId], references: [id])
+  centerId           Int?               @map("center_id")
+  center             Center?            @relation(fields: [centerId], references: [id])
+  contractType       String?            @map("contract_type")
   /// REQ-012 · Sociedad jurídica del empleado (per-empleado y autoritativo; distinta de la marca del centro).
-  companyId       Int?             @map("company_id")
-  company         Company?         @relation(fields: [companyId], references: [id])
+  companyId          Int?               @map("company_id")
+  company            Company?           @relation(fields: [companyId], references: [id])
   /// REQ-012 · Código de empleado que usa RRHH. La clave de negocio es (empresa + código).
-  employeeCode    String?          @map("employee_code")
-  dni             String?
-  categoriaId     Int?             @map("categoria_id")
-  categoria       Categoria?       @relation(fields: [categoriaId], references: [id])
-  contractTypeId  Int?             @map("contract_type_id")
-  contractTypeRef ContractType?    @relation(fields: [contractTypeId], references: [id])
-  seccionId       Int?             @map("seccion_id")
-  seccion         Seccion?         @relation(fields: [seccionId], references: [id])
+  employeeCode       String?            @map("employee_code")
+  dni                String?
+  categoriaId        Int?               @map("categoria_id")
+  categoria          Categoria?         @relation(fields: [categoriaId], references: [id])
+  contractTypeId     Int?               @map("contract_type_id")
+  contractTypeRef    ContractType?      @relation(fields: [contractTypeId], references: [id])
+  seccionId          Int?               @map("seccion_id")
+  seccion            Seccion?           @relation(fields: [seccionId], references: [id])
   /// REQ-012 · Fecha de antigüedad reconocida (separada de `hiredAt`/fecha de alta).
-  fechaAntiguedad DateTime?        @map("fecha_antiguedad") @db.Date
+  fechaAntiguedad    DateTime?          @map("fecha_antiguedad") @db.Date
   /// Jornada teórica semanal en minutos (p.ej. 2400 = 40 h/semana). `null` = sin horario definido → no se
   /// computan horas extra. La diaria teórica se deriva repartiendo entre los días laborables (L–V).
-  weeklyMinutes   Int?             @map("weekly_minutes")
+  weeklyMinutes      Int?               @map("weekly_minutes")
   /// Días de vacaciones que devenga al año (para el saldo). `null` = sin cupo definido.
-  annualLeaveDays Int?             @map("annual_leave_days")
+  annualLeaveDays    Int?               @map("annual_leave_days")
   /// Desde qué día se le exige fichar: antes de esta fecha NO se marca "falta fichar" (no existía o no
   /// fichaba). Por defecto, el día de alta. `null` = no se controla la asistencia por faltas.
-  fichajeDesde    DateTime?        @map("fichaje_desde") @db.Date
+  fichajeDesde       DateTime?          @map("fichaje_desde") @db.Date
   /// Datos bancarios opcionales, preparados para una futura nómina (no se usan en Fase 1).
-  iban            String?
+  iban               String?
   /// Fecha de nacimiento (para los próximos cumpleaños del equipo). Sólo la fecha, sin hora.
-  birthDate       DateTime?        @map("birth_date") @db.Date
+  birthDate          DateTime?          @map("birth_date") @db.Date
   /// Privacidad: si el empleado no quiere que su cumpleaños se muestre al equipo. No borra la fecha
   /// (RRHH la necesita), sólo la oculta de los próximos cumpleaños.
-  hideBirthday    Boolean          @default(false) @map("hide_birthday")
-  active          Boolean          @default(true)
-  hiredAt         DateTime?        @map("hired_at")
-  terminatedAt    DateTime?        @map("terminated_at")
-  createdAt       DateTime         @default(now()) @map("created_at")
-  updatedAt       DateTime         @updatedAt @map("updated_at")
-  timeEntries     TimeEntry[]
-  absences        Absence[]
-  notifications   HrNotification[]
+  hideBirthday       Boolean            @default(false) @map("hide_birthday")
+  active             Boolean            @default(true)
+  hiredAt            DateTime?          @map("hired_at")
+  terminatedAt       DateTime?          @map("terminated_at")
+  createdAt          DateTime           @default(now()) @map("created_at")
+  updatedAt          DateTime           @updatedAt @map("updated_at")
+  timeEntries        TimeEntry[]
+  absences           Absence[]
+  notifications      HrNotification[]
+  /// AUTO-46 · Control de jornada propio. `null` = hereda el del centro.
+  controlJornada     Boolean?           @map("control_jornada")
+  /// AUTO-46 · PIN de la tablet de tienda (hash bcrypt; nunca en claro) y su bloqueo por intentos.
+  pinHash            String?            @map("pin_hash")
+  pinIntentos        Int                @default(0) @map("pin_intentos")
+  pinBloqueadoHasta  DateTime?          @map("pin_bloqueado_hasta")
+  turnos             Turno[]
+  excepcionesJornada ExcepcionJornada[]
 
   @@unique([companyId, employeeCode])
   @@index([managerId])
@@ -367,27 +388,32 @@ model Absence {
 /// una corrección se hace insertando un asiento nuevo (Slice 2). La marca de tiempo es del **servidor**
 /// (`at @default(now())`), nunca del dispositivo. `kind`: IN | OUT | BREAK_START | BREAK_END.
 model TimeEntry {
-  id         Int      @id @default(autoincrement())
-  employeeId Int      @map("employee_id")
-  employee   Employee @relation(fields: [employeeId], references: [id])
+  id           Int      @id @default(autoincrement())
+  employeeId   Int      @map("employee_id")
+  employee     Employee @relation(fields: [employeeId], references: [id])
   /// IN | OUT | BREAK_START | BREAK_END, o VOID (asiento que ANULA otro fichaje, en una corrección).
-  kind       String
+  kind         String
   /// Sello de tiempo del SERVIDOR (no del dispositivo): es la hora que cuenta.
-  at         DateTime @default(now())
+  at           DateTime @default(now())
   /// Desde dónde se fichó: WEB | MOBILE (informativo), o CORRECTION si lo insertó RRHH.
-  source     String   @default("WEB")
-  note       String?
+  source       String   @default("WEB")
+  note         String?
   /// Corrección con traza: quién lo insertó (correo). `null` = fichaje propio en vivo del empleado.
-  actorEmail String?  @map("actor_email")
+  actorEmail   String?  @map("actor_email")
   /// Si este asiento ANULA otro (kind=VOID) o lo sustituye, apunta al fichaje corregido. Append-only: no se
   /// edita ni se borra el original; se añade este asiento que lo referencia.
-  correctsId Int?     @map("corrects_id")
+  correctsId   Int?     @map("corrects_id")
   /// Geolocalización del fichaje (opcional, con consentimiento del navegador). `accuracy` = radio de precisión
   /// en metros que da el GPS. Sólo se guarda; no se valida contra ningún radio.
-  latitude   Float?
-  longitude  Float?
-  accuracy   Float?
-  createdAt  DateTime @default(now()) @map("created_at")
+  latitude     Float?
+  longitude    Float?
+  accuracy     Float?
+  /// AUTO-46 · Zona horaria IANA y desfase con UTC (minutos) CONGELADOS al registrar el fichaje. Así un cambio
+  /// posterior de zona de la tienda, o de tienda del trabajador, no altera la hora local registrada.
+  /// `null` en los fichajes anteriores a AUTO-46 (se leen como Europe/Madrid).
+  timeZone     String?  @map("time_zone")
+  utcOffsetMin Int?     @map("utc_offset_min")
+  createdAt    DateTime @default(now()) @map("created_at")
 
   @@index([employeeId, at])
   @@map("hr_time_entry")
@@ -445,4 +471,100 @@ model PodaSurtido {
 
   @@unique([grupo, codigo])
   @@map("poda_surtido")
+}
+
+/// AUTO-46 · Historial de zonas horarias de una tienda. La zona en una fecha local = la fila con mayor `desde` ≤ fecha.
+model CenterZona {
+  id         Int      @id @default(autoincrement())
+  centerId   Int      @map("center_id")
+  center     Center   @relation(fields: [centerId], references: [id], onDelete: Cascade)
+  timeZone   String   @map("time_zone")
+  desde      DateTime @db.Date
+  actorEmail String?  @map("actor_email")
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  @@unique([centerId, desde])
+  @@map("hr_center_zona")
+}
+
+/// AUTO-46 · Horario semanal de apertura. Minutos desde las 00:00 locales. Hasta dos tramos por día (horario
+/// partido). Un día sin filas = cerrado; una tienda sin ninguna fila = sin límite de apertura.
+model CenterHorario {
+  id        Int    @id @default(autoincrement())
+  centerId  Int    @map("center_id")
+  center    Center @relation(fields: [centerId], references: [id], onDelete: Cascade)
+  /// 1 = lunes … 7 = domingo.
+  diaSemana Int    @map("dia_semana")
+  abre      Int
+  cierra    Int
+
+  @@index([centerId])
+  @@map("hr_center_horario")
+}
+
+/// AUTO-46 · Excepción de apertura para una fecha (manda sobre el horario semanal y sobre los festivos).
+model CenterExcepcion {
+  id         Int      @id @default(autoincrement())
+  centerId   Int      @map("center_id")
+  center     Center   @relation(fields: [centerId], references: [id], onDelete: Cascade)
+  fecha      DateTime @db.Date
+  cerrado    Boolean  @default(false)
+  abre1      Int?     @map("abre_1")
+  cierra1    Int?     @map("cierra_1")
+  abre2      Int?     @map("abre_2")
+  cierra2    Int?     @map("cierra_2")
+  motivo     String?
+  actorEmail String?  @map("actor_email")
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  @@unique([centerId, fecha])
+  @@map("hr_center_excepcion")
+}
+
+/// AUTO-46 · Turno del cuadrante: un turno por trabajador y día local. `inicio`/`fin` en minutos desde las 00:00
+/// locales de `fecha` (`fin` > 1440 si cruza la medianoche). Se interpreta con la zona de la tienda en esa fecha.
+model Turno {
+  id          Int      @id @default(autoincrement())
+  employeeId  Int      @map("employee_id")
+  employee    Employee @relation(fields: [employeeId], references: [id])
+  fecha       DateTime @db.Date
+  inicio      Int
+  fin         Int
+  descansoMin Int      @default(0) @map("descanso_min")
+  actorEmail  String?  @map("actor_email")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  @@unique([employeeId, fecha])
+  @@index([fecha])
+  @@map("hr_turno")
+}
+
+/// AUTO-46 · Excepción de jornada que abre el encargado para un trabajador y un día (motivo obligatorio).
+model ExcepcionJornada {
+  id         Int      @id @default(autoincrement())
+  employeeId Int      @map("employee_id")
+  employee   Employee @relation(fields: [employeeId], references: [id])
+  fecha      DateTime @db.Date
+  motivo     String
+  actorEmail String   @map("actor_email")
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  @@unique([employeeId, fecha])
+  @@map("hr_excepcion_jornada")
+}
+
+/// AUTO-46 · Tablet de fichaje de una tienda. El secreto solo se enseña al crearla; aquí, su hash.
+model Tablet {
+  id         Int       @id @default(autoincrement())
+  centerId   Int       @map("center_id")
+  center     Center    @relation(fields: [centerId], references: [id], onDelete: Cascade)
+  nombre     String
+  tokenHash  String    @unique @map("token_hash")
+  activa     Boolean   @default(true)
+  actorEmail String?   @map("actor_email")
+  ultimoUso  DateTime? @map("ultimo_uso")
+  createdAt  DateTime  @default(now()) @map("created_at")
+
+  @@map("hr_tablet")
 }
