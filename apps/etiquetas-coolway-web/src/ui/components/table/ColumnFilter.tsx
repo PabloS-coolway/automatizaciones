@@ -14,12 +14,14 @@ export function ColumnFilterPopover({
   filter,
   onChange,
   onClose,
+  facetLabel = (v) => v,
 }: {
   kind: FilterKind;
   facets: Facet[];
   filter: Filtro | undefined;
   onChange: (f: Filtro | undefined) => void;
   onClose: () => void;
+  facetLabel?: (value: string) => string;
 }) {
   const [busqueda, setBusqueda] = useState('');
   const [texto, setTexto] = useState(filter?.text ?? '');
@@ -32,8 +34,8 @@ export function ColumnFilterPopover({
 
   const visibles = useMemo(() => {
     const q = busqueda.trim().toLowerCase();
-    return q ? facets.filter((f) => f.value.toLowerCase().includes(q)) : facets;
-  }, [facets, busqueda]);
+    return q ? facets.filter((f) => `${f.value} ${facetLabel(f.value)}`.toLowerCase().includes(q)) : facets;
+  }, [facets, busqueda, facetLabel]);
 
   const aplicarSeleccion = (valores: Set<string>) => {
     // Todos marcados = sin filtro (no ensuciamos el estado ni el contador de filtros activos).
@@ -140,7 +142,7 @@ export function ColumnFilterPopover({
             onChange={() => alternar(f.value)}
             label={
               <span className="d-flex justify-content-between gap-2">
-                <span>{f.value}</span>
+                <span>{facetLabel(f.value)}</span>
                 <span className="text-secondary">{f.count}</span>
               </span>
             }

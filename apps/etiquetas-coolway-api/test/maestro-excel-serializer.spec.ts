@@ -3,8 +3,8 @@ import { ReferenceDto } from '@yorga/contracts';
 import { MaestroExcelSerializer } from '../src/maestro/infrastructure/maestro-excel-serializer';
 
 const FILAS: ReferenceDto[] = [
-  { style: 'GOAL', color: 'RED', ref: '7603298', size: '40', sku: '7603298-40', ean13: '8433852502965', upc: '843385227637', colorNameWeb: 'Rojo' },
-  { style: 'BECKS', color: 'BLK', ref: '8603588', size: '42', sku: '8603588-42', ean13: null, upc: null, colorNameWeb: null },
+  { marca: 'COOLWAY', style: 'GOAL', color: 'RED', ref: '7603298', size: '40', sku: '7603298-40', ean13: '8433852502965', upc: '843385227637', colorNameWeb: 'Rojo' },
+  { marca: 'ULANKA', style: 'BECKS', color: 'BLK', ref: '8603588', size: '42', sku: '8603588-42', ean13: null, upc: null, colorNameWeb: null },
 ];
 
 /** Vuelve a abrir el Excel generado: se comprueba el fichero de verdad, no el objeto en memoria. */
@@ -21,11 +21,13 @@ describe('MaestroExcelSerializer', () => {
     const hoja = await leer(await s.serialize(FILAS));
 
     expect(hoja.getRow(1).values).toEqual(
-      expect.arrayContaining(['modelo', 'color', 'ref.', 'talla', 'SKU', 'ean13', 'upc', 'color web']),
+      expect.arrayContaining(['marca', 'modelo', 'color', 'ref.', 'talla', 'SKU', 'ean13', 'upc', 'color web']),
     );
     expect(hoja.rowCount).toBe(3); // cabecera + 2 filas
-    expect(hoja.getRow(2).getCell(1).value).toBe('GOAL');
-    expect(hoja.getRow(2).getCell(6).value).toBe('8433852502965');
+    expect(hoja.getRow(2).getCell(1).value).toBe('Coolway'); // AUTO-45 · la marca, con su nombre
+    expect(hoja.getRow(3).getCell(1).value).toBe('Ulanka');
+    expect(hoja.getRow(2).getCell(2).value).toBe('GOAL');
+    expect(hoja.getRow(2).getCell(7).value).toBe('8433852502965');
   });
 
   it('los códigos se escriben como TEXTO (si no, Excel corrompe el EAN13)', async () => {
@@ -35,18 +37,18 @@ describe('MaestroExcelSerializer', () => {
     const fila = hoja.getRow(2);
 
     // Se comprueba sobre el fichero REABIERTO: el numFmt de columna no sobrevive al guardado.
-    expect(fila.getCell(6).numFmt).toBe('@'); // ean13
-    expect(fila.getCell(7).numFmt).toBe('@'); // upc
-    expect(fila.getCell(3).numFmt).toBe('@'); // ref
-    expect(typeof fila.getCell(6).value).toBe('string');
+    expect(fila.getCell(7).numFmt).toBe('@'); // ean13
+    expect(fila.getCell(8).numFmt).toBe('@'); // upc
+    expect(fila.getCell(4).numFmt).toBe('@'); // ref
+    expect(typeof fila.getCell(7).value).toBe('string');
   });
 
   it('un código que falta se escribe vacío, nunca se inventa', async () => {
     const hoja = await leer(await s.serialize(FILAS));
     const fila = hoja.getRow(3); // BECKS, sin ean13 ni upc
 
-    expect(fila.getCell(6).value ?? '').toBe('');
     expect(fila.getCell(7).value ?? '').toBe('');
+    expect(fila.getCell(8).value ?? '').toBe('');
   });
 
   it('deja el autofiltro puesto: quien abra el fichero puede seguir filtrando en Excel', async () => {

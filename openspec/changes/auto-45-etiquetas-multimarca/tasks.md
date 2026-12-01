@@ -37,10 +37,10 @@
 
 ## 5. Web y MCP
 
-- [ ] 5.1 Tarjeta «Cargar códigos de una marca» en la pestaña de cargas, con el informe. Verifica: vitest + navegador
+- [x] 5.1 Tarjeta «Cargar códigos de una marca» en la pestaña de cargas, con el informe. Verifica: vitest + navegador
       con el Excel de Ulanka.
-- [ ] 5.2 Columna «Marca» en «Base de datos» con filtro y exportación. Verifica: navegador, filtro Ulanka.
-- [ ] 5.3 `marca` en las filas del MCP de solo lectura. Verifica: test del adapter.
+- [x] 5.2 Columna «Marca» en «Base de datos» con filtro y exportación. Verifica: navegador, filtro Ulanka.
+- [x] 5.3 `marca` en las filas del MCP de solo lectura. Verifica: test del adapter.
 - [ ] 5.4 Comprobaciones del repo: `npm run typecheck && npm test && npm run build` (e2e con `pdftotext` en contenedor si
       falta en el equipo). CHANGELOG.md y ESTADO.md.
 

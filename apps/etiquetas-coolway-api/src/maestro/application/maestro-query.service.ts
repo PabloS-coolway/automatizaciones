@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import {
   FacetDto,
+  isMarca,
   MaestroStatsDto,
   REFERENCE_FACET_COLUMNS,
   REFERENCE_SORT_COLUMNS,
@@ -44,6 +45,15 @@ function porValores(valores: string[] | undefined, campo: string): Prisma.Refere
   return or.length === 1 ? or[0] : { OR: or };
 }
 
+/**
+ * AUTO-45 · Filtro de marcas. La columna es un enum NOT NULL: no hay «(vacío)» y un valor desconocido no
+ * puede llegar a Prisma (fallaría la consulta). Lo que no es una marca se ignora; la selección vacía = 0 filas.
+ */
+function porMarcas(valores: string[] | undefined): Prisma.ReferenceWhereInput | undefined {
+  if (!valores) return undefined;
+  return { marca: { in: valores.filter(isMarca) } };
+}
+
 /** Filas SIN el código dado: nulo o cadena vacía (un vacío del Excel es "no lo sé", no un código). */
 const sinCodigo = (activo: boolean | undefined, campo: 'ean13' | 'upc'): Prisma.ReferenceWhereInput | undefined =>
   activo ? ({ OR: [{ [campo]: null }, { [campo]: '' }] } as Prisma.ReferenceWhereInput) : undefined;
@@ -74,6 +84,7 @@ export function buildWhere(f: ReferenceFiltersDto, excepto?: string): Prisma.Ref
   }
 
   const trozos: (Prisma.ReferenceWhereInput | undefined)[] = [
+    excepto === 'marca' ? undefined : porMarcas(f.marca),
     excepto === 'style' ? undefined : porValores(f.style, 'style'),
     excepto === 'color' ? undefined : porValores(f.color, 'color'),
     excepto === 'size' ? undefined : porValores(f.size, 'size'),
@@ -148,7 +159,7 @@ export class MaestroQuery {
         take,
         skip,
         orderBy: buildOrderBy(filters.sort, filters.dir),
-        select: { style: true, color: true, ref: true, size: true, sku: true, ean13: true, upc: true, colorNameWeb: true, season: true },
+        select: { marca: true, style: true, color: true, ref: true, size: true, sku: true, ean13: true, upc: true, colorNameWeb: true, season: true },
       }),
     ]);
     return { total, grandTotal, items };
@@ -163,7 +174,7 @@ export class MaestroQuery {
       where: buildWhere(filters),
       orderBy: buildOrderBy(filters.sort, filters.dir),
       take: MAX_EXPORT,
-      select: { style: true, color: true, ref: true, size: true, sku: true, ean13: true, upc: true, colorNameWeb: true },
+      select: { marca: true, style: true, color: true, ref: true, size: true, sku: true, ean13: true, upc: true, colorNameWeb: true },
     });
   }
 

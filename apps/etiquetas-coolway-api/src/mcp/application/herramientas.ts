@@ -19,8 +19,8 @@ export const MAX_POR_PAGINA = 200;
 export const MAX_SKUS = 20_000;
 
 export const INSTRUCCIONES_SERVIDOR = [
-  'Servidor de SOLO LECTURA del maestro de referencias de Coolway (Grupo Yorga): referencias/SKU con sus',
-  'códigos de barras EAN13 y UPC, modelo (style), color, talla, temporada y color web; además, los destinos',
+  'Servidor de SOLO LECTURA del maestro de referencias del Grupo Yorga (marcas Coolway, Ulanka y Musse&Cloud):',
+  'referencias/SKU con su marca, códigos de barras EAN13 y UPC, modelo (style), color, talla, temporada y color web; además, los destinos',
   'de etiquetado y los surtidos de poda.',
   '',
   'Reglas que no se negocian:',
@@ -54,6 +54,7 @@ const contieneTexto = (desc: string) => z.string().optional().describe(`${desc} 
 /** Filtros comunes sobre el maestro (los mismos que la pantalla del maestro, más temporada y "sin código"). */
 const ESQUEMA_FILTROS = {
   texto: z.string().optional().describe('Búsqueda libre: contiene en ref, SKU, EAN13, UPC, modelo o color.'),
+  marca: multivalor('Marca: COOLWAY, ULANKA o MUSSE_CLOUD.'),
   style: multivalor('Modelo (style), p.ej. "GOAL". Usa `facetas` con columna style para ver los válidos.'),
   color: multivalor('Color SAP de la referencia.'),
   size: multivalor('Talla que se imprime, p.ej. "40".'),
@@ -84,6 +85,7 @@ export function aFiltros(a: Record<string, unknown>): ReferenceFiltersDto {
   }
   const f: ReferenceFiltersDto = {
     search: comoTexto(a.texto),
+    marca: comoLista(a.marca),
     style: comoLista(a.style),
     color: comoLista(a.color),
     size: comoLista(a.size),
@@ -141,7 +143,7 @@ export function definirHerramientas(lectura: LecturaMaestroPort): HerramientaLec
     {
       nombre: 'buscar_referencias',
       descripcion:
-        `Busca filas del maestro (una por referencia+talla) con filtros opcionales y paginación. Devuelve { total, pagina, porPagina, paginas, filas } con style, color, ref, size, sku, ean13, upc, colorNameWeb y season. Máx ${MAX_POR_PAGINA} filas por página. Un EAN/UPC nulo significa que el maestro NO lo tiene: repórtalo, no lo deduzcas.`,
+        `Busca filas del maestro (una por referencia+talla) con filtros opcionales y paginación. Devuelve { total, pagina, porPagina, paginas, filas } con marca, style, color, ref, size, sku, ean13, upc, colorNameWeb y season. Máx ${MAX_POR_PAGINA} filas por página. Un EAN/UPC nulo significa que el maestro NO lo tiene: repórtalo, no lo deduzcas.`,
       esquema: {
         ...ESQUEMA_FILTROS,
         pagina: z.number().int().min(1).optional().describe('Página (desde 1). Por defecto 1.'),
@@ -158,6 +160,7 @@ export function definirHerramientas(lectura: LecturaMaestroPort): HerramientaLec
           porPagina,
           paginas: Math.ceil(r.total / porPagina),
           filas: r.items.map((x) => ({
+            marca: x.marca,
             style: x.style,
             color: x.color,
             ref: x.ref,

@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import * as ExcelJS from 'exceljs';
-import { ReferenceDto } from '@yorga/contracts';
+import { isMarca, MARCA_LABEL, ReferenceDto } from '@yorga/contracts';
 
 /**
  * Serializa una vista del maestro a Excel (REQ-002 fase 4).
@@ -20,6 +20,7 @@ export class MaestroExcelSerializer {
     const sheet = wb.addWorksheet('Maestro');
 
     sheet.columns = [
+      { header: 'marca', key: 'marca', width: 13 }, // AUTO-45
       { header: 'modelo', key: 'style', width: 14 },
       { header: 'color', key: 'color', width: 9 },
       { header: 'ref.', key: 'ref', width: 12 },
@@ -37,6 +38,7 @@ export class MaestroExcelSerializer {
 
     for (const r of rows) {
       const fila = sheet.addRow({
+        marca: isMarca(r.marca) ? MARCA_LABEL[r.marca] : r.marca,
         style: r.style,
         color: r.color,
         ref: r.ref,

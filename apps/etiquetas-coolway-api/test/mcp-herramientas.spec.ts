@@ -12,7 +12,7 @@ function lecturaFalsa(over: Partial<LecturaMaestroPort> = {}): jest.Mocked<Lectu
     referencias: jest.fn().mockResolvedValue({
       total: 1,
       grandTotal: 10,
-      items: [{ style: 'GOAL', color: 'BLK', ref: '7612345', size: '40', sku: 'SKU1', ean13: null, upc: '012345678905', colorNameWeb: 'Black', season: 'SS26' }],
+      items: [{ marca: 'COOLWAY', style: 'GOAL', color: 'BLK', ref: '7612345', size: '40', sku: 'SKU1', ean13: null, upc: '012345678905', colorNameWeb: 'Black', season: 'SS26' }],
     }),
     facetas: jest.fn().mockImplementation(async (column) => ({
       column,
@@ -97,6 +97,13 @@ describe('MCP de lectura · herramientas', () => {
     expect(r.paginas).toBe(1);
     expect(r.filas[0].ean13).toBeNull();
     expect(r.filas[0].season).toBe('SS26');
+  });
+
+  it('AUTO-45 · buscar_referencias filtra por marca y devuelve la marca de cada fila', async () => {
+    const l = lecturaFalsa();
+    const r = (await herramienta(l, 'buscar_referencias').ejecutar({ marca: 'ULANKA' })) as { filas: { marca: unknown }[] };
+    expect(l.referencias).toHaveBeenCalledWith({ marca: ['ULANKA'] }, 50, 0);
+    expect(r.filas[0].marca).toBe('COOLWAY');
   });
 
   it(`buscar_referencias: porPagina se topa en ${MAX_POR_PAGINA} y los valores raros caen al defecto`, async () => {

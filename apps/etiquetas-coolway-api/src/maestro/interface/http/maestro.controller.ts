@@ -255,6 +255,7 @@ const asTexto = (v: unknown): string | undefined => (v === undefined ? undefined
 function parseFilters(q: Record<string, unknown>): ReferenceFiltersDto {
   return {
     search: asTexto(q.search),
+    marca: asValores(q.marca),
     style: asValores(q.style),
     color: asValores(q.color),
     size: asValores(q.size),
