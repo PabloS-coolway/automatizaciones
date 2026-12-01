@@ -1,0 +1,71 @@
+/* AUTO-46 · App de fichaje: CSS propio y mínimo (sin librería) para que pese poco en móviles y tablets. */
+:root {
+  --marca: #6d28d9;
+  --marca-osc: #5b21b6;
+  --fondo: #f5f3ff;
+  --texto: #1f1b2e;
+  --suave: #6b6880;
+  --borde: #e4e0f2;
+  --ok: #15803d;
+  --ok-fondo: #dcfce7;
+  --error: #b91c1c;
+  --error-fondo: #fee2e2;
+  --aviso-fondo: #fef3c7;
+  color-scheme: light;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  color: var(--texto);
+  background: var(--fondo);
+}
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100dvh; }
+h1 { margin: 0 0 .25rem; font-size: 1.6rem; color: var(--marca-osc); }
+button { font: inherit; cursor: pointer; }
+button:disabled { opacity: .6; cursor: default; }
+button:focus-visible, input:focus-visible { outline: 3px solid var(--marca); outline-offset: 2px; }
+
+.pantalla { max-width: 34rem; margin: 0 auto; padding: max(1rem, env(safe-area-inset-top)) 1rem 2rem; }
+.centrada { min-height: 100dvh; display: grid; place-items: center; }
+.tablet { max-width: 40rem; font-size: 1.15rem; }
+.tarjeta { width: 100%; background: #fff; border: 1px solid var(--borde); border-radius: 1rem; padding: 1.25rem; box-shadow: 0 4px 16px rgb(76 29 149 / .06); }
+.suave { color: var(--suave); }
+.pie { margin-top: 1rem; font-size: .9rem; }
+
+label { display: block; margin: .9rem 0 0; font-weight: 600; font-size: .95rem; }
+input { display: block; width: 100%; margin-top: .35rem; padding: .8rem .9rem; font-size: 1.15rem; border: 1px solid var(--borde); border-radius: .6rem; background: #fff; }
+.principal { width: 100%; margin-top: 1.2rem; padding: .95rem; border: 0; border-radius: .7rem; background: var(--marca); color: #fff; font-weight: 700; font-size: 1.1rem; }
+.enlace { background: none; border: 0; color: var(--marca-osc); text-decoration: underline; padding: .5rem 0; margin-top: .5rem; }
+
+.cabecera { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: .75rem; }
+.cabecera div { display: flex; flex-direction: column; }
+.pestanas { display: flex; gap: .25rem; background: #fff; border: 1px solid var(--borde); border-radius: .8rem; padding: .25rem; margin-bottom: 1rem; }
+.pestanas button { flex: 1; border: 0; background: none; padding: .55rem .25rem; border-radius: .6rem; font-size: .9rem; color: var(--suave); }
+.pestanas button[aria-current='true'] { background: var(--marca); color: #fff; font-weight: 600; }
+
+.fecha { margin: 0; color: var(--suave); text-transform: capitalize; }
+.estado { margin: .2rem 0 .8rem; font-size: 1.5rem; font-weight: 700; }
+.estado-trabajando { color: var(--ok); }
+.estado-en_pausa { color: #b45309; }
+.estado-fuera { color: var(--suave); }
+
+.error, .ok, .aviso { padding: .75rem .9rem; border-radius: .6rem; margin: .6rem 0; }
+.error { background: var(--error-fondo); color: var(--error); }
+.ok { background: var(--ok-fondo); color: var(--ok); }
+.aviso { background: var(--aviso-fondo); color: #92400e; }
+.grande { font-size: 1.3rem; font-weight: 700; text-align: center; padding: 1.5rem 1rem; }
+
+.botones { display: grid; gap: .75rem; margin: 1rem 0; }
+.marcaje { padding: 1.25rem; border-radius: .9rem; font-size: 1.3rem; font-weight: 700; border: 2px solid transparent; }
+.marcaje-in { background: var(--ok); color: #fff; }
+.marcaje-out { background: var(--error); color: #fff; }
+.marcaje-break_start { background: #fff; color: #b45309; border-color: #f59e0b; }
+.marcaje-break_end { background: #fff; color: var(--marca-osc); border-color: var(--marca); }
+
+.datos { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; margin: 1rem 0; }
+.datos div { background: #fff; border: 1px solid var(--borde); border-radius: .7rem; padding: .65rem .8rem; }
+.datos dt { font-size: .8rem; color: var(--suave); }
+.datos dd { margin: .15rem 0 0; font-weight: 600; }
+
+.lista { list-style: none; padding: 0; margin: 0; background: #fff; border: 1px solid var(--borde); border-radius: .8rem; }
+.lista li { display: flex; justify-content: space-between; gap: .75rem; padding: .7rem .9rem; border-bottom: 1px solid var(--borde); }
+.lista li:last-child { border-bottom: 0; }
+.semana .dia { width: 4rem; text-transform: capitalize; font-weight: 600; }
