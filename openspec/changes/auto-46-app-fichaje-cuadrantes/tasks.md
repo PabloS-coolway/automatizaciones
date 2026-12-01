@@ -15,14 +15,14 @@ Caso B: los criterios de tablet, piloto y tiendas solo se comprueban en producci
 - [x] 2.3 `rangoDiaDe` y los cálculos de día del fichaje pasan a la zona del trabajador; verificar que los tests existentes de fichaje siguen en verde y añadir uno con un fichaje a las 00:30 de Madrid que cae en el día correcto
 - [x] 2.4 Historial de zona por tienda (`hr_center_zona`, fila inicial Europe/Madrid por tienda en la migración) y zona del trabajador en una fecha; tests de «La tienda cambia de zona», «Trabajador que cambia de tienda» y «Cambio con fecha de efecto»
 - [x] 2.5 Todo fichaje nuevo (app, tablet, panel, correcciones) guarda `time_zone` y `utc_offset_min`; la lectura usa esos valores (y Europe/Madrid para los antiguos); tests de «Fichaje en horario de invierno y de verano», de la noche del 31-oct-2027 (la hora repetida suma) y de un turno a las 02:30 del 28-mar-2027 (rechazado, en 3.2 con `evaluarTurno`)
-- [ ] 2.6 Resolver de límites (contrato + convenio + generales 9 h / 40 h / 12 h / 10 min) con tests de los escenarios «Convenio sin rellenar», «Convenio con límites propios» y «Contrato a tiempo parcial»
-- [ ] 2.7 Horario efectivo de la tienda en una fecha (semanal + excepción + festivo) con tests de «Horario partido», «Black Friday» y «Festivo con apertura»
+- [x] 2.6 Resolver de límites (contrato + convenio + generales 9 h / 40 h / 12 h / 10 min) con tests de los escenarios «Convenio sin rellenar», «Convenio con límites propios» y «Contrato a tiempo parcial»
+- [x] 2.7 Horario efectivo de la tienda en una fecha (semanal + excepción + festivo) con tests de «Horario partido», «Black Friday» y «Festivo con apertura»
 
 ## 3. Fase A · Reglas puras
 
-- [ ] 3.1 `evaluarMarcaje` (design D3) con un test por escenario de `specs/limites-jornada` (demasiado pronto, tienda cerrada, semana cumplida, turno de la hoja cumplido, descanso mínimo, salida tarde, excepción, la excepción no salta el máximo diario) y un test del orden de los motivos
-- [ ] 3.2 `evaluarTurno` para el cuadrante con tests de «Turno fuera de apertura», «Semana por encima del contrato», «Poco descanso entre jornadas» y de que el cuadrante de la hoja de Informática (L–J 8:15–18:00 con 90 min, V 7:30–14:30) suma 2400 min y pasa
-- [ ] 3.3 Romper a propósito una regla (p. ej. quitar la comprobación de semana) y ver al menos un test en rojo; volver a dejarla y anotarlo en el PR
+- [x] 3.1 `evaluarMarcaje` (design D3) con un test por escenario de `specs/limites-jornada` (demasiado pronto, tienda cerrada, semana cumplida, turno de la hoja cumplido, descanso mínimo, salida tarde, excepción, la excepción no salta el máximo diario) y un test del orden de los motivos
+- [x] 3.2 `evaluarTurno` para el cuadrante con tests de «Turno fuera de apertura», «Semana por encima del contrato», «Poco descanso entre jornadas» y de que el cuadrante de la hoja de Informática (L–J 8:15–18:00 con 90 min, V 7:30–14:30) suma 2400 min y pasa
+- [x] 3.3 Romper a propósito una regla (p. ej. quitar la comprobación de semana) y ver al menos un test en rojo; volver a dejarla y anotarlo en el PR — hecho: sin la comprobación de semana fallan 2 tests (Semana cumplida y orden de motivos); restaurada, 32/32
 
 ## 4. Fase A · API
 
