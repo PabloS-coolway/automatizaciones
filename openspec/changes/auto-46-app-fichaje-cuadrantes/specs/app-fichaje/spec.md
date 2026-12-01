@@ -49,6 +49,23 @@ app SHALL enseñarla en la zona horaria de la tienda o del centro del trabajador
 - **WHEN** un trabajador de una tienda de Las Palmas (YORGA, S.A.U · empresa 120) ficha a las 10:00 hora canaria
 - **THEN** la app y el panel de RRHH muestran 10:00 para esa tienda, no 11:00
 
+### Requirement: Zona horaria registrada en cada fichaje
+Cada fichaje SHALL guardar, además del instante en UTC, la zona horaria y el desfase con UTC que se aplicaron en ese
+momento, y SHALL enseñarse siempre con ellos. Cambiar después la zona de la tienda o mover al trabajador de tienda no
+SHALL cambiar la hora con la que se ve un fichaje ya hecho.
+
+#### Scenario: Fichaje en horario de invierno y de verano
+- **WHEN** un trabajador de Valencia ficha a las 9:00 el 15-ene-2027 y a las 9:00 el 15-jul-2027
+- **THEN** el primero queda con Europe/Madrid y +01:00, el segundo con Europe/Madrid y +02:00, y los dos se ven a las 9:00
+
+#### Scenario: La tienda cambia de zona
+- **WHEN** RRHH corrige la zona de una tienda de Las Palmas que estaba mal puesta como Europe/Madrid a Atlantic/Canary con efecto desde el 1-feb-2027
+- **THEN** los fichajes anteriores al 1-feb-2027 se siguen viendo con la hora con la que se ficharon (Europe/Madrid) y los nuevos con la hora canaria
+
+#### Scenario: Trabajador que cambia de tienda
+- **WHEN** un dependiente pasa de una tienda de Madrid a una de Las Palmas
+- **THEN** sus fichajes en Madrid se siguen viendo en hora peninsular y los de Las Palmas en hora canaria
+
 ### Requirement: Modo tablet de tienda
 Un encargado o RRHH SHALL poder activar una tablet como fichadero de una tienda concreta. En esa tablet nadie queda
 con la sesión abierta: cada trabajador de esa tienda ficha con su número de empleado y su PIN, y la tablet vuelve

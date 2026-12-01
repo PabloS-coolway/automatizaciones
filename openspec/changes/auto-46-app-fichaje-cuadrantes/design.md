@@ -34,7 +34,14 @@ Ver proposal.md (Why). Lo que ya existe y condiciona el enfoque:
 ## Decisions
 
 ### D1 · Modelo de datos (migración aditiva)
-- `hr_center`: `time_zone` (texto IANA, por defecto `Europe/Madrid`), `control_jornada` (bool, por defecto false).
+- `hr_center`: `time_zone` (texto IANA, por defecto `Europe/Madrid`; es la zona VIGENTE, caché de la última fila del
+  historial), `control_jornada` (bool, por defecto false).
+- `hr_center_zona`: historial de zonas de la tienda: `center_id`, `time_zone` (IANA), `desde` (fecha local de efecto),
+  `actor_email`, `created_at`. La zona de una tienda en una fecha = la fila con mayor `desde` ≤ esa fecha. La
+  migración crea una fila por tienda con `Europe/Madrid` desde el inicio.
+- `hr_time_entry` (columnas nuevas, nullable para los fichajes antiguos): `time_zone` (IANA) y `utc_offset_min`
+  (p. ej. 60 o 120) aplicados en ese instante. Se rellenan en todo fichaje nuevo (app, tablet, panel, correcciones).
+  Los antiguos se leen como `Europe/Madrid` con el desfase calculado para su instante.
 - `hr_center_horario`: `center_id`, `dia_semana` (1–7), `abre`, `cierra` (minutos desde 00:00); hasta dos filas por día
   (horario partido). Sin filas para un día = cerrado; tienda sin ninguna fila = sin límite de apertura.
 - `hr_center_excepcion`: `center_id`, `fecha`, `cerrado` (bool) y tramos (`abre1, cierra1, abre2, cierra2`), único por
@@ -54,7 +61,17 @@ Ver proposal.md (Why). Lo que ya existe y condiciona el enfoque:
 oficinas con horario fijo sin otra tabla.
 
 ### D2 · Zona horaria del trabajador
-La zona del trabajador es la de su centro; sin centro (oficinas/departamentos), `Europe/Madrid`. Todos los cálculos
+Las tiendas pueden cambiar de zona (una mal puesta que se corrige, una apertura fuera de la Península, un traslado), y
+el registro horario tiene que seguir diciendo la hora local real de cada fichaje. Por eso:
+- Siempre zonas IANA, nunca desfases fijos («UTC+1»): el desfase cambia dos veces al año y lo calcula `Intl`.
+- La zona es un dato **con fecha de efecto** (`hr_center_zona`), no un valor que se sobrescribe.
+- Cada fichaje **congela** su zona y su desfase al registrarse (`hr_time_entry.time_zone`, `utc_offset_min`): para
+  enseñar o exportar un fichaje se usan esos valores, no la zona actual de la tienda ni la tienda actual del
+  trabajador.
+- Los turnos se guardan en hora local (`fecha` + minutos) y se interpretan con la zona de la tienda vigente en esa
+  fecha; un cambio de zona mantiene la hora local de los turnos futuros (y avisa de cuántos hay).
+
+La zona del trabajador es la de su centro en esa fecha; sin centro (oficinas/departamentos), `Europe/Madrid`. Todos los cálculos
 de «hoy», «esta semana» (lunes a domingo), turnos y apertura se hacen en esa zona con `Intl` (sin dependencias
 nuevas; helper puro `domain/zona-horaria.ts`). Los cálculos de día nuevos y `rangoDiaDe` pasan a usar la zona del
 trabajador, lo que de paso corrige el corte a la 01:00 de hoy. Se guarda siempre UTC en BD.
@@ -133,6 +150,11 @@ relativas como el panel.
 - [PIN de 4 cifras adivinable] → bloqueo por intentos por empleado, la tablet solo acepta trabajadores de su tienda y
   hay que tener el secreto de la tablet.
 - [Turnos que cruzan medianoche] → `fin > 1440`; el turno pertenece al día en que empieza.
+- [Cambio de hora: la noche de octubre la 02:00–03:00 existe dos veces y la de marzo no existe] → los instantes se
+  guardan en UTC y la duración se calcula sobre UTC (una jornada nocturna de octubre suma la hora real de más); un
+  turno que empezaría en una hora local que no existe (marzo) se rechaza al guardar con su motivo.
+- [Base de zonas desactualizada en el contenedor] → Node trae su propia base IANA (ICU completo desde Node 13);
+  se actualiza con la imagen de Node.
 - [Tamaño del cambio] → se entrega por fases en PRs separados (ver tasks.md), cada uno desplegable sin activar nada.
 
 ## Migration Plan

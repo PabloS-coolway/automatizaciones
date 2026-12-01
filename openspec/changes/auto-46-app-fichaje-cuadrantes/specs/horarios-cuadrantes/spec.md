@@ -20,6 +20,23 @@ cerrado) y su zona horaria. Una tienda sin horario puesto no limita el fichaje p
 - **WHEN** RRHH marca una tienda de Las Palmas con la zona horaria de Canarias
 - **THEN** sus horarios, turnos y fichajes se interpretan en hora canaria
 
+### Requirement: Cambio de zona horaria de una tienda con historial
+La zona horaria de una tienda SHALL elegirse de una lista de zonas con nombre (p. ej. Europe/Madrid, Atlantic/Canary,
+Europe/Lisbon), nunca como desfase fijo, para que el cambio de hora de verano e invierno se aplique solo. Cambiarla
+SHALL pedir la fecha desde la que vale y SHALL guardar el historial de zonas con quién y cuándo las cambió.
+
+#### Scenario: Cambio de hora de octubre
+- **WHEN** el domingo 31-oct-2027 se pasa de horario de verano a invierno
+- **THEN** los turnos y la apertura de las tiendas en Europe/Madrid y Atlantic/Canary siguen a la misma hora local sin que nadie toque nada
+
+#### Scenario: Cambio con fecha de efecto
+- **WHEN** RRHH cambia la zona de una tienda con efecto desde el 1-feb-2027
+- **THEN** los turnos desde el 1-feb-2027 se interpretan en la zona nueva, los anteriores en la antigua, y el cambio queda en la actividad de RRHH
+
+#### Scenario: Cambio con turnos ya puestos
+- **WHEN** RRHH cambia la zona de una tienda que ya tiene turnos en el cuadrante después de la fecha de efecto
+- **THEN** se le avisa de cuántos turnos hay afectados y esos turnos se mantienen en la misma hora local en la zona nueva
+
 ### Requirement: Excepciones de apertura por fecha
 RRHH o el encargado de la tienda SHALL poder fijar un horario distinto o el cierre para una fecha concreta, que
 manda sobre el horario semanal ese día. Los festivos que ya existen en RRHH cuentan como tienda cerrada salvo que

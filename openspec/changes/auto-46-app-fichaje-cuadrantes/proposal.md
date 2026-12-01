@@ -15,7 +15,9 @@ dentro del panel grande y sin saber nada de turnos, horarios de tienda ni límit
 - **Modo tablet de tienda**: una tablet que el encargado deja activada para su tienda. Cada trabajador ficha con su
   número de empleado y un PIN, sin necesitar correo ni contraseña; la tablet vuelve sola al inicio.
 - **Horario de apertura de cada tienda** por día de la semana, con excepciones por fecha (rebajas, Black Friday,
-  domingos de apertura) y su zona horaria (las tiendas de Canarias van una hora por detrás).
+  domingos de apertura) y su zona horaria (las tiendas de Canarias van una hora por detrás). La zona de una tienda
+  puede cambiar: se guarda con fecha de efecto e historial, y **cada fichaje queda con la zona y el desfase con UTC
+  con los que se fichó**, para que un cambio posterior no altere la hora registrada.
 - **Cuadrantes semanales**: el encargado monta los turnos de la semana de su gente (o copia la semana anterior). Al
   guardar, el sistema comprueba que cada turno cabe en el horario de la tienda, no pasa de las horas del contrato
   ni del máximo del convenio y deja el descanso mínimo entre jornadas.
