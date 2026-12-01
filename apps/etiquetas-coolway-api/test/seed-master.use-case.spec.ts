@@ -1,4 +1,5 @@
 import { SeedMasterUseCase, findSharedEan13 } from '../src/maestro/application/seed-master.use-case';
+import { Marca } from '@yorga/contracts';
 import { MasterFileReader, ReferenceRepository, SeedFailure, SeedRow, SeedRowInput } from '../src/maestro/application/ports';
 
 const fila = (p: Partial<SeedRow>): SeedRow => ({
@@ -46,14 +47,17 @@ describe('SeedMasterUseCase · carga del maestro', () => {
   const reader = (rows: SeedRowInput[]): MasterFileReader => ({ read: async () => rows });
 
   /** Repo en memoria: guarda todo salvo las refs que se le digan que rechace (p.ej. error de BD). */
-  const repo = (rechaza: string[] = [], enBd: { ref: string; size: string; style: string; color: string }[] = []) => {
+  const repo = (
+    rechaza: string[] = [],
+    enBd: { ref: string; size: string; style: string; color: string; marca?: Marca }[] = [],
+  ) => {
     const guardadas: SeedRow[] = [];
     const borradas: { ref: string; size: string }[] = [];
     let previas = 0;
     const r: ReferenceRepository = {
       count: async () => (guardadas.length ? guardadas.length : previas),
       upsertMany: async () => 0,
-      allKeys: async () => enBd,
+      allKeys: async () => enBd.map((f) => ({ marca: 'COOLWAY' as Marca, ...f })),
       deleteMany: async (keys) => {
         borradas.push(...keys);
         return keys.length;
@@ -136,6 +140,39 @@ describe('SeedMasterUseCase · carga del maestro', () => {
 
     expect(borradas).toEqual([{ ref: '308280', size: '35' }]);
     expect(informe.removed).toEqual([{ style: 'BACKPACK', color: 'BLK', ref: '308280', size: '35' }]);
+  });
+
+  it('AUTO-45 · la limpieza de huérfanas NO borra filas de otra marca aunque compartan modelo+color', async () => {
+    // Si una fila de Ulanka coincidiera en modelo+color con un producto del Excel de Coolway, la limpieza
+    // la vería "huérfana" (no viene en el Excel) y la borraría. Solo se consideran filas de Coolway.
+    const { r, borradas } = repo([], [
+      { ref: '1338525', size: '37', style: 'DALI', color: 'PNK', marca: 'ULANKA' },
+      { ref: '7603298', size: '41', style: 'DALI', color: 'PNK' }, // Coolway, de verdad huérfana
+    ]);
+    const informe = await new SeedMasterUseCase(
+      reader([{ style: 'DALI', color: 'PNK', ref: '7603298', size: '40' }]),
+      r,
+    ).execute({ source: 'x.xlsx' });
+
+    expect(borradas).toEqual([{ ref: '7603298', size: '41' }]);
+    expect(informe.removed.map((f) => f.ref)).toEqual(['7603298']);
+  });
+
+  it('AUTO-45 · una ref que ya es de otra marca no se toca y se reporta como «otra_marca»', async () => {
+    const { r, guardadas } = repo([], [{ ref: '1338525', size: '37', style: 'DALI', color: 'PNK', marca: 'ULANKA' }]);
+    const informe = await new SeedMasterUseCase(
+      reader([
+        { style: 'DALI', color: 'PNK', ref: '1338525', size: '37', ean13: '8433852682322' },
+        { style: 'GOAL', color: 'RED', ref: '7603298', size: '40' },
+      ]),
+      r,
+    ).execute({ source: 'x.xlsx' });
+
+    expect(guardadas.map((g) => g.ref)).toEqual(['7603298']);
+    expect(informe.issues).toEqual([
+      expect.objectContaining({ ref: '1338525', size: '37', reason: 'otra_marca', detail: expect.stringContaining('Ulanka') }),
+    ]);
+    expect(informe.failed).toBe(1);
   });
 
   it('NO borra nada de un producto que el Excel no trae (la salvaguarda de GOAL)', async () => {

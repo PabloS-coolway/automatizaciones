@@ -216,7 +216,7 @@ export interface FacetsDto {
 export interface ImportIssueDto {
   ref: string;
   size: string;
-  reason: 'missing_upc' | 'missing_ean13' | 'invalid_ean13' | 'invalid_upc' | 'style_color_mismatch';
+  reason: 'missing_upc' | 'missing_ean13' | 'invalid_ean13' | 'invalid_upc' | 'style_color_mismatch' | 'otra_marca';
   detail?: string;
 }
 
@@ -226,7 +226,8 @@ export interface SeedIssueDto {
   color: string;
   ref: string;
   size: string;
-  reason: 'duplicate_ean13' | 'rejected';
+  /** `otra_marca` (AUTO-45): la referencia ya existe en el maestro con otra marca; no se toca. */
+  reason: 'duplicate_ean13' | 'rejected' | 'otra_marca';
   detail?: string;
 }
 

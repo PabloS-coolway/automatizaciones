@@ -8,10 +8,10 @@
 
 ## 2. Marca en el maestro
 
-- [ ] 2.1 Enum `Marca` en `@yorga/contracts` con sus etiquetas. Verifica: `npm run typecheck`.
-- [ ] 2.2 Migración Prisma: enum + columna `marca` NOT NULL DEFAULT 'COOLWAY' + índice. Verifica: migración aplicada en
+- [x] 2.1 Enum `Marca` en `@yorga/contracts` con sus etiquetas. Verifica: `npm run typecheck`.
+- [x] 2.2 Migración Prisma: enum + columna `marca` NOT NULL DEFAULT 'COOLWAY' + índice. Verifica: migración aplicada en
       el Postgres local y `SELECT marca, count(*) FROM reference GROUP BY marca` → todo COOLWAY.
-- [ ] 2.3 Seed de Coolway acotado a `marca = COOLWAY` (huérfanas y upsert; ref de otra marca → fallo `otra_marca`).
+- [x] 2.3 Seed de Coolway acotado a `marca = COOLWAY` (huérfanas y upsert; ref de otra marca → fallo `otra_marca`).
       Verifica: test de que el seed no borra ni cambia filas de Ulanka.
 
 ## 3. Carga de códigos por marca
