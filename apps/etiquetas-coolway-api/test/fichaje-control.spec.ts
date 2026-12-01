@@ -133,4 +133,28 @@ describe('AUTO-46 · fichar con control de jornada', () => {
     await nuevo(repo, jornada).corregir(1, { action: 'ADD', kind: 'OUT', at: enMadrid('2026-12-06', 22, 30) }, { email: 'rrhh@y.com' });
     expect(repo.filas[0]).toMatchObject({ kind: 'OUT', actorEmail: 'rrhh@y.com', source: 'CORRECTION' });
   });
+
+  it('Jornada que se alarga: turno hasta las 14:00 y sigue fichado a las 14:15 → incidencia en el panel (no se cierra sola)', async () => {
+    const repo = repoMem();
+    const jornada = jornadaMem({ controlCentro: true }, [{ employeeId: 1, fecha: '2026-12-07', inicio: h(10), fin: h(14), descansoMin: 0 }]);
+    const svc = nuevo(repo, jornada);
+    await svc.fichar(1, 'IN'); // 10:00
+    jest.setSystemTime(enMadrid('2026-12-07', 14, 5));
+    expect((await svc.panel([{ id: 1, fullName: 'Ana' }])).incidencias).toEqual([]); // dentro del margen de 10 min
+    jest.setSystemTime(enMadrid('2026-12-07', 14, 15));
+    const panel = await svc.panel([{ id: 1, fullName: 'Ana' }]);
+    expect(panel.incidencias).toEqual([
+      { employeeId: 1, fullName: 'Ana', fecha: '2026-12-07', tipo: 'PASADO_TURNO', detalle: 'sigue trabajando pasado su turno (acababa a las 14:00)' },
+    ]);
+    expect(panel.ahora[0].estado).toBe('TRABAJANDO');
+    expect(repo.filas).toHaveLength(1); // nadie ha cerrado la jornada por él
+  });
+
+  it('sin control activado no hay incidencia de turno pasado', async () => {
+    const repo = repoMem();
+    const jornada = jornadaMem({ controlCentro: false }, [{ employeeId: 1, fecha: '2026-12-07', inicio: h(8), fin: h(9), descansoMin: 0 }]);
+    const svc = nuevo(repo, jornada);
+    await svc.fichar(1, 'IN');
+    expect((await svc.panel([{ id: 1, fullName: 'Ana' }])).incidencias).toEqual([]);
+  });
 });

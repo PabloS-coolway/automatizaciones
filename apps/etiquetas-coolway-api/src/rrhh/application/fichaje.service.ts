@@ -20,11 +20,11 @@ import {
   type FichajeCrudo,
 } from '../domain/fichaje';
 import { jornadaDiariaMin, minutosExtra } from '../domain/horario';
-import { claveDiaEn, desfaseMin, esYmd, rangoDiaEn, sumarDias, ZONA_POR_DEFECTO } from '../domain/zona-horaria';
+import { claveDiaEn, desfaseMin, esYmd, horaTexto, instanteDe, rangoDiaEn, sumarDias, ZONA_POR_DEFECTO } from '../domain/zona-horaria';
 import { ZONA_FIJA, ZONA_RESOLVER, ZonaResolver } from './zona.port';
 import { controlActivo, JORNADA_REPOSITORY, JornadaRepository } from './jornada.port';
 import { construirContexto } from './jornada-contexto';
-import { evaluarMarcaje, type CodigoRechazo } from '../domain/limites-jornada';
+import { evaluarMarcaje, resolverLimites, type CodigoRechazo } from '../domain/limites-jornada';
 
 /** Error de fichaje (transición imposible). Extiende RrhhError → el controller lo traduce a 400. */
 export class FichajeError extends RrhhError {}
@@ -72,7 +72,7 @@ export interface EmpleadoBasico {
 
 export interface Panel {
   ahora: { employeeId: number; fullName: string; estado: EstadoJornada; minutosTrabajados: number }[];
-  incidencias: { employeeId: number; fullName: string; fecha: string }[];
+  incidencias: { employeeId: number; fullName: string; fecha: string; tipo?: 'SIN_CERRAR' | 'PASADO_TURNO'; detalle?: string }[];
 }
 
 export interface DiaJornada {
@@ -261,17 +261,33 @@ export class FichajeService {
       const estado = estadoActual(hoy);
       if (estado !== 'FUERA') {
         panel.ahora.push({ employeeId: e.id, fullName: e.fullName, estado, minutosTrabajados: minutosTrabajados(hoy, ahora) });
+        // AUTO-46 · Con control de jornada: sigue fichado pasado el fin de su turno + margen → incidencia (la jornada
+        // NO se cierra sola; el registro tiene que decir la hora real a la que se va).
+        const pasado = await this.pasadoDeTurno(e.id, zona, hoyYmd, ahora);
+        if (pasado) panel.incidencias.push({ employeeId: e.id, fullName: e.fullName, fecha: hoyYmd, tipo: 'PASADO_TURNO', detalle: pasado });
       }
       // Días anteriores (últimos 7): los que no cerraron. Un día cubierto por una ausencia APROBADA no es
       // incidencia (coordinación con el fichaje).
       for (const [fecha, filas] of [...porDia].sort(([a], [b]) => a.localeCompare(b))) {
         if (fecha >= hoyYmd || fecha < limite7) continue;
         if (jornadaSinCerrar(fichajesEfectivos(filas.map(toCrudo))) && !diasConAusencia.has(`${e.id}:${fecha}`)) {
-          panel.incidencias.push({ employeeId: e.id, fullName: e.fullName, fecha });
+          panel.incidencias.push({ employeeId: e.id, fullName: e.fullName, fecha, tipo: 'SIN_CERRAR' });
         }
       }
     }
     return panel;
+  }
+
+  /** Si sigue trabajando pasado su turno de hoy (+ margen) y tiene el control activado, el texto de la incidencia. */
+  private async pasadoDeTurno(employeeId: number, zona: string, hoy: string, ahora: Date): Promise<string | null> {
+    if (!this.jornada) return null;
+    const cfg = await this.jornada.config(employeeId);
+    if (!controlActivo(cfg)) return null;
+    const [turno] = await this.jornada.turnos(employeeId, hoy, hoy);
+    if (!turno) return null;
+    const margen = resolverLimites(cfg!.convenio, cfg!.weeklyMinutes).margenMin;
+    const limite = instanteDe(hoy, turno.fin + margen, zona);
+    return limite && ahora > limite ? `sigue trabajando pasado su turno (acababa a las ${horaTexto(turno.fin)})` : null;
   }
 
   /**

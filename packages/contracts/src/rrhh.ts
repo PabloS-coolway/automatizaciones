@@ -244,6 +244,13 @@ export interface IncidenciaFichajeDto {
   employeeId: number;
   fullName: string;
   fecha: string;
+  /**
+   * AUTO-46 · Tipo de incidencia: `SIN_CERRAR` (un día anterior que no cerró; la de siempre) o `PASADO_TURNO` (hoy
+   * sigue trabajando pasado el fin de su turno más el margen). Ausente = `SIN_CERRAR`.
+   */
+  tipo?: 'SIN_CERRAR' | 'PASADO_TURNO';
+  /** Texto para el panel, p. ej. «sigue trabajando pasado su turno (acababa a las 14:00)». */
+  detalle?: string;
 }
 
 /** Cuadro de mando de fichajes, acotado a los empleados que el usuario puede ver (su rama del organigrama). */
