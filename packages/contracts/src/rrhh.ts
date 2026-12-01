@@ -205,6 +205,9 @@ export interface TimeEntryDto {
   at: string;
   source: string;
   note: string | null;
+  /** AUTO-46 · Zona IANA y desfase con UTC (min) con los que se registró: se enseña SIEMPRE con ellos. */
+  timeZone: string;
+  utcOffsetMin: number;
 }
 
 /** Petición de fichaje. La hora la pone el servidor; el cliente dice qué marca, desde dónde y (si lo permite) dónde. */
@@ -320,6 +323,9 @@ export interface EntradaFichajeDto {
   latitude: number | null;
   longitude: number | null;
   accuracy: number | null;
+  /** AUTO-46 · Zona IANA y desfase con UTC (min) con los que se registró: se enseña SIEMPRE con ellos. */
+  timeZone: string;
+  utcOffsetMin: number;
 }
 
 /** Detalle de un día de un empleado, para que RRHH lo revise y corrija. */

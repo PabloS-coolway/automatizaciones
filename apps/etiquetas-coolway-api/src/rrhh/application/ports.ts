@@ -124,6 +124,9 @@ export interface TimeEntryRow {
   latitude: number | null;
   longitude: number | null;
   accuracy: number | null;
+  /** AUTO-46 · Zona IANA y desfase con UTC (min) congelados al fichar. `null`/ausente = anterior a AUTO-46 (Europe/Madrid). */
+  timeZone?: string | null;
+  utcOffsetMin?: number | null;
 }
 
 /** Alta de un fichaje (propio en vivo o corrección de RRHH). */
@@ -138,6 +141,9 @@ export interface NuevoFichaje {
   latitude?: number;
   longitude?: number;
   accuracy?: number;
+  /** AUTO-46 · Zona y desfase con UTC aplicados en el instante del fichaje (se congelan). */
+  timeZone?: string;
+  utcOffsetMin?: number;
 }
 
 /** Puerto: fichajes (registro solo-añadir). No hay update ni delete: una corrección es un asiento nuevo. */

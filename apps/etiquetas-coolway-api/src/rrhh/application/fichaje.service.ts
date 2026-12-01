@@ -1,12 +1,10 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable, Optional } from '@nestjs/common';
 import { MARCAJE_LABELS, type Marcaje } from '@yorga/contracts';
 import { TIME_ENTRY_REPOSITORY, TimeEntryRepository, TimeEntryRow } from './ports';
 import { RrhhError } from './rrhh.service';
 import { RRHH_ACTIVITY_RECORDER, RrhhActivityRecorder } from './rrhh-activity.port';
 import { PrismaService } from '../../infrastructure/db/prisma.service';
 import {
-  agruparPorDia,
-  claveDia,
   esMarcaje,
   estaAnulado,
   estadoActual,
@@ -22,6 +20,8 @@ import {
   type FichajeCrudo,
 } from '../domain/fichaje';
 import { jornadaDiariaMin, minutosExtra } from '../domain/horario';
+import { claveDiaEn, desfaseMin, esYmd, rangoDiaEn, sumarDias, ZONA_POR_DEFECTO } from '../domain/zona-horaria';
+import { ZONA_FIJA, ZONA_RESOLVER, ZonaResolver } from './zona.port';
 
 /** Error de fichaje (transición imposible). Extiende RrhhError → el controller lo traduce a 400. */
 export class FichajeError extends RrhhError {}
@@ -37,7 +37,10 @@ const ESTADO_HUMANO: Record<EstadoJornada, string> = {
 
 /** "Mi jornada de hoy": estado + marcajes posibles + fichajes del día + minutos trabajados. */
 export interface Jornada {
-  fecha: Date;
+  /** Fecha local (YYYY-MM-DD) en la zona del trabajador. */
+  fecha: string;
+  /** Zona IANA del trabajador con la que se ha calculado «hoy». */
+  zona: string;
   estado: EstadoJornada;
   posibles: Marcaje[];
   minutosTrabajados: number;
@@ -87,12 +90,31 @@ function ultimoInstante(efectivos: Fichaje[], porDefecto: Date): Date {
   return efectivos.reduce((max, f) => (f.at > max ? f.at : max), porDefecto);
 }
 
-/** Ventana [00:00, 24:00) del día de `d` en hora local del servidor. */
-function rangoDiaDe(d: Date): { desde: Date; hasta: Date } {
-  const desde = new Date(d.getFullYear(), d.getMonth(), d.getDate());
-  const hasta = new Date(desde);
-  hasta.setDate(hasta.getDate() + 1);
-  return { desde, hasta };
+/** Zona con la que se registró un fichaje (los anteriores a AUTO-46 no la guardan: Europe/Madrid). */
+export const zonaDeFila = (r: { timeZone?: string | null }): string => r.timeZone ?? ZONA_POR_DEFECTO;
+
+/** Fecha local (YYYY-MM-DD) de un fichaje, en la zona con la que se registró. */
+export const fechaDeFila = (r: { at: Date; timeZone?: string | null }): string => claveDiaEn(r.at, zonaDeFila(r));
+
+/** Fecha local de un `Date` o texto YYYY-MM-DD en `tz` (los `Date` sueltos se interpretan en esa zona). */
+function aYmd(d: Date | string, tz: string): string {
+  if (typeof d === 'string') {
+    if (!esYmd(d)) throw new FichajeError('Fecha inválida (usa YYYY-MM-DD).');
+    return d;
+  }
+  return claveDiaEn(d, tz);
+}
+
+/** Agrupa filas por fecha local de registro, conservando el orden por hora. */
+function agruparFilasPorDia(rows: TimeEntryRow[]): Map<string, TimeEntryRow[]> {
+  const porDia = new Map<string, TimeEntryRow[]>();
+  for (const r of [...rows].sort((a, b) => a.at.getTime() - b.at.getTime())) {
+    const k = fechaDeFila(r);
+    const arr = porDia.get(k) ?? [];
+    arr.push(r);
+    porDia.set(k, arr);
+  }
+  return porDia;
 }
 
 /**
@@ -106,16 +128,33 @@ export class FichajeService {
     @Inject(TIME_ENTRY_REPOSITORY) private readonly repo: TimeEntryRepository,
     @Inject(RRHH_ACTIVITY_RECORDER) private readonly actividad: RrhhActivityRecorder,
     private readonly prisma: PrismaService,
-  ) {}
+    @Optional() @Inject(ZONA_RESOLVER) private readonly zonas: ZonaResolver = ZONA_FIJA,
+  ) {
+    this.zonas = zonas ?? ZONA_FIJA;
+  }
 
-  async fichar(employeeId: number, kind: Marcaje, source: 'WEB' | 'MOBILE' = 'WEB', geo?: { latitude?: number; longitude?: number; accuracy?: number }): Promise<Jornada> {
-    const { desde, hasta } = rangoDiaDe(new Date());
+  /** Zona IANA del trabajador ahora (la de su tienda vigente; sin tienda, Europe/Madrid). */
+  zonaDe(employeeId: number, en: Date = new Date()): Promise<string> {
+    return this.zonas.zonaDe(employeeId, en);
+  }
+
+  /** Rango [00:00, 24:00) de HOY del trabajador, en su zona. */
+  private async hoyDe(employeeId: number, ahora: Date): Promise<{ zona: string; fecha: string; desde: Date; hasta: Date }> {
+    const zona = await this.zonas.zonaDe(employeeId, ahora);
+    const fecha = claveDiaEn(ahora, zona);
+    return { zona, fecha, ...rangoDiaEn(fecha, zona) };
+  }
+
+  async fichar(employeeId: number, kind: Marcaje, source: 'WEB' | 'MOBILE' | 'TABLET' = 'WEB', geo?: { latitude?: number; longitude?: number; accuracy?: number }): Promise<Jornada> {
+    const ahora = new Date();
+    const { zona, desde, hasta } = await this.hoyDe(employeeId, ahora);
     const hoy = await this.repo.listBetween(employeeId, desde, hasta);
     const estado = estadoActual(fichajesEfectivos(hoy.map(toCrudo)));
     if (!siguienteEstado(estado, kind)) {
       throw new FichajeError(`No puedes «${MARCAJE_LABELS[kind]}» ahora mismo: estás ${ESTADO_HUMANO[estado]}.`);
     }
-    await this.repo.add({ employeeId, kind, source, latitude: geo?.latitude, longitude: geo?.longitude, accuracy: geo?.accuracy });
+    // La hora la pone el servidor (aquí, no el dispositivo) y se congela con su zona y su desfase con UTC.
+    await this.repo.add({ employeeId, kind, source, at: ahora, timeZone: zona, utcOffsetMin: desfaseMin(ahora, zona), latitude: geo?.latitude, longitude: geo?.longitude, accuracy: geo?.accuracy });
     return this.jornadaHoy(employeeId);
   }
 
@@ -125,7 +164,7 @@ export class FichajeService {
    * día para otro): así no queda un día de 20 h. Sólo aplica con la jornada abierta (TRABAJANDO).
    */
   async cerrarConJornada(employeeId: number, weeklyMinutes: number | null): Promise<Jornada> {
-    const { desde, hasta } = rangoDiaDe(new Date());
+    const { zona, desde, hasta } = await this.hoyDe(employeeId, new Date());
     const hoy = await this.repo.listBetween(employeeId, desde, hasta);
     const efectivos = fichajesEfectivos(hoy.map(toCrudo));
     if (estadoActual(efectivos) !== 'TRABAJANDO') {
@@ -133,18 +172,19 @@ export class FichajeService {
     }
     const at = instanteCierrePorMinutos(efectivos, jornadaDiariaMin(weeklyMinutes));
     if (!at) throw new FichajeError('No hay una jornada abierta que cerrar.');
-    await this.repo.add({ employeeId, kind: 'OUT', source: 'WEB', at, note: 'Cierre con jornada teórica' });
+    await this.repo.add({ employeeId, kind: 'OUT', source: 'WEB', at, note: 'Cierre con jornada teórica', timeZone: zona, utcOffsetMin: desfaseMin(at, zona) });
     return this.jornadaHoy(employeeId);
   }
 
   async jornadaHoy(employeeId: number): Promise<Jornada> {
     const ahora = new Date();
-    const { desde, hasta } = rangoDiaDe(ahora);
+    const { zona, fecha, desde, hasta } = await this.hoyDe(employeeId, ahora);
     const fichajes = await this.repo.listBetween(employeeId, desde, hasta);
     const efectivos = fichajesEfectivos(fichajes.map(toCrudo));
     const estado = estadoActual(efectivos);
     return {
-      fecha: desde,
+      fecha,
+      zona,
       estado,
       posibles: marcajesPosibles(estado),
       minutosTrabajados: minutosTrabajados(efectivos, ahora),
@@ -158,32 +198,35 @@ export class FichajeService {
    */
   async panel(empleados: EmpleadoBasico[], diasConAusencia: Set<string> = new Set()): Promise<Panel> {
     const ahora = new Date();
-    const { desde: hoy0, hasta: mañana0 } = rangoDiaDe(ahora);
-    const desde7 = new Date(hoy0);
-    desde7.setDate(desde7.getDate() - 7);
-
     const ids = empleados.map((e) => e.id);
-    const rows = await this.repo.listBetweenMany(ids, desde7, mañana0);
-    const porEmp = new Map<number, FichajeCrudo[]>();
+    const zonas = await this.zonas.zonasDe(ids, ahora);
+    // Ventana común holgada (8 días + margen de zona); cada empleado se recorta luego a SU «hoy» en su zona.
+    const desde = new Date(ahora.getTime() - 9 * 24 * 3600 * 1000);
+    const hasta = new Date(ahora.getTime() + 24 * 3600 * 1000);
+    const rows = await this.repo.listBetweenMany(ids, desde, hasta);
+    const porEmp = new Map<number, TimeEntryRow[]>();
     for (const r of rows) {
       const arr = porEmp.get(r.employeeId) ?? [];
-      arr.push(toCrudo(r));
+      arr.push(r);
       porEmp.set(r.employeeId, arr);
     }
 
     const panel: Panel = { ahora: [], incidencias: [] };
     for (const e of empleados) {
-      const suyos = porEmp.get(e.id) ?? [];
-      const hoy = fichajesEfectivos(suyos.filter((c) => c.at >= hoy0));
+      const zona = zonas.get(e.id) ?? ZONA_POR_DEFECTO;
+      const hoyYmd = claveDiaEn(ahora, zona);
+      const limite7 = sumarDias(hoyYmd, -7);
+      const porDia = agruparFilasPorDia(porEmp.get(e.id) ?? []);
+      const hoy = fichajesEfectivos((porDia.get(hoyYmd) ?? []).map(toCrudo));
       const estado = estadoActual(hoy);
       if (estado !== 'FUERA') {
         panel.ahora.push({ employeeId: e.id, fullName: e.fullName, estado, minutosTrabajados: minutosTrabajados(hoy, ahora) });
       }
-      // Días anteriores: agrupar los efectivos por día y ver cuáles no cerraron. Un día cubierto por una
-      // ausencia APROBADA no es incidencia (coordinación con el fichaje).
-      const anteriores = fichajesEfectivos(suyos.filter((c) => c.at < hoy0));
-      for (const [fecha, delDia] of agruparPorDia(anteriores)) {
-        if (jornadaSinCerrar(delDia) && !diasConAusencia.has(`${e.id}:${fecha}`)) {
+      // Días anteriores (últimos 7): los que no cerraron. Un día cubierto por una ausencia APROBADA no es
+      // incidencia (coordinación con el fichaje).
+      for (const [fecha, filas] of [...porDia].sort(([a], [b]) => a.localeCompare(b))) {
+        if (fecha >= hoyYmd || fecha < limite7) continue;
+        if (jornadaSinCerrar(fichajesEfectivos(filas.map(toCrudo))) && !diasConAusencia.has(`${e.id}:${fecha}`)) {
           panel.incidencias.push({ employeeId: e.id, fullName: e.fullName, fecha });
         }
       }
@@ -195,15 +238,13 @@ export class FichajeService {
    * Histórico personal en `[desde, hasta)`, agrupado por día (minutos trabajados + horas extra + marcajes),
    * más reciente primero. `weeklyMinutes` es la jornada teórica semanal del empleado (para las extras).
    */
-  async historico(employeeId: number, desde: Date, hasta: Date, weeklyMinutes: number | null = null): Promise<DiaJornada[]> {
-    const rows = await this.repo.listBetween(employeeId, desde, hasta);
-    const porFila = new Map<string, TimeEntryRow[]>();
-    for (const r of rows) {
-      const k = claveDia(r.at);
-      const arr = porFila.get(k) ?? [];
-      arr.push(r);
-      porFila.set(k, arr);
-    }
+  async historico(employeeId: number, desde: Date | string, hasta: Date | string, weeklyMinutes: number | null = null): Promise<DiaJornada[]> {
+    const zona = await this.zonas.zonaDe(employeeId, new Date());
+    const desdeYmd = aYmd(desde, zona);
+    const hastaYmd = aYmd(hasta, zona);
+    // Margen de un día a cada lado (las filas se agrupan por la zona con la que se ficharon) y luego se recorta.
+    const rows = await this.repo.listBetween(employeeId, rangoDiaEn(sumarDias(desdeYmd, -1), zona).desde, rangoDiaEn(hastaYmd, zona).hasta);
+    const porFila = new Map([...agruparFilasPorDia(rows)].filter(([k]) => k >= desdeYmd && k < hastaYmd));
     const dias: DiaJornada[] = [];
     for (const [fecha, filas] of porFila) {
       const efectivos = fichajesEfectivos(filas.map(toCrudo));
@@ -216,13 +257,16 @@ export class FichajeService {
   }
 
   /** Detalle de un día para revisión/corrección: cada marcaje (con si está anulado) + minutos efectivos. */
-  async diaDetalle(employeeId: number, fecha: Date): Promise<DiaDetalle> {
-    const { desde, hasta } = rangoDiaDe(fecha);
-    const rows = await this.repo.listBetween(employeeId, desde, hasta);
+  async diaDetalle(employeeId: number, fecha: Date | string): Promise<DiaDetalle> {
+    const zona = await this.zonas.zonaDe(employeeId, new Date());
+    const ymd = aYmd(fecha, zona);
+    const { desde, hasta } = rangoDiaEn(ymd, zona);
+    const margen = 24 * 3600 * 1000;
+    const rows = (await this.repo.listBetween(employeeId, new Date(desde.getTime() - margen), new Date(hasta.getTime() + margen))).filter((r) => fechaDeFila(r) === ymd);
     const crudos = rows.map(toCrudo);
     const efectivos = fichajesEfectivos(crudos);
     return {
-      fecha: claveDia(desde),
+      fecha: ymd,
       minutosTrabajados: minutosTrabajados(efectivos, ultimoInstante(efectivos, desde)),
       entradas: rows.map((row) => ({ row, anulado: estaAnulado(row.id, crudos) })),
     };
@@ -234,10 +278,9 @@ export class FichajeService {
    * mismo). El pasado más antiguo queda fuera: eso lo corrige RRHH. La fecha afectada se valida contra el rango.
    */
   async corregirPropio(employeeId: number, c: Correccion, actor: { email: string }, maxDias = DIAS_AUTOEDICION): Promise<DiaDetalle> {
-    const hoy = new Date();
-    const limite = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() - maxDias);
-    const finHoy = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate());
-    finHoy.setDate(finHoy.getDate() + 1); // hasta el final de hoy
+    const zona = await this.zonas.zonaDe(employeeId, new Date());
+    const hoyYmd = claveDiaEn(new Date(), zona);
+    const limiteYmd = sumarDias(hoyYmd, -maxDias);
 
     // ¿Qué día toca esta corrección? ADD → el marcaje que se añade; VOID → el que se anula.
     let fechaAfectada: Date | undefined;
@@ -249,7 +292,8 @@ export class FichajeService {
       fechaAfectada = target.at;
     }
     if (!fechaAfectada || Number.isNaN(fechaAfectada.getTime())) throw new FichajeError('Falta la fecha del marcaje.');
-    if (fechaAfectada < limite || fechaAfectada >= finHoy) {
+    const fechaAfectadaYmd = claveDiaEn(fechaAfectada, zona);
+    if (fechaAfectadaYmd < limiteYmd || fechaAfectadaYmd > hoyYmd) {
       throw new FichajeError(`Solo puedes corregir tus fichajes de los últimos ${maxDias} días. Para días más antiguos, pídelo a RRHH.`);
     }
     return this.corregir(employeeId, c, actor);
@@ -265,14 +309,18 @@ export class FichajeService {
       if (!c.kind || !esMarcaje(c.kind)) throw new FichajeError(`Marcaje no válido para la corrección: "${c.kind}".`);
       if (!c.at || Number.isNaN(c.at.getTime())) throw new FichajeError('Falta la hora del marcaje a añadir.');
       const at = c.at;
+      const zona = await this.zonas.zonaDe(employeeId, at);
       await this.prisma.$transaction(async (tx) => {
-        const creado = await this.repo.add({ employeeId, kind: c.kind!, source: 'CORRECTION', at, actorEmail: actor.email, note: c.note }, tx);
+        const creado = await this.repo.add(
+          { employeeId, kind: c.kind!, source: 'CORRECTION', at, actorEmail: actor.email, note: c.note, timeZone: zona, utcOffsetMin: desfaseMin(at, zona) },
+          tx,
+        );
         await this.actividad.record(
-          { actorEmail: actor.email, action: 'CREATE', entity: 'FICHAJE', entityId: String(creado.id), after: creado, summary: `Añadió el marcaje «${MARCAJE_LABELS[c.kind as Marcaje]}» del ${claveDia(at)}` },
+          { actorEmail: actor.email, action: 'CREATE', entity: 'FICHAJE', entityId: String(creado.id), after: creado, summary: `Añadió el marcaje «${MARCAJE_LABELS[c.kind as Marcaje]}» del ${claveDiaEn(at, zona)}` },
           tx,
         );
       });
-      return this.diaDetalle(employeeId, at);
+      return this.diaDetalle(employeeId, claveDiaEn(at, zona));
     }
 
     // VOID
@@ -282,14 +330,25 @@ export class FichajeService {
     if (target.kind === VOID) throw new FichajeError('No se puede anular un asiento de anulación.');
     await this.prisma.$transaction(async (tx) => {
       const anulacion = await this.repo.add(
-        { employeeId, kind: VOID, source: 'CORRECTION', at: target.at, actorEmail: actor.email, note: c.note, correctsId: target.id },
+        {
+          employeeId,
+          kind: VOID,
+          source: 'CORRECTION',
+          at: target.at,
+          actorEmail: actor.email,
+          note: c.note,
+          correctsId: target.id,
+          // La anulación hereda la zona del fichaje que anula: cae en el mismo día local.
+          timeZone: target.timeZone ?? undefined,
+          utcOffsetMin: target.utcOffsetMin ?? undefined,
+        },
         tx,
       );
       await this.actividad.record(
-        { actorEmail: actor.email, action: 'DELETE', entity: 'FICHAJE', entityId: String(target.id), before: target, after: anulacion, summary: `Anuló el marcaje «${MARCAJE_LABELS[target.kind as Marcaje] ?? target.kind}» del ${claveDia(target.at)}` },
+        { actorEmail: actor.email, action: 'DELETE', entity: 'FICHAJE', entityId: String(target.id), before: target, after: anulacion, summary: `Anuló el marcaje «${MARCAJE_LABELS[target.kind as Marcaje] ?? target.kind}» del ${fechaDeFila(target)}` },
         tx,
       );
     });
-    return this.diaDetalle(employeeId, target.at);
+    return this.diaDetalle(employeeId, fechaDeFila(target));
   }
 }
