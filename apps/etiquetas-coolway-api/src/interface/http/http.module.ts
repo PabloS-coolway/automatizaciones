@@ -16,6 +16,9 @@ import { FichajeAppService } from '../../rrhh/application/fichaje-app.service';
 import { TabletController } from '../../rrhh/interface/http/tablet.controller';
 import { JornadaPanelController } from '../../rrhh/interface/http/jornada-panel.controller';
 import { TabletService } from '../../rrhh/application/tablet.service';
+import { JornadaPanelService } from '../../rrhh/application/jornada-panel.service';
+import { JORNADA_ADMIN_REPOSITORY } from '../../rrhh/application/jornada-admin.port';
+import { PrismaJornadaAdminRepository } from '../../rrhh/infrastructure/prisma-jornada-admin.repository';
 import { TABLET_REPOSITORY } from '../../rrhh/application/tablet.port';
 import { PrismaTabletRepository } from '../../rrhh/infrastructure/prisma-tablet.repository';
 import { ActividadController } from '../../actividad/interface/http/actividad.controller';
@@ -39,6 +42,9 @@ import { PrismaConvenioPermisosRepository } from '../../rrhh/infrastructure/pris
     FichajeAppService,
     FichajeAppGuard,
     TabletService,
+    JornadaPanelService,
+    PrismaJornadaAdminRepository,
+    { provide: JORNADA_ADMIN_REPOSITORY, useExisting: PrismaJornadaAdminRepository },
     PrismaTabletRepository,
     { provide: TABLET_REPOSITORY, useExisting: PrismaTabletRepository },
     MaestroQuery,
