@@ -42,8 +42,8 @@ válido. La carga SHALL NOT borrar ninguna fila del maestro.
 ### Requirement: El informe de la carga dice qué entró, qué cambió y qué no se cargó
 Al terminar una carga por marca el sistema SHALL devolver un informe con las altas, las correcciones (código
 anterior y nuevo) y cada fila o código que no se ha cargado con su motivo (sin referencia, sin código válido, código
-repetido en otra referencia del Excel, referencia de otra marca). Un código que falta SHALL NOT impedir cargar el
-resto de la fila.
+repetido en otro producto del Excel, misma referencia y talla con códigos distintos, referencia de otra marca). Un
+código que falta SHALL NOT impedir cargar el resto de la fila.
 
 #### Scenario: Fila sin referencia
 - **WHEN** el Excel de Musse&Cloud trae MCDANZARIN BLK, CUE, ICE y RED con EAN pero con la columna de referencia vacía
@@ -53,6 +53,10 @@ resto de la fila.
 - **WHEN** el Excel de Ulanka trae VEGA BLU 1346716 y VEGA TUR 1396716 en la talla 42 con el mismo EAN 8433852682933
 - **THEN** ninguna de las dos tallas se carga con ese EAN y el informe las lista como «EAN repetido en otro producto»
   para que Silvia corrija su Excel
+
+#### Scenario: La misma referencia en dos productos
+- **WHEN** el Excel de Ulanka trae KALITA PNK y KALITA PUR con la misma referencia 1438160 y distinto EAN en cada talla
+- **THEN** ninguna de esas tallas se carga y el informe las lista como «referencia y talla repetidas» con sus filas
 
 #### Scenario: El mismo UPC en dos productos
 - **WHEN** el Excel de Ulanka trae HALO FUX 1378528 y HALO LIL 1388529 con el mismo UPC en una talla

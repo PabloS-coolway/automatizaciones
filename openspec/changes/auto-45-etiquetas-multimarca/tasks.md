@@ -22,7 +22,7 @@
       código). Verifica: tests con VEGA BLU/TUR 42, HALO FUX/LIL y MCDANZARIN.
 - [x] 3.3 `ImportBrandCodesUseCase` + repositorio (ref de otra marca → rechazo, correcciones antes → después, upsert sin
       borrar). Verifica: tests de reimportación idempotente (0 altas, 0 correcciones) y de «no borra».
-- [ ] 3.4 Endpoint `POST /maestro/import-marca` (admin, actividad) y DTO del informe en contracts. Verifica: curl contra
+- [x] 3.4 Endpoint `POST /maestro/import-marca` (admin, actividad) y DTO del informe en contracts. Verifica: curl contra
       la API local con `modelos_EAN13 Y UPC-81.xlsm` y `modelos_EAN13-62.xlsm`, enseñando el informe.
 
 ## 4. Generación por marca

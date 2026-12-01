@@ -93,7 +93,11 @@ export function validarCargaMarca(filas: FilaCodigosMarca[]): ValidacionCargaMar
     if (distintas.size === 1) unicas.push(grupo[grupo.length - 1]);
     else
       for (const c of grupo)
-        noCargadas.push({ ...ident(c), motivo: 'talla_repetida', detalle: `Filas ${grupo.map((g) => g.fila).join(', ')}` });
+        noCargadas.push({
+          ...ident(c),
+          motivo: 'talla_repetida',
+          detalle: `Filas ${grupo.map((g) => g.fila).join(', ')} (${[...new Set(grupo.map((g) => `${g.style} ${g.color}`))].join(', ')})`,
+        });
   }
 
   // 3) Código repetido en productos distintos: se quita ESE código de todas las filas implicadas.

@@ -18,7 +18,11 @@ import type { Response } from 'express';
 import { FileFieldsInterceptor, FileInterceptor } from '@nestjs/platform-express';
 import {
   FacetsDto,
+  ImportBrandReportDto,
   ImportReportDto,
+  isMarca,
+  MARCA_LABEL,
+  MARCAS,
   MaestroStatsDto,
   REFERENCE_FACET_COLUMNS,
   ReferenceFiltersDto,
@@ -32,6 +36,8 @@ import {
 import { MAX_EXPORT, MaestroQuery, esColumnaDeFacetas } from '../../application/maestro-query.service';
 import { MaestroExcelSerializer } from '../../infrastructure/maestro-excel-serializer';
 import { ImportMasterUseCase } from '../../application/import-master.use-case';
+import { ImportBrandCodesUseCase } from '../../application/import-brand-codes.use-case';
+import { ExcelBrandCodesReader, ExcelCodigosMarcaInvalidoError } from '../../infrastructure/excel-brand-codes-reader';
 import { SeedMasterUseCase } from '../../application/seed-master.use-case';
 import { ColorWebInvalidoError, EditarColorWebUseCase } from '../../application/editar-color-web.use-case';
 import { ExcelCodesReader } from '../../infrastructure/excel-codes-reader';
@@ -153,6 +159,42 @@ export class MaestroController {
       return report;
     } finally {
       await Promise.all([ean, upc].map((f) => unlink(f.path).catch(() => undefined)));
+    }
+  }
+
+  /**
+   * REQ-013 / AUTO-45 · Carga el Excel de códigos de UNA marca (Ulanka, Musse&Cloud…): un solo fichero con
+   * MODELO/STYLE, COLOR, REF, SIZE, EAN y UPC opcional. Solo añade o corrige; el informe dice qué no entró.
+   */
+  @RequireFeature('maestro.cargar') // importar sobrescribe el maestro
+  @Post('import-marca')
+  @UseInterceptors(FileInterceptor('codigos'))
+  async importMarca(
+    @UploadedFile() codigos: Express.Multer.File,
+    @Body('marca') marca: string,
+    @CurrentUser() user: JwtPayload,
+  ): Promise<ImportBrandReportDto> {
+    try {
+      if (!codigos) throw new BadRequestException('Sube el Excel de códigos de la marca (campo "codigos").');
+      if (!isMarca(marca)) {
+        throw new BadRequestException(`Elige la marca de la carga: ${MARCAS.map((m) => MARCA_LABEL[m]).join(', ')}.`);
+      }
+      const useCase = new ImportBrandCodesUseCase(new ExcelBrandCodesReader(), new PrismaReferenceRepository(this.prisma));
+      const report = await useCase.execute({ source: codigos.path, marca }).catch((e) => {
+        if (e instanceof ExcelCodigosMarcaInvalidoError) throw new BadRequestException(e.message);
+        throw e;
+      });
+      await this.actividad.record({
+        actor: { userId: user.sub, email: user.email },
+        action: 'UPDATE',
+        entity: 'MASTER_IMPORT',
+        entityId: `codigos-${marca.toLowerCase()}`,
+        after: { marca, altas: report.altas, completadas: report.completadas, correcciones: report.correcciones.length },
+        summary: `Cargó códigos de ${MARCA_LABEL[marca]}: ${report.altas} altas, ${report.correcciones.length} correcciones, ${report.noCargadas.length} sin cargar`,
+      });
+      return report;
+    } finally {
+      if (codigos) await unlink(codigos.path).catch(() => undefined);
     }
   }
 

@@ -148,3 +148,15 @@ describe('ExcelBrandCodesReader · los Excel reales de Silvia (1-dic-2026)', () 
     expect([...porEan.values()].every((s) => s.size === 1)).toBe(true);
   });
 });
+
+describe('validarCargaMarca · caso real del Excel de Ulanka', () => {
+  it('KALITA PNK y KALITA PUR con la MISMA referencia 1438160 y distinto EAN: ninguna entra y se dice por qué', () => {
+    const { validas, noCargadas } = validarCargaMarca([
+      { fila: 580, style: 'KALITA', color: 'PNK', ref: '1438160', size: '36', ean: '8433852679582', upc: '843385260146' },
+      { fila: 587, style: 'KALITA', color: 'PUR', ref: '1438160', size: '36', ean: '8433852690013' },
+    ]);
+    expect(validas).toEqual([]);
+    expect(noCargadas.map((x) => x.motivo)).toEqual(['talla_repetida', 'talla_repetida']);
+    expect(noCargadas[0].detalle).toBe('Filas 580, 587 (KALITA PNK, KALITA PUR)');
+  });
+});
