@@ -26,8 +26,8 @@ Caso B: los criterios de tablet, piloto y tiendas solo se comprueban en producci
 
 ## 4. Fase A · API
 
-- [ ] 4.1 `FichajeService.fichar` con transacción y bloqueo por empleado (design D4) y llamada a `evaluarMarcaje` si el control está activo; test de integración contra Postgres local con dos fichajes simultáneos de entrada (solo uno pasa) y uno con el control desactivado (comportamiento de hoy)
-- [ ] 4.2 `corregirPropio` aplica `evaluarMarcaje` en la hora corregida; las correcciones de RRHH no; tests de «Autocorrección que se pasa» y «Corrección de RRHH»
+- [x] 4.1 `FichajeService.fichar` con transacción y bloqueo por empleado (design D4) y llamada a `evaluarMarcaje` si el control está activo; test de integración contra Postgres local con dos fichajes simultáneos de entrada (solo uno pasa) y uno con el control desactivado (comportamiento de hoy) — hecho: con 8 entradas simultáneas; sin el bloqueo la carrera aparece (2 entradas) en 1 de 3 ejecuciones, con él 3/3 en verde. Se ejecuta con `RRHH_IT_DATABASE_URL`
+- [x] 4.2 `corregirPropio` aplica `evaluarMarcaje` en la hora corregida; las correcciones de RRHH no; tests de «Autocorrección que se pasa» y «Corrección de RRHH»
 - [ ] 4.3 Rutas `/api/fichaje/*` de la app (hoy, marcar, semana, pin, sesión de 30 días con `scope: fichaje`) con DTOs en `@yorga/contracts`; verificar con curl en local: login → sesión → hoy → marcar, y que el token de fichaje recibe 401/403 en `/api/rrhh/empleados`
 - [ ] 4.4 Rutas de tablet (alta con secreto mostrado una vez, desactivar, estado, fichar con código + PIN, bloqueo 5 fallos / 15 min, solo trabajadores del centro); tests de «Intentos fallidos», «Trabajador de otra tienda» y «Tablet desactivada»
 - [ ] 4.5 Rutas del panel: horario/excepciones de tienda, límites de convenio, cuadrante (leer, guardar con `evaluarTurno`, copiar semana con aviso de lo no copiado), excepciones de jornada, activar control, asignar PIN (creando usuario interno `@fichaje.invalid` si no tiene); todas por la rama del organigrama y con `RrhhActivityRecorder`; tests de «Encargado de otra tienda», «Turno de ayer» y «Copia con choque de festivo»

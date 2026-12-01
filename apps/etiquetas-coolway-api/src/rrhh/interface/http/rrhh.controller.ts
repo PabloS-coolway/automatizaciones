@@ -1,4 +1,4 @@
-import { BadRequestException, Body, Controller, Delete, ForbiddenException, Get, HttpCode, Param, Patch, Post, Put, Query, Res, UploadedFile, UseGuards, UseInterceptors } from '@nestjs/common';
+import { BadRequestException, Body, ConflictException, Controller, Delete, ForbiddenException, Get, HttpCode, Param, Patch, Post, Put, Query, Res, UploadedFile, UseGuards, UseInterceptors } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { memoryStorage } from 'multer';
 import type { Response } from 'express';
@@ -77,7 +77,7 @@ import { diasDeRango, diasSolicitados } from '../../domain/ausencia';
 import { esMarcaje } from '../../domain/fichaje';
 import { jornadaDiariaMin } from '../../domain/horario';
 import { resumenMensual, type TrabajoDia } from '../../domain/jornada-mes';
-import { DIAS_AUTOEDICION, zonaDeFila } from '../../application/fichaje.service';
+import { DIAS_AUTOEDICION, FichajeBloqueadoError, zonaDeFila } from '../../application/fichaje.service';
 import { gestionaPlantilla } from '../../domain/rrhh-org';
 import { RrhhActor, RrhhGuard } from './rrhh.guard';
 import { claveDiaEn, desfaseMin, esYmd, sumarDias } from '../../domain/zona-horaria';
@@ -235,6 +235,8 @@ function exigeGestion(actor: EmployeeRow): void {
 
 /** Un dato inválido es culpa de quien lo manda (400), no un fallo del servidor: se dice qué pasa. */
 function traducir(e: unknown): never {
+  // AUTO-46 · Bloqueo del control de jornada: 409 con el motivo (y desde cuándo se podrá), para enseñarlo tal cual.
+  if (e instanceof FichajeBloqueadoError) throw new ConflictException({ statusCode: 409, codigo: e.codigo, message: e.message, desde: e.desde?.toISOString() ?? null });
   if (e instanceof RrhhError) throw new BadRequestException(e.message);
   throw e;
 }

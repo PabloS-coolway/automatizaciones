@@ -22,9 +22,26 @@ import {
 import { jornadaDiariaMin, minutosExtra } from '../domain/horario';
 import { claveDiaEn, desfaseMin, esYmd, rangoDiaEn, sumarDias, ZONA_POR_DEFECTO } from '../domain/zona-horaria';
 import { ZONA_FIJA, ZONA_RESOLVER, ZonaResolver } from './zona.port';
+import { controlActivo, JORNADA_REPOSITORY, JornadaRepository } from './jornada.port';
+import { construirContexto } from './jornada-contexto';
+import { evaluarMarcaje, type CodigoRechazo } from '../domain/limites-jornada';
 
 /** Error de fichaje (transición imposible). Extiende RrhhError → el controller lo traduce a 400. */
 export class FichajeError extends RrhhError {}
+
+/**
+ * AUTO-46 · Fichaje NO permitido por el control de jornada (sin turno, fuera de horario, horas cumplidas…). El
+ * controller lo traduce a 409 con `{ codigo, motivo, desde }` para que la app lo enseñe tal cual. No se registra nada.
+ */
+export class FichajeBloqueadoError extends FichajeError {
+  constructor(
+    readonly codigo: CodigoRechazo,
+    motivo: string,
+    readonly desde?: Date,
+  ) {
+    super(motivo);
+  }
+}
 
 /** Días hacia atrás que el propio empleado puede autocorregir sus marcajes (más antiguo → lo corrige RRHH). */
 export const DIAS_AUTOEDICION = 14;
@@ -129,8 +146,15 @@ export class FichajeService {
     @Inject(RRHH_ACTIVITY_RECORDER) private readonly actividad: RrhhActivityRecorder,
     private readonly prisma: PrismaService,
     @Optional() @Inject(ZONA_RESOLVER) private readonly zonas: ZonaResolver = ZONA_FIJA,
+    /** AUTO-46 · Sin repositorio de jornada (tests antiguos) no hay control: se ficha como antes. */
+    @Optional() @Inject(JORNADA_REPOSITORY) private readonly jornada?: JornadaRepository,
   ) {
     this.zonas = zonas ?? ZONA_FIJA;
+  }
+
+  /** ¿Aplica el control de jornada a este trabajador? (del trabajador o, si no lo tiene, de su centro). */
+  async conControl(employeeId: number): Promise<boolean> {
+    return this.jornada ? controlActivo(await this.jornada.config(employeeId)) : false;
   }
 
   /** Zona IANA del trabajador ahora (la de su tienda vigente; sin tienda, Europe/Madrid). */
@@ -146,15 +170,31 @@ export class FichajeService {
   }
 
   async fichar(employeeId: number, kind: Marcaje, source: 'WEB' | 'MOBILE' | 'TABLET' = 'WEB', geo?: { latitude?: number; longitude?: number; accuracy?: number }): Promise<Jornada> {
-    const ahora = new Date();
-    const { zona, desde, hasta } = await this.hoyDe(employeeId, ahora);
-    const hoy = await this.repo.listBetween(employeeId, desde, hasta);
-    const estado = estadoActual(fichajesEfectivos(hoy.map(toCrudo)));
-    if (!siguienteEstado(estado, kind)) {
-      throw new FichajeError(`No puedes «${MARCAJE_LABELS[kind]}» ahora mismo: estás ${ESTADO_HUMANO[estado]}.`);
-    }
-    // La hora la pone el servidor (aquí, no el dispositivo) y se congela con su zona y su desfase con UTC.
-    await this.repo.add({ employeeId, kind, source, at: ahora, timeZone: zona, utcOffsetMin: desfaseMin(ahora, zona), latitude: geo?.latitude, longitude: geo?.longitude, accuracy: geo?.accuracy });
+    const { zona, desde, hasta } = await this.hoyDe(employeeId, new Date());
+    const cfg = this.jornada ? await this.jornada.config(employeeId) : null;
+    const control = controlActivo(cfg);
+
+    // Todo en una transacción con la fila del empleado bloqueada: dos toques seguidos (o móvil y tablet a la vez)
+    // no pueden leer el mismo estado y registrar dos entradas.
+    await this.prisma.$transaction(async (tx) => {
+      if (this.jornada) await this.jornada.bloquear(employeeId, tx);
+      const ahora = new Date(); // la hora la pone el servidor, ya con el bloqueo
+      const hoy = await this.repo.listBetween(employeeId, desde, hasta, tx);
+      const estado = estadoActual(fichajesEfectivos(hoy.map(toCrudo)));
+      if (!siguienteEstado(estado, kind)) {
+        throw new FichajeError(`No puedes «${MARCAJE_LABELS[kind]}» ahora mismo: estás ${ESTADO_HUMANO[estado]}.`);
+      }
+      if (control && cfg && this.jornada) {
+        const ctx = await construirContexto({ fichajes: this.repo, jornada: this.jornada }, cfg, zona, ahora, tx);
+        const ev = evaluarMarcaje(ctx, kind, ahora);
+        if (!ev.permitido) throw new FichajeBloqueadoError(ev.codigo, ev.motivo, ev.desde);
+      }
+      // Se congela con su zona y su desfase con UTC.
+      await this.repo.add(
+        { employeeId, kind, source, at: ahora, timeZone: zona, utcOffsetMin: desfaseMin(ahora, zona), latitude: geo?.latitude, longitude: geo?.longitude, accuracy: geo?.accuracy },
+        tx,
+      );
+    });
     return this.jornadaHoy(employeeId);
   }
 
@@ -295,6 +335,17 @@ export class FichajeService {
     const fechaAfectadaYmd = claveDiaEn(fechaAfectada, zona);
     if (fechaAfectadaYmd < limiteYmd || fechaAfectadaYmd > hoyYmd) {
       throw new FichajeError(`Solo puedes corregir tus fichajes de los últimos ${maxDias} días. Para días más antiguos, pídelo a RRHH.`);
+    }
+    // AUTO-46 · Con control de jornada, añadir una entrada (o vuelta de pausa) pasa los mismos límites que un fichaje
+    // en vivo, juzgados en la hora corregida. Las correcciones de RRHH (`corregir`) no.
+    if (c.action === 'ADD' && (c.kind === 'IN' || c.kind === 'BREAK_END') && c.at && this.jornada) {
+      const cfg = await this.jornada.config(employeeId);
+      if (cfg && controlActivo(cfg)) {
+        const zonaEn = await this.zonas.zonaDe(employeeId, c.at);
+        const ctx = await construirContexto({ fichajes: this.repo, jornada: this.jornada }, cfg, zonaEn, c.at);
+        const ev = evaluarMarcaje(ctx, c.kind, c.at);
+        if (!ev.permitido) throw new FichajeBloqueadoError(ev.codigo, `${ev.motivo} Si de verdad fue así, pídeselo a RRHH.`);
+      }
     }
     return this.corregir(employeeId, c, actor);
   }

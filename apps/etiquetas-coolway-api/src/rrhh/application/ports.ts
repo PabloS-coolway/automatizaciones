@@ -152,7 +152,7 @@ export interface TimeEntryRepository {
   add(entry: NuevoFichaje, tx?: Prisma.TransactionClient): Promise<TimeEntryRow>;
   findById(id: number): Promise<TimeEntryRow | null>;
   /** Fichajes de un empleado en un rango `[desde, hasta)`, ordenados por hora. */
-  listBetween(employeeId: number, desde: Date, hasta: Date): Promise<TimeEntryRow[]>;
+  listBetween(employeeId: number, desde: Date, hasta: Date, tx?: Prisma.TransactionClient): Promise<TimeEntryRow[]>;
   /** Fichajes de varios empleados en un rango `[desde, hasta)` (para el cuadro de mando), ordenados por hora. */
   listBetweenMany(employeeIds: number[], desde: Date, hasta: Date): Promise<TimeEntryRow[]>;
 }

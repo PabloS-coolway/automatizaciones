@@ -1,0 +1,47 @@
+import { Prisma } from '@prisma/client';
+import type { ExcepcionApertura, FilaHorarioSemanal } from '../domain/horario-tienda';
+import type { LimitesConvenio, Turno } from '../domain/limites-jornada';
+
+/**
+ * AUTO-46 · Puerto: lo que el control de jornada necesita leer de BD (configuración del trabajador, turno del día,
+ * excepciones, apertura de su tienda) y el bloqueo por empleado para fichar sin carreras.
+ */
+export const JORNADA_REPOSITORY = Symbol('JORNADA_REPOSITORY');
+
+export interface ConfigJornada {
+  employeeId: number;
+  weeklyMinutes: number | null;
+  centerId: number | null;
+  /** Control propio del trabajador (`null` = hereda del centro). */
+  controlEmpleado: boolean | null;
+  controlCentro: boolean;
+  convenio: LimitesConvenio | null;
+}
+
+export interface EntradaApertura {
+  semanal: FilaHorarioSemanal[];
+  excepcion: ExcepcionApertura | null;
+  festivo: string | null;
+}
+
+export interface TurnoRow extends Turno {
+  employeeId: number;
+  /** Fecha local YYYY-MM-DD. */
+  fecha: string;
+}
+
+export interface JornadaRepository {
+  config(employeeId: number): Promise<ConfigJornada | null>;
+  /** Turnos de un trabajador entre dos fechas locales (ambas incluidas). */
+  turnos(employeeId: number, desde: string, hasta: string): Promise<TurnoRow[]>;
+  excepcion(employeeId: number, fecha: string): Promise<{ motivo: string } | null>;
+  apertura(centerId: number, fecha: string): Promise<EntradaApertura>;
+  /** Bloquea la fila del empleado hasta el fin de la transacción (dos toques a la vez no se pisan). */
+  bloquear(employeeId: number, tx: Prisma.TransactionClient): Promise<void>;
+}
+
+/** ¿Tiene activado el control de jornada? El del trabajador manda; si no lo tiene, el de su centro. */
+export function controlActivo(c: ConfigJornada | null): boolean {
+  if (!c) return false;
+  return c.controlEmpleado ?? c.controlCentro;
+}

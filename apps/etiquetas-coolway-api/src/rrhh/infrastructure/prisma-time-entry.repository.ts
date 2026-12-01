@@ -65,8 +65,8 @@ export class PrismaTimeEntryRepository implements TimeEntryRepository {
     return e ? toRow(e) : null;
   }
 
-  async listBetween(employeeId: number, desde: Date, hasta: Date): Promise<TimeEntryRow[]> {
-    const list = await this.prisma.timeEntry.findMany({
+  async listBetween(employeeId: number, desde: Date, hasta: Date, tx?: Prisma.TransactionClient): Promise<TimeEntryRow[]> {
+    const list = await (tx ?? this.prisma).timeEntry.findMany({
       where: { employeeId, at: { gte: desde, lt: hasta } },
       orderBy: { at: 'asc' },
     });

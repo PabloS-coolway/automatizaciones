@@ -37,6 +37,8 @@ import { PrismaStructureRepository } from './rrhh/infrastructure/prisma-structur
 import { PrismaTimeEntryRepository } from './rrhh/infrastructure/prisma-time-entry.repository';
 import { PrismaZonaResolver } from './rrhh/infrastructure/prisma-zona.resolver';
 import { ZONA_RESOLVER } from './rrhh/application/zona.port';
+import { JORNADA_REPOSITORY } from './rrhh/application/jornada.port';
+import { PrismaJornadaRepository } from './rrhh/infrastructure/prisma-jornada.repository';
 import { PrismaAbsenceRepository, PrismaAbsenceTypeRepository } from './rrhh/infrastructure/prisma-absence.repository';
 import { PrismaHolidayRepository } from './rrhh/infrastructure/prisma-holiday.repository';
 import { PrismaNotificationRepository } from './rrhh/infrastructure/prisma-notification.repository';
@@ -74,6 +76,8 @@ export const coreProviders: Provider[] = [
   { provide: TIME_ENTRY_REPOSITORY, useExisting: PrismaTimeEntryRepository },
   PrismaZonaResolver,
   { provide: ZONA_RESOLVER, useExisting: PrismaZonaResolver },
+  PrismaJornadaRepository,
+  { provide: JORNADA_REPOSITORY, useExisting: PrismaJornadaRepository },
   PrismaAbsenceTypeRepository,
   { provide: ABSENCE_TYPE_REPOSITORY, useExisting: PrismaAbsenceTypeRepository },
   PrismaAbsenceRepository,
