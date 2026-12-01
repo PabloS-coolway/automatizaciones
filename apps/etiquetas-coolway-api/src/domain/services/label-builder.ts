@@ -58,7 +58,8 @@ export function buildLabels(
         continue;
       }
 
-      const row = master.find(line.style, line.color, tallaSap, gender);
+      // AUTO-44 · la ref del pedido decide entre refs del mismo producto (vieja y nueva).
+      const row = master.find(line.style, line.color, tallaSap, gender, line.refSap);
       if (!row) {
         missing.push({ style: line.style, color: line.color, size: tallaSap, qty, reason: 'no_master_row' });
         continue;
@@ -70,7 +71,7 @@ export function buildLabels(
       const tallaTiendas = row.tallaTiendas || row.size;
 
       const ean13 = row.ean13;
-      const upc = master.resolveUpc(line.style, line.color, tallaSap, gender);
+      const upc = master.resolveUpc(line.style, line.color, tallaSap, gender, line.refSap);
       if (needsEan(variant) && !ean13) {
         missing.push({ style: line.style, color: line.color, size, qty, ref: row.ref, reason: 'missing_ean13' });
       }

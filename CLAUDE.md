@@ -3,6 +3,8 @@
 Guía para Claude Code al trabajar en este repo. **Lee también [`ESTADO.md`](ESTADO.md)**: dice
 exactamente por dónde vamos y cuál es el siguiente hilo.
 
+Este repo trabaja con SDD de Coolway: cambios con `/sdd:nueva <CLAVE>`; especificaciones vivas en `openspec/specs/`.
+
 ## Quién es quién
 
 - **Usuario**: Pablo Silva, **CTO de Grupo Yorga** (grupo valenciano de calzado/moda; marca principal: **Coolway**).

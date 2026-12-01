@@ -43,6 +43,7 @@ coverage/
 !.claude/skills/requerimiento-correo-tarea/
 !.claude/skills/bug-tarea/
 !.claude/skills/requerimiento-tarea/
+!.claude/skills/openspec-*/
 uploads/
 
 # PII de RRHH (DNIs de empleados) — no versionar (REQ-012)

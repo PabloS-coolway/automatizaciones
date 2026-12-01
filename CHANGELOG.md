@@ -3,6 +3,31 @@
 Registro de avances del proyecto de automatizaciones de Yorga.
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es/).
 
+## [2026-12-01] AUTO-44 · BUG-010 · GOAL NAV/ROS mezclaban referencia vieja y nueva según la talla (rama `fix/AUTO-44-ref-del-pedido`)
+
+### Síntoma
+- Silvia (17-nov-2026, pedido 4603663): GOAL NAV salió con la ref vieja 8643602 en 42, 43 y 45 y con la nueva
+  8643956 en el resto; GOAL ROS con la nueva 7633551 solo en 38 y 39 y con la vieja 7633403 en el resto.
+
+### Causa raíz
+- `MasterIndex` guardaba UNA fila por modelo|color|talla SAP|género. Con un producto re-referenciado en SAP hay dos
+  refs para la misma clave y ganaba la de más códigos o, a igualdad, la primera (BUG-005). `buildLabels` no pasaba
+  `line.refSap`, así que la referencia del pedido no influía y la elección cambiaba talla a talla.
+
+### Arreglo
+- `MasterIndex` guarda todas las candidatas por clave. `find(..., refSap)` elige la que coincide con la ref del pedido
+  por **huella** (dígitos 1-2 + 4-7; el 3.º es 0 en SAP y color en el maestro). Sin coincidencia → criterio de
+  siempre (BARESI FUX, cuya 42 vive en otra ref, no cambia).
+- `resolveUpc(..., refSap)`: el UPC propio sale de la misma fila elegida; nunca se completa con el de la ref vieja
+  (si falta, `missing_upc`/`missing_ean13`). Respaldo de UPC entre géneros (RN-05) sin cambios.
+
+### Verificado
+- Test de regresión `test/ref-del-pedido.spec.ts` (NAV/ROS, pedido antiguo con ref vieja, faltantes sin mezclar,
+  BARESI FUX, RN-05): ROJO con el código anterior (4 de 7) y al romper el arreglo a propósito; VERDE con el arreglo.
+- API 55 suites (e2e con `pdftotext` en contenedor) + typecheck + build en verde.
+- PDF real 4603663 contra el maestro del repo: las 78 filas fuera de GOAL NAV/ROS salen idénticas antes y después
+  y el cuadre de pares no cambia.
+
 ## [2026-09-23] MEJ · MCP de SOLO LECTURA del maestro (`/api/mcp`) para el agente de consulta (rama `feat/mcp-lectura-maestro`)
 
 ### Añadido
