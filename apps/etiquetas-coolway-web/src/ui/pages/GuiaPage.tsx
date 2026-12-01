@@ -151,7 +151,7 @@ const CAPITULOS: Capitulo[] = [
     ],
   },
   {
-    id: 'fichar', ruta: '/fichar', soloEmpleado: true, grupo: 'Personas (RRHH)', titulo: 'Fichar', menu: 'Personas → Fichar', quien: 'Para el personal', img: ficharImg,
+    id: 'fichar', ruta: '/mi-jornada', soloEmpleado: true, grupo: 'Personas (RRHH)', titulo: 'Fichar', menu: 'Personas → Fichar', quien: 'Para el personal', img: ficharImg,
     intro: 'Fichar tu jornada (entrada, salida y pausas) y ver la de hoy.',
     acciones: [
       'Marcar entrada, salida e inicio/fin de pausa según tu estado.',
@@ -163,6 +163,8 @@ const CAPITULOS: Capitulo[] = [
       'Se pide la ubicación con permiso; si la deniegas, fichas igual sin ella.',
       'Si te dejas un fichaje abierto, al salir te pregunta cómo cerrarlo.',
       'Si tu tienda tiene el control de jornada activado, solo puedes fichar la entrada dentro de tu turno del cuadrante y del horario de la tienda; la app te dice por qué si no te deja. La salida se puede fichar siempre.',
+      'Desde el móvil, usa la app de fichar: abre la dirección del panel terminada en /fichar, entra una vez con tu usuario (la sesión dura 30 días) y, si quieres, instálala en la pantalla de inicio desde el menú del navegador («Añadir a pantalla de inicio»). En «PIN de la tablet» te pones el PIN para fichar en la tablet de tu tienda.',
+      'En la tablet de la tienda (si la hay) fichas con tu número de empleado y tu PIN; la tablet vuelve sola al inicio.',
     ],
   },
   {

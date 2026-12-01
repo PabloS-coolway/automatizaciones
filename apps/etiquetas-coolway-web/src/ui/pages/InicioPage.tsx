@@ -31,7 +31,7 @@ interface Acceso {
 }
 
 const ACCESOS: Acceso[] = [
-  { to: '/fichar', label: 'Fichar', desc: 'Ficha tu jornada y consulta tu historial.', icon: <ClockHistory />, soloEmpleado: true },
+  { to: '/mi-jornada', label: 'Fichar', desc: 'Ficha tu jornada y consulta tu historial.', icon: <ClockHistory />, soloEmpleado: true },
   { to: '/ausencias', label: 'Ausencias', desc: 'Solicita vacaciones y mira su estado.', icon: <CalendarCheck />, soloEmpleado: true },
   { to: '/personas', label: 'Personas', desc: 'Plantilla, organigrama y control.', icon: <PersonCircle />, soloEmpleado: true },
   { to: '/etiquetas', label: 'Etiquetas', desc: 'Genera el fichero de etiquetas de un pedido de SAP.', icon: <Tags />, feature: 'etiquetas.ver' },
@@ -135,7 +135,7 @@ export function InicioPage() {
               </div>
             </div>
             <div className="d-flex gap-2 flex-wrap">
-              <Link to="/fichar" className="btn btn-brand"><BoxArrowInRight className="me-1" /> {jornada && jornada.estado !== 'FUERA' ? 'Ir a fichar' : 'Fichar'}</Link>
+              <Link to="/mi-jornada" className="btn btn-brand"><BoxArrowInRight className="me-1" /> {jornada && jornada.estado !== 'FUERA' ? 'Ir a fichar' : 'Fichar'}</Link>
               <Link to="/ausencias" className="btn btn-outline-secondary"><CalendarCheck className="me-1" /> Ausencias</Link>
             </div>
           </Card.Body>

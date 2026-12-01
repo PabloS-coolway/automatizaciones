@@ -2,6 +2,7 @@
 #
 #   ┌──────────────── etiquetas-coolway (App Platform) ─────────────────┐
 #   │  static_site "web"  →  ruta /       (el front, build de Vite)      │
+#   │  static_site "fichaje" → ruta /fichar (app de fichaje, AUTO-46)    │
 #   │  service     "api"  →  ruta /api    (NestJS, con Dockerfile)       │
 #   └────────────────────────────┬──────────────────────────────────────┘
 #                                ▼
@@ -84,6 +85,22 @@ static_sites:
     routes:
       - path: /
     # La web es una SPA (react-router): cualquier ruta desconocida sirve index.html.
+    catchall_document: index.html
+
+  # AUTO-46 · App pequeña de fichaje (móvil y tablet de tienda) en /fichar. Mismo origen que el panel → llama a /api
+  # con rutas relativas. App Platform quita el prefijo de la ruta al servir: /fichar/assets/x.js → dist/assets/x.js
+  # (Vite construye con base '/fichar/'). /fichar/tablet no existe como fichero → catchall_document (index.html).
+  # El panel ya no usa /fichar (su página de fichar está en /mi-jornada).
+  - name: fichaje
+    source_dir: /
+    github:
+      repo: PabloS-coolway/automatizaciones
+      branch: main
+      deploy_on_push: true
+    build_command: npm ci && npm run build -w @yorga/fichaje-web
+    output_dir: apps/fichaje-web/dist
+    routes:
+      - path: /fichar
     catchall_document: index.html
 
 databases:

@@ -156,7 +156,11 @@ export function FicharPage() {
     <div className="page page-wide">
       <header className="page-head mb-4">
         <h1 className="h4 mb-1">Fichar</h1>
-        <p className="text-secondary mb-0">Tu jornada de hoy. La hora la registra el servidor.</p>
+        <p className="text-secondary mb-0">
+          Tu jornada de hoy. La hora la registra el servidor. Desde el móvil, mejor con la app de fichar:{' '}
+          {/* AUTO-46 · Enlace normal (recarga): `/fichar/` es otro sitio estático, no una ruta del panel. */}
+          <a href="/fichar/">abrir la app de fichar</a> (se puede instalar en la pantalla de inicio).
+        </p>
       </header>
 
       {error && <Alert variant="danger" onClose={() => setError('')} dismissible>⚠ {error}</Alert>}
