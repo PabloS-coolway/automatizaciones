@@ -1,3 +1,4 @@
+import { MARCAS } from '@yorga/contracts';
 import { z } from 'zod';
 
 /**
@@ -31,6 +32,10 @@ export const PurchaseOrderSchema = z.object({
   orderNumber: z.string().min(1),
   lines: z.array(OrderLineSchema),
   declared: OrderTotalsSchema.optional(),
+  /** AUTO-45 · Marca de la cabecera «BRAND» del PDF, si se reconoce. Decide en qué maestro se busca. */
+  marca: z.enum(MARCAS).optional(),
+  /** AUTO-45 · El texto tal cual viene en la cabecera (para avisar si no se reconoce). */
+  marcaLeida: z.string().optional(),
 });
 
 export type PurchaseOrder = z.infer<typeof PurchaseOrderSchema>;

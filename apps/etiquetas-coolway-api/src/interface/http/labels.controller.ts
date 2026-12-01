@@ -18,6 +18,7 @@ import { GenerateLabelsUseCase } from '../../application/use-cases/generate-labe
 import { LabelExcelSerializer } from '../../infrastructure/excel/label-excel-serializer';
 import { PdftotextNotInstalledError } from '../../infrastructure/pdf/pdf-text-extractor';
 import { UnknownAssortmentError } from '../../domain/services/assortment-catalog';
+import { MarcaDesconocidaError } from '../../domain/services/marca';
 import { Public } from '../../auth/interface/http/decorators';
 import { DestinationsService } from '../../destinos/application/destinations.service';
 import { InvalidDestinationError } from '../../destinos/domain/destination';
@@ -100,6 +101,8 @@ export class LabelsController {
       if (err instanceof PdftotextNotInstalledError) throw new ServiceUnavailableException(err.message);
       // El pedido trae un surtido que no está en el catálogo: es un dato que falta, no un fallo del
       // sistema. Se dice cuál, para poder añadirlo (nunca se adivina su composición: descuadraría).
+      // AUTO-45 · El PDF no dice una marca conocida: no se busca en el maestro de otra marca.
+      if (err instanceof MarcaDesconocidaError) throw new UnprocessableEntityException(err.message);
       if (err instanceof UnknownAssortmentError) {
         throw new UnprocessableEntityException(
           `El pedido usa el surtido "${err.code}", que no está en el catálogo de surtidos. ` +

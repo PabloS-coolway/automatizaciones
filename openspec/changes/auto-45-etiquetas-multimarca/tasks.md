@@ -27,13 +27,13 @@
 
 ## 4. Generación por marca
 
-- [ ] 4.1 Parser: marca de la cabecera `BRAND` (`marca` + `marcaLeida`). Verifica: tests con 4603418 (Coolway),
+- [x] 4.1 Parser: marca de la cabecera `BRAND` (`marca` + `marcaLeida`). Verifica: tests con 4603418 (Coolway),
       4603728 (Ulanka) y 4603719 (Musse & Cloud).
-- [ ] 4.2 Surtidos `F`, `G`, `NY` en el catálogo. Verifica: test de pares de los pedidos 4603719 (3.704), 4603726 (4.857)
+- [x] 4.2 Surtidos `F`, `G`, `NY` en el catálogo. Verifica: test de pares de los pedidos 4603719 (3.704), 4603726 (4.857)
       y 4603728 (3.480).
-- [ ] 4.3 `MasterProvider.load(source, marca)` + `GenerateLabelsUseCase` con un índice por marca + `MarcaDesconocidaError`
+- [x] 4.3 `MasterProvider.load(source, marca)` + `GenerateLabelsUseCase` con un índice por marca + `MarcaDesconocidaError`
       → 422. Verifica: tests (pedido Ulanka no ve filas Coolway; marca desconocida no genera).
-- [ ] 4.4 Regresión Coolway: el fichero de 4603663 sale idéntico antes y después. Verifica: comparación fila a fila.
+- [x] 4.4 Regresión Coolway: el fichero de 4603663 sale idéntico antes y después. Verifica: comparación fila a fila.
 
 ## 5. Web y MCP
 

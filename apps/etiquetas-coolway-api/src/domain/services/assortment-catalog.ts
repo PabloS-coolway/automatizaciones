@@ -22,6 +22,10 @@ export const ASSORTMENTS: Record<string, AssortmentDef> = {
   L: { gender: 'W', pairs: { '37': 1, '38': 2, '39': 2, '40': 1 } }, // 6
   M: { gender: 'W', pairs: { '36': 1, '37': 1, '38': 2, '39': 1, '40': 1 } }, // 6
   N: { gender: 'W', pairs: { '37': 1, '38': 1, '39': 2, '40': 1, '41': 1 } }, // 6
+  // AUTO-45 · Curvas de Ulanka y Musse&Cloud (leídas columna a columna en 4603728, 4603719 y 4603726).
+  F: { gender: 'W', pairs: { '36': 1, '37': 1, '38': 1, '39': 1, '40': 1 } }, // 5 · código del PDF 00F
+  G: { gender: 'W', pairs: { '37': 1, '38': 1, '39': 1, '40': 1, '41': 1 } }, // 5 · 00G
+  NY: { gender: 'W', pairs: { '36': 1, '37': 3, '38': 5, '39': 4, '40': 2, '41': 1 } }, // 16 · 0NY (Ulanka)
   // Chico (ref 86)
   Z: { gender: 'M', pairs: { '40': 1, '41': 2, '42': 3, '43': 3, '44': 2, '45': 1 } }, // 12
   P: { gender: 'M', pairs: { '40': 1, '41': 1, '42': 2, '43': 2, '44': 1, '45': 1 } }, // 8

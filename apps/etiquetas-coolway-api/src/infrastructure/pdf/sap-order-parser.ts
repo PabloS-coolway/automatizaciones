@@ -1,4 +1,5 @@
 import { OrderLine, OrderTotals, PurchaseOrder } from '../../domain/model/order';
+import { marcaDesdeTexto } from '../../domain/services/marca';
 
 /**
  * Parser PURO del texto (layout) de un pedido de compra SAP → PurchaseOrder.
@@ -51,6 +52,21 @@ function parseDeclaredTotals(lines: string[]): OrderTotals | undefined {
   return undefined;
 }
 
+/**
+ * AUTO-45 · Texto de la marca en la cabecera. La fila de títulos dice «PURCH. ORDER  BRAND  SEASON…» y la
+ * primera fila con datos debajo trae «4603726   Musse & Cloud   0001 2027 …»: la marca es lo que va tras
+ * el nº de pedido hasta el siguiente hueco de 2+ espacios. Se lee de la primera página (se repite en todas).
+ */
+export function parseBrandText(lines: string[]): string | undefined {
+  const i = lines.findIndex((l) => /PURCH\.\s*ORDER/i.test(l) && /\bBRAND\b/i.test(l));
+  if (i === -1) return undefined;
+  for (const l of lines.slice(i + 1, i + 6)) {
+    const m = l.match(/\b4\d{6}\s+(\S.*?)(?:\s{2,}|$)/);
+    if (m) return m[1].trim();
+  }
+  return undefined;
+}
+
 export function parseSapOrderText(text: string, orderNumberHint?: string): PurchaseOrder {
   const lines = text.split(/\r?\n/);
   const orderNumber = orderNumberHint ?? text.match(/\b(4\d{6})\b/)?.[1] ?? 'UNKNOWN';
@@ -89,5 +105,12 @@ export function parseSapOrderText(text: string, orderNumberHint?: string): Purch
     }
   }
 
-  return { orderNumber, lines: items, declared: parseDeclaredTotals(lines) };
+  const marcaLeida = parseBrandText(lines);
+  return {
+    orderNumber,
+    lines: items,
+    declared: parseDeclaredTotals(lines),
+    marca: marcaDesdeTexto(marcaLeida),
+    marcaLeida,
+  };
 }
