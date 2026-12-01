@@ -41,7 +41,7 @@
       con el Excel de Ulanka.
 - [x] 5.2 Columna «Marca» en «Base de datos» con filtro y exportación. Verifica: navegador, filtro Ulanka.
 - [x] 5.3 `marca` en las filas del MCP de solo lectura. Verifica: test del adapter.
-- [ ] 5.4 Comprobaciones del repo: `npm run typecheck && npm test && npm run build` (e2e con `pdftotext` en contenedor si
+- [x] 5.4 Comprobaciones del repo: `npm run typecheck && npm test && npm run build` (e2e con `pdftotext` en contenedor si
       falta en el equipo). CHANGELOG.md y ESTADO.md.
 
 ## 6. Merge del PR (caso B: lo que sigue solo se comprueba en producción con Silvia)
