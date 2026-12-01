@@ -2,8 +2,8 @@
 
 ## 1. Preparación
 
-- [ ] 1.1 Rama `feat/AUTO-45-etiquetas-multimarca` desde `main` (ya con AUTO-44). Verifica: `git branch --show-current`.
-- [ ] 1.2 Registrar REQ-013 «Etiquetas multimarca» en `diseño/03-backlog-requerimientos.md` y copiar las muestras de
+- [x] 1.1 Rama `feat/AUTO-45-etiquetas-multimarca` desde `main` (ya con AUTO-44). Verifica: `git branch --show-current`.
+- [x] 1.2 Registrar REQ-013 «Etiquetas multimarca» en `diseño/03-backlog-requerimientos.md` y copiar las muestras de
       Silvia (Ulanka y Musse&Cloud) a `docs/requerimientos/validaciones/01-12-2026/`. Verifica: ficheros en el repo.
 
 ## 2. Marca en el maestro
