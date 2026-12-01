@@ -11,7 +11,7 @@ Caso B: los criterios de tablet, piloto y tiendas solo se comprueban en producci
 ## 2. Fase A · Datos y zona horaria
 
 - [x] 2.1 Migración aditiva con las tablas y columnas de design D1 (horario y excepciones de tienda, límites de convenio, turnos, excepciones de jornada, tablets, PIN, `control_jornada`, `time_zone`); verificar con `prisma migrate dev` en local y que la migración no tiene DROP ni NOT NULL sobre columnas existentes
-- [ ] 2.2 Helper puro `domain/zona-horaria.ts` (inicio/fin de día y semana lunes–domingo en una zona IANA, minutos del día) con tests de Madrid y Canarias, incluido el cambio de hora del 28-mar-2027 y del 31-oct-2027
+- [x] 2.2 Helper puro `domain/zona-horaria.ts` (inicio/fin de día y semana lunes–domingo en una zona IANA, minutos del día) con tests de Madrid y Canarias, incluido el cambio de hora del 28-mar-2027 y del 31-oct-2027
 - [ ] 2.3 `rangoDiaDe` y los cálculos de día del fichaje pasan a la zona del trabajador; verificar que los tests existentes de fichaje siguen en verde y añadir uno con un fichaje a las 00:30 de Madrid que cae en el día correcto
 - [ ] 2.4 Historial de zona por tienda (`hr_center_zona`, fila inicial Europe/Madrid por tienda en la migración) y zona del trabajador en una fecha; tests de «La tienda cambia de zona», «Trabajador que cambia de tienda» y «Cambio con fecha de efecto»
 - [ ] 2.5 Todo fichaje nuevo (app, tablet, panel, correcciones) guarda `time_zone` y `utc_offset_min`; la lectura usa esos valores (y Europe/Madrid para los antiguos); tests de «Fichaje en horario de invierno y de verano», de la noche del 31-oct-2027 (la hora repetida suma) y de un turno a las 02:30 del 28-mar-2027 (rechazado)
