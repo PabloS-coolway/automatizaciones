@@ -41,7 +41,7 @@ Caso B: los criterios de tablet, piloto y tiendas solo se comprueban en producci
 - [x] 5.3 Tablets de la tienda (alta con enlace/QR mostrado una vez, desactivar) y PIN en la ficha del empleado; comprobar en local que el secreto no vuelve a enseñarse
 - [x] 5.4 Panel de fichajes: incidencia de turno pasado y botón «abrir excepción» con motivo obligatorio; aviso al activar el control si hay trabajadores sin turnos esta semana
 - [x] 5.5 Actualizar la guía de uso del panel (ruta /guia) con cuadrante, horarios, límites, tablets, PIN y excepciones; comprobar que se ve en local
-- [ ] 5.6 typecheck + test + build en verde y PR de Fase B con la clave AUTO-46
+- [x] 5.6 typecheck + test + build en verde y PR de Fase B con la clave AUTO-46 — comprobaciones en verde; falta push + PR (OK de Pablo)
 
 ## 6. Fase C · App de fichaje
 

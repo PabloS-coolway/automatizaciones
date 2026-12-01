@@ -42,7 +42,10 @@ Cambio SDD en `openspec/changes/auto-46-app-fichaje-cuadrantes/` (tareas en su `
 - **Fase A (API + datos)** — hecha en la rama: zona horaria por tienda con historial y congelada en cada fichaje,
   horario de tienda, límites de convenio, cuadrantes, control de jornada al fichar, tablet con PIN, rutas del panel.
   Migración aditiva `20261201111742_auto46_fichaje_cuadrantes`. Nada cambia hasta activar el control.
-- **Fase B (panel)** y **Fase C (app `/fichar`, nuevo `static_site` en DO)** — pendientes.
+- Fase A **mergeada (PR #72) y desplegada** el 1-dic-2026.
+- **Fase B (panel)** — hecha en `feat/AUTO-46-panel-jornada`: pestañas Cuadrante y Horarios y tablets, límites por
+  convenio, incidencia de turno pasado, horas en la zona de cada fichaje, guía.
+- **Fase C (app `/fichar`, nuevo `static_site` en DO)** — pendiente.
 - Probar en local con su propia base: `CREATE DATABASE coolway_auto46` en el Postgres de Docker y `DATABASE_URL`
   apuntando a ella; la integración contra Postgres se ejecuta con `RRHH_IT_DATABASE_URL`.
 - Antes de activar el bloqueo en tiendas: que RRHH/asesoría lo valide (el registro debe reflejar la jornada real).
