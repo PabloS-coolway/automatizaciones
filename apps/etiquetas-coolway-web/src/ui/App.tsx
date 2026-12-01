@@ -37,7 +37,8 @@ export function App() {
                 <Route path="/maestro" element={<BaseDatosPage />} />
               </Route>
               <Route path="/personas" element={<PersonasPage />} />
-              <Route path="/fichar" element={<FicharPage />} />
+              <Route path="/mi-jornada" element={<FicharPage />} />
+              {/* AUTO-46 · `/fichar` es ahora la app pequeña (otro sitio estático); el panel usa `/mi-jornada`. */}
               <Route path="/ausencias" element={<AusenciasPage />} />
               <Route path="/avisos" element={<AvisosPage />} />
               <Route path="/plantillas" element={<ComingSoonPage title="Plantillas de ventas" />} />

@@ -3,6 +3,30 @@
 Registro de avances del proyecto de automatizaciones de Yorga.
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es/).
 
+## [2026-12-01] AUTO-46 · Fase C · App pequeña de fichaje en /fichar (rama `feat/AUTO-46-app-fichar`)
+
+### Añadido
+- **`apps/fichaje-web`** (React + Vite, CSS propio, 50 KB gzip), publicada en `/fichar` como un segundo
+  `static_site` de la misma app de DO (mismo origen → `/api` relativo):
+  - **Móvil**: entrar con el usuario del panel (sesión de 30 días solo para fichar), pantalla única con estado, turno,
+    apertura de la tienda, horas de hoy y de la semana frente a las que corresponden, solo los botones posibles,
+    motivo del rechazo (409) y aviso 10 minutos antes del fin del turno; «Mi semana» y «PIN de la tablet».
+  - **Tablet de tienda** (`/fichar/tablet`): se activa con el enlace del panel (el secreto se guarda en la tablet y
+    se quita de la URL); número de empleado + PIN → elegir marcaje → confirmación con la hora → vuelve sola al inicio.
+  - Instalable (manifest, iconos, service worker que NO guarda fichajes: sin red, avisa y no finge haber fichado).
+- `.do/app.yaml`: static_site `fichaje` con ruta `/fichar` (hay que aplicarlo al spec en vivo con `doctl`).
+- Guía: cómo usar la app desde el móvil y la tablet.
+
+### Cambiado
+- La página «Fichar» del panel pasa de `/fichar` a `/mi-jornada` (el menú sigue diciendo «Fichar») y enlaza a la app.
+
+### Verificado
+- 15 tests de la app (ayudas, móvil: entrar/botones/409/sin red/403; tablet: activación/flujo/vuelta al inicio/
+  bloqueo/desactivada), 114 de la web y 573 de la API en verde.
+- Playwright con emulación de iPhone 13 y iPad contra la API local: entrar, los 4 marcajes, sesión tras recargar;
+  tablet activada con el enlace, Ana sin turno → «Hoy no tienes turno…», con excepción → fichada, vuelta al inicio
+  y bloqueo tras 5 PIN erróneos; horas en hora canaria; sin errores en consola.
+
 ## [2026-12-01] AUTO-46 · Fase B · Pantallas del panel para el control de jornada (rama `feat/AUTO-46-panel-jornada`)
 
 ### Añadido

@@ -65,7 +65,7 @@ const NAV: NavGroup[] = [
   {
     title: 'Personas',
     items: [
-      { to: '/fichar', label: 'Fichar', icon: <ClockHistory />, ready: true, soloEmpleados: true },
+      { to: '/mi-jornada', label: 'Fichar', icon: <ClockHistory />, ready: true, soloEmpleados: true },
       { to: '/ausencias', label: 'Ausencias', icon: <CalendarCheck />, ready: true, soloEmpleados: true },
       { to: '/avisos', label: 'Avisos', icon: <Bell />, ready: true, soloEmpleados: true, badgeAvisos: true },
       { to: '/personas', label: 'Personas', icon: <PersonCircle />, ready: true, soloEmpleados: true },

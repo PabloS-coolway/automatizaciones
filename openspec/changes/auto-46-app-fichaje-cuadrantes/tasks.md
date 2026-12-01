@@ -45,11 +45,11 @@ Caso B: los criterios de tablet, piloto y tiendas solo se comprueban en producci
 
 ## 6. Fase C · App de fichaje
 
-- [ ] 6.1 Crear `apps/fichaje-web` (React + Vite, `base: '/fichar/'`, CSS propio, manifest + service worker sin cola de fichajes) en el monorepo y verificar `npm run build -w @yorga/fichaje-web` con un bundle inicial por debajo de 80 KB gzip
-- [ ] 6.2 Modo personal: login, pantalla única (estado, turno, horas día/semana, solo botones posibles, motivo del rechazo, aviso 10 min antes del fin), ver mi semana y poner mi PIN; tests vitest de botones según estado, motivo de rechazo y «Sin conexión»
-- [ ] 6.3 Modo tablet: activar con el enlace, teclado de código + PIN, confirmación con la hora y vuelta sola al inicio; tests vitest del flujo y del bloqueo
-- [ ] 6.4 Probar en local en un móvil real por la red (Android y iPhone): instalar en la pantalla de inicio y fichar los cuatro marcajes
-- [ ] 6.5 Añadir el `static_site` `fichaje` con ruta `/fichar` a `.do/app.yaml`; typecheck + test + build en verde y PR de Fase C con la clave AUTO-46
+- [x] 6.1 Crear `apps/fichaje-web` (React + Vite, `base: '/fichar/'`, CSS propio, manifest + service worker sin cola de fichajes) en el monorepo y verificar `npm run build -w @yorga/fichaje-web` con un bundle inicial por debajo de 80 KB gzip — hecho: 50 KB gzip
+- [x] 6.2 Modo personal: login, pantalla única (estado, turno, horas día/semana, solo botones posibles, motivo del rechazo, aviso 10 min antes del fin), ver mi semana y poner mi PIN; tests vitest de botones según estado, motivo de rechazo y «Sin conexión»
+- [x] 6.3 Modo tablet: activar con el enlace, teclado de código + PIN, confirmación con la hora y vuelta sola al inicio; tests vitest del flujo y del bloqueo
+- [x] 6.4 Probar en local en un móvil real por la red (Android y iPhone): instalar en la pantalla de inicio y fichar los cuatro marcajes — hecho con emulación (Playwright, iPhone 13 y iPad) contra la API local; la prueba en un teléfono físico queda para la verificación con el negocio (8.1)
+- [x] 6.5 Añadir el `static_site` `fichaje` con ruta `/fichar` a `.do/app.yaml`; typecheck + test + build en verde y PR de Fase C con la clave AUTO-46 — comprobaciones en verde; además la página Fichar del panel pasa a /mi-jornada para dejar /fichar a la app; falta push + PR (OK de Pablo)
 
 ## 7. Merge y despliegue (caso B)
 
