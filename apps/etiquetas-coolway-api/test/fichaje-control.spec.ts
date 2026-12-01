@@ -54,6 +54,9 @@ function jornadaMem(cfg: Partial<ConfigJornada>, turnos: TurnoRow[] = [], excepc
     bloquear: async () => {
       repo.bloqueos++;
     },
+    datosPin: async () => null,
+    guardarPin: async () => undefined,
+    registrarIntentosPin: async () => undefined,
   };
   return repo;
 }

@@ -38,6 +38,17 @@ export interface JornadaRepository {
   apertura(centerId: number, fecha: string): Promise<EntradaApertura>;
   /** Bloquea la fila del empleado hasta el fin de la transacción (dos toques a la vez no se pisan). */
   bloquear(employeeId: number, tx: Prisma.TransactionClient): Promise<void>;
+
+  // PIN de la tablet (hash; nunca en claro) y su bloqueo por intentos.
+  datosPin(employeeId: number): Promise<DatosPin | null>;
+  guardarPin(employeeId: number, pinHash: string | null): Promise<void>;
+  registrarIntentosPin(employeeId: number, intentos: number, bloqueadoHasta: Date | null): Promise<void>;
+}
+
+export interface DatosPin {
+  pinHash: string | null;
+  intentos: number;
+  bloqueadoHasta: Date | null;
 }
 
 /** ¿Tiene activado el control de jornada? El del trabajador manda; si no lo tiene, el de su centro. */

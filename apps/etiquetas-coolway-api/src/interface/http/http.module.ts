@@ -11,6 +11,8 @@ import { DestinationsController } from '../../destinos/interface/http/destinatio
 import { PodaController } from '../../poda/interface/http/poda.controller';
 import { SurtidosController } from '../../surtidos/interface/http/surtidos.controller';
 import { RrhhController } from '../../rrhh/interface/http/rrhh.controller';
+import { FichajeAppController, FichajeAppGuard } from '../../rrhh/interface/http/fichaje-app.controller';
+import { FichajeAppService } from '../../rrhh/application/fichaje-app.service';
 import { ActividadController } from '../../actividad/interface/http/actividad.controller';
 import { ActivityQueryService } from '../../actividad/application/activity-query.service';
 import { ImportUsuariosController } from './import-usuarios.controller';
@@ -26,9 +28,11 @@ import { PrismaConvenioPermisosRepository } from '../../rrhh/infrastructure/pris
 /** Módulo de la API HTTP: auth (guards globales) + proveedores comunes + subida de ficheros + controladores. */
 @Module({
   imports: [AuthModule, MulterModule.register({ dest: tmpdir() })],
-  controllers: [LabelsController, MaestroController, DestinationsController, PodaController, SurtidosController, RrhhController, ActividadController, ImportUsuariosController, ImportFichasController, ConvenioPermisosController],
+  controllers: [LabelsController, MaestroController, DestinationsController, PodaController, SurtidosController, RrhhController, ActividadController, ImportUsuariosController, ImportFichasController, ConvenioPermisosController, FichajeAppController],
   providers: [
     ...coreProviders,
+    FichajeAppService,
+    FichajeAppGuard,
     MaestroQuery,
     MaestroExcelSerializer,
     ActivityQueryService,

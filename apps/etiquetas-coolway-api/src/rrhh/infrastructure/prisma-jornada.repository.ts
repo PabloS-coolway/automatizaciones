@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '../../infrastructure/db/prisma.service';
-import { ConfigJornada, EntradaApertura, JornadaRepository, TurnoRow } from '../application/jornada.port';
+import { ConfigJornada, DatosPin, EntradaApertura, JornadaRepository, TurnoRow } from '../application/jornada.port';
 import type { Tramo } from '../domain/horario-tienda';
 import { fechaBdDeYmd, ymdDeFechaBd } from '../domain/zona-horaria';
 
@@ -73,6 +73,19 @@ export class PrismaJornadaRepository implements JornadaRepository {
 
   async bloquear(employeeId: number, tx: Prisma.TransactionClient): Promise<void> {
     await tx.$queryRaw`SELECT id FROM hr_employee WHERE id = ${employeeId} FOR UPDATE`;
+  }
+
+  async datosPin(employeeId: number): Promise<DatosPin | null> {
+    const e = await this.prisma.employee.findUnique({ where: { id: employeeId }, select: { pinHash: true, pinIntentos: true, pinBloqueadoHasta: true } });
+    return e ? { pinHash: e.pinHash, intentos: e.pinIntentos, bloqueadoHasta: e.pinBloqueadoHasta } : null;
+  }
+
+  async guardarPin(employeeId: number, pinHash: string | null): Promise<void> {
+    await this.prisma.employee.update({ where: { id: employeeId }, data: { pinHash, pinIntentos: 0, pinBloqueadoHasta: null } });
+  }
+
+  async registrarIntentosPin(employeeId: number, intentos: number, bloqueadoHasta: Date | null): Promise<void> {
+    await this.prisma.employee.update({ where: { id: employeeId }, data: { pinIntentos: intentos, pinBloqueadoHasta: bloqueadoHasta } });
   }
 }
 
