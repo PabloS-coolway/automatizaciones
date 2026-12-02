@@ -82,7 +82,6 @@ export const api = {
   marcar: (marcaje: Marcaje, geo?: { latitude: number; longitude: number; accuracy: number }) =>
     pedir<FichajeHoyDto>('/fichaje/marcar', { method: 'POST', token: sesion.token(), body: json({ marcaje, ...geo }) }),
   semana: (lunes?: string) => pedir<SemanaFichajeDto>(`/fichaje/semana${lunes ? `?lunes=${lunes}` : ''}`, { token: sesion.token() }),
-  ponerPin: (pin: string) => pedir<void>('/fichaje/pin', { method: 'PUT', token: sesion.token(), body: json({ pin }) }),
 
   tabletEstado: () => pedir<TabletEstadoDto>('/fichaje/tablet/estado', { tablet: tablet.secreto() }),
   tabletIdentificar: (codigoEmpleado: string, pin: string) =>

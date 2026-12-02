@@ -1,4 +1,4 @@
-import { avisoActivo, esPin, fechaLarga, horaEnZona, horasTexto, secretoDeHash, textoAviso, textoTurno } from '../src/dominio';
+import { avisoActivo, fechaLarga, horaEnZona, horasTexto, secretoDeHash, textoAviso, textoTurno } from '../src/dominio';
 
 describe('AUTO-46 · app de fichaje · ayudas', () => {
   it('textos de horas y turnos (el horario de la hoja de Informática)', () => {
@@ -24,6 +24,5 @@ describe('AUTO-46 · app de fichaje · ayudas', () => {
     expect(secretoDeHash('#f7sar_ABCdefGHIjklMNOpq-123')).toBe('f7sar_ABCdefGHIjklMNOpq-123');
     expect(secretoDeHash('#corto')).toBeNull();
     expect(secretoDeHash('')).toBeNull();
-    expect([esPin('1234'), esPin('123456'), esPin('123'), esPin('12a4')]).toEqual([true, true, false, false]);
   });
 });

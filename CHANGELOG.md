@@ -3,6 +3,20 @@
 Registro de avances del proyecto de automatizaciones de Yorga.
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es/).
 
+## [2026-12-02] AUTO-46 · El PIN de la tablet lo asigna solo RRHH (rama `feat/AUTO-46-pin-solo-rrhh`)
+
+### Quitado
+- Pestaña «PIN de la tablet» de la app del móvil y la ruta `PUT /api/fichaje/pin`: el trabajador ya no se pone su
+  propio PIN. Lo asigna RRHH (o el encargado) desde el panel con «Asignar PIN», como hasta ahora.
+- `tienePin` de la pantalla de hoy de la app y `PonerPinDto` de `@yorga/contracts`.
+
+### Cambiado
+- Textos: la tablet dice «pídeselo a RRHH o a tu encargado» cuando no hay PIN; guía del panel y modal de PIN al día.
+
+### Verificado
+- typecheck, lint y build en verde; 15 tests de la app, 114 de la web y 573 de la API (los 3 de e2e-gt1 fallan por
+  falta de pdftotext en este ordenador, como siempre).
+
 ## [2026-12-01] AUTO-46 · Fase C · App pequeña de fichaje en /fichar (rama `feat/AUTO-46-app-fichar`)
 
 ### Añadido

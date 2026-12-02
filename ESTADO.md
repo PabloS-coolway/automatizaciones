@@ -49,6 +49,8 @@ Cambio SDD en `openspec/changes/auto-46-app-fichaje-cuadrantes/` (tareas en su `
 - **Fase C (app `/fichar`)** — hecha en `feat/AUTO-46-app-fichar` (`apps/fichaje-web`). Tras el merge hay que añadir el
   `static_site` `fichaje` al spec EN VIVO de DO (`doctl apps update`, conservando los secretos; con OK de Pablo).
   La página Fichar del panel pasa a `/mi-jornada`. Probar la app: `API_PORT=3046 npx vite --port 5175` en `apps/fichaje-web`.
+- Fase C **mergeada (PR #74) y publicada en `/fichar`** el 1-dic-2026. El 2-dic-2026 se quita la pestaña «PIN de la
+  tablet» del móvil (`feat/AUTO-46-pin-solo-rrhh`): el PIN lo asigna solo RRHH desde el panel.
 - Probar en local con su propia base: `CREATE DATABASE coolway_auto46` en el Postgres de Docker y `DATABASE_URL`
   apuntando a ella; la integración contra Postgres se ejecuta con `RRHH_IT_DATABASE_URL`.
 - Antes de activar el bloqueo en tiendas: que RRHH/asesoría lo valide (el registro debe reflejar la jornada real).

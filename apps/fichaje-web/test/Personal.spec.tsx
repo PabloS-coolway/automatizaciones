@@ -41,7 +41,6 @@ const hoy = (over: Partial<FichajeHoyDto> = {}): FichajeHoyDto => ({
   excepcion: null,
   aviso: null,
   fichajes: [],
-  tienePin: false,
   ...over,
 });
 

@@ -1,11 +1,9 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { PASSWORD_HASHER, PasswordHasher } from '../../auth/application/ports';
 import { fichajesEfectivos, minutosTrabajados, type Marcaje } from '../domain/fichaje';
 import { textoApertura } from '../domain/horario-tienda';
 import { proximoLimite, resolverLimites } from '../domain/limites-jornada';
-import { esPinValido } from '../domain/pin';
 import { claveDiaEn, lunesDe, rangoDiaEn, sumarDias, ZONA_POR_DEFECTO } from '../domain/zona-horaria';
-import { FichajeError, FichajeService, Jornada } from './fichaje.service';
+import { FichajeService, Jornada } from './fichaje.service';
 import { construirContexto } from './jornada-contexto';
 import { controlActivo, JORNADA_REPOSITORY, JornadaRepository, TurnoRow } from './jornada.port';
 import { EmployeeRow, TIME_ENTRY_REPOSITORY, TimeEntryRepository } from './ports';
@@ -23,7 +21,6 @@ export interface HoyApp {
   control: boolean;
   excepcion: string | null;
   aviso: { at: Date; motivo: string } | null;
-  tienePin: boolean;
 }
 
 export interface SemanaApp {
@@ -35,7 +32,7 @@ export interface SemanaApp {
 
 /**
  * AUTO-46 · La app pequeña de fichaje: lo justo para la pantalla única (estado, turno, horas, aviso), fichar, ver la
- * semana y poner el PIN de la tablet. La regla de qué se puede fichar vive en `FichajeService` + `evaluarMarcaje`.
+ * semana. El PIN de la tablet lo asigna RRHH desde el panel. La regla de qué se puede fichar vive en `FichajeService` + `evaluarMarcaje`.
  */
 @Injectable()
 export class FichajeAppService {
@@ -43,13 +40,12 @@ export class FichajeAppService {
     private readonly fichaje: FichajeService,
     @Inject(JORNADA_REPOSITORY) private readonly jornada: JornadaRepository,
     @Inject(TIME_ENTRY_REPOSITORY) private readonly fichajes: TimeEntryRepository,
-    @Inject(PASSWORD_HASHER) private readonly hasher: PasswordHasher,
   ) {}
 
   async hoy(empleado: EmployeeRow): Promise<HoyApp> {
     const ahora = new Date();
-    const [jornada, cfg, pin] = await Promise.all([this.fichaje.jornadaHoy(empleado.id), this.jornada.config(empleado.id), this.jornada.datosPin(empleado.id)]);
-    const base = { empleado, jornada, tienePin: Boolean(pin?.pinHash) };
+    const [jornada, cfg] = await Promise.all([this.fichaje.jornadaHoy(empleado.id), this.jornada.config(empleado.id)]);
+    const base = { empleado, jornada };
     if (!cfg) {
       const l = resolverLimites(null, empleado.weeklyMinutes);
       return { ...base, turno: null, aperturaHoy: 'sin horario', minutosHoy: jornada.minutosTrabajados, minutosSemana: 0, minutosSemanaCorresponden: l.minSemana, maxMinutosDia: l.maxMinDia, control: false, excepcion: null, aviso: null };
@@ -95,11 +91,5 @@ export class FichajeAppService {
       return { fecha, turno: turnos.find((t) => t.fecha === fecha) ?? null, minutosTrabajados: ef.length ? minutosTrabajados(ef, hasta) : 0 };
     });
     return { lunes, zona, dias, minutosSemanaCorresponden: resolverLimites(cfg?.convenio ?? null, empleado.weeklyMinutes).minSemana };
-  }
-
-  /** El propio trabajador pone (o cambia) su PIN de la tablet. Se guarda solo el hash. */
-  async ponerPin(employeeId: number, pin: unknown): Promise<void> {
-    if (!esPinValido(pin)) throw new FichajeError('El PIN tiene que tener entre 4 y 6 cifras.');
-    await this.jornada.guardarPin(employeeId, await this.hasher.hash(pin));
   }
 }

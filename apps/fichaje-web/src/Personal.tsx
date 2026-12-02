@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import type { FichajeHoyDto, Marcaje, SemanaFichajeDto } from '@yorga/contracts';
 import { api, ErrorApi, sesion, ubicacion } from './api';
-import { avisoActivo, ETIQUETA_ESTADO, ETIQUETA_MARCAJE, fechaCorta, fechaLarga, HECHO_MARCAJE, horaEnZona, horasTexto, ORDEN_MARCAJES, esPin, textoAviso, textoTurno } from './dominio';
+import { avisoActivo, ETIQUETA_ESTADO, ETIQUETA_MARCAJE, fechaCorta, fechaLarga, HECHO_MARCAJE, horaEnZona, horasTexto, ORDEN_MARCAJES, textoAviso, textoTurno } from './dominio';
 
-type Vista = 'hoy' | 'semana' | 'pin';
+type Vista = 'hoy' | 'semana';
 
 /** Entrar con el usuario del panel (una vez por móvil: la sesión dura 30 días). */
 export function Entrar({ onDentro, motivo }: { onDentro: () => void; motivo?: string }) {
@@ -123,7 +123,6 @@ export function Personal({ onSalir }: { onSalir: (motivo?: string) => void }) {
       <nav className="pestanas" aria-label="Secciones">
         <button aria-current={vista === 'hoy'} onClick={() => setVista('hoy')}>Hoy</button>
         <button aria-current={vista === 'semana'} onClick={() => setVista('semana')}>Mi semana</button>
-        <button aria-current={vista === 'pin'} onClick={() => setVista('pin')}>PIN de la tablet</button>
       </nav>
 
       {vista === 'hoy' && (
@@ -189,7 +188,6 @@ export function Personal({ onSalir }: { onSalir: (motivo?: string) => void }) {
       )}
 
       {vista === 'semana' && <MiSemana onError={tratar} />}
-      {vista === 'pin' && <MiPin tienePin={hoy?.tienePin ?? false} onHecho={cargar} onError={tratar} />}
     </main>
   );
 }
@@ -215,49 +213,6 @@ function MiSemana({ onError }: { onError: (e: unknown) => void }) {
       <p className="pie">
         Trabajado: <strong>{horasTexto(total)}</strong> de {horasTexto(semana.minutosSemanaCorresponden)}
       </p>
-    </section>
-  );
-}
-
-function MiPin({ tienePin, onHecho, onError }: { tienePin: boolean; onHecho: () => void; onError: (e: unknown) => void }) {
-  const [pin, setPin] = useState('');
-  const [repite, setRepite] = useState('');
-  const [msg, setMsg] = useState('');
-  const [error, setError] = useState('');
-  const enviar = async (e: FormEvent) => {
-    e.preventDefault();
-    setMsg('');
-    setError('');
-    if (!esPin(pin)) return setError('El PIN tiene que tener entre 4 y 6 cifras.');
-    if (pin !== repite) return setError('Los dos PIN no coinciden.');
-    try {
-      await api.ponerPin(pin);
-      setPin('');
-      setRepite('');
-      setMsg('PIN guardado. Úsalo con tu número de empleado en la tablet de tu tienda.');
-      onHecho();
-    } catch (err) {
-      const e2 = err as ErrorApi;
-      if (e2.status === 400) setError(e2.message);
-      else onError(err);
-    }
-  };
-  return (
-    <section>
-      <form className="tarjeta" onSubmit={enviar}>
-        <p className="suave">{tienePin ? 'Ya tienes PIN. Puedes cambiarlo aquí.' : 'Aún no tienes PIN para fichar en la tablet de la tienda.'}</p>
-        {error && <p className="error" role="alert">{error}</p>}
-        {msg && <p className="ok" role="status">✓ {msg}</p>}
-        <label>
-          Nuevo PIN (4 a 6 cifras)
-          <input inputMode="numeric" autoComplete="off" type="password" maxLength={6} value={pin} onChange={(e) => setPin(e.target.value.replace(/\D/g, ''))} />
-        </label>
-        <label>
-          Repite el PIN
-          <input inputMode="numeric" autoComplete="off" type="password" maxLength={6} value={repite} onChange={(e) => setRepite(e.target.value.replace(/\D/g, ''))} />
-        </label>
-        <button className="principal">Guardar PIN</button>
-      </form>
     </section>
   );
 }

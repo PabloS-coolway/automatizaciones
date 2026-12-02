@@ -163,7 +163,7 @@ const CAPITULOS: Capitulo[] = [
       'Se pide la ubicación con permiso; si la deniegas, fichas igual sin ella.',
       'Si te dejas un fichaje abierto, al salir te pregunta cómo cerrarlo.',
       'Si tu tienda tiene el control de jornada activado, solo puedes fichar la entrada dentro de tu turno del cuadrante y del horario de la tienda; la app te dice por qué si no te deja. La salida se puede fichar siempre.',
-      'Desde el móvil, usa la app de fichar: abre la dirección del panel terminada en /fichar, entra una vez con tu usuario (la sesión dura 30 días) y, si quieres, instálala en la pantalla de inicio desde el menú del navegador («Añadir a pantalla de inicio»). En «PIN de la tablet» te pones el PIN para fichar en la tablet de tu tienda.',
+      'Desde el móvil, usa la app de fichar: abre la dirección del panel terminada en /fichar, entra una vez con tu usuario (la sesión dura 30 días) y, si quieres, instálala en la pantalla de inicio desde el menú del navegador («Añadir a pantalla de inicio»). Para fichar en la tablet de tu tienda, el PIN te lo da RRHH o tu encargado.',
       'En la tablet de la tienda (si la hay) fichas con tu número de empleado y tu PIN; la tablet vuelve sola al inicio.',
     ],
   },
@@ -260,7 +260,7 @@ const CAPITULOS: Capitulo[] = [
         pasos: [
           'Pon primero el cuadrante de la semana y después activa el control (si alguien no tiene turnos, se avisa).',
           'Si un día alguien tiene que trabajar fuera de lo previsto, ábrele una excepción con su motivo desde la celda del cuadrante o desde «Control de fichajes».',
-          'Para la tablet, cada persona necesita un PIN de 4 a 6 cifras: se lo pone ella desde la app del móvil, o se lo asigna RRHH con «Asignar PIN».',
+          'Para la tablet, cada persona necesita un PIN de 4 a 6 cifras: se lo asigna RRHH con «Asignar PIN».',
         ],
         nota: 'La excepción no salta el máximo diario del convenio ni el descanso mínimo. Si alguien sigue fichado pasado su turno, aparece en «Control de fichajes» como «sigue trabajando pasado su turno»: la jornada no se cierra sola, porque el registro tiene que decir la hora real a la que se va.',
       },
