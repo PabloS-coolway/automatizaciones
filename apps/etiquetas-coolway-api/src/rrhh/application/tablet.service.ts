@@ -99,7 +99,7 @@ export class TabletService {
     if (datos && pinBloqueado(datos.bloqueadoHasta, ahora)) {
       throw new TabletError(`Este número está bloqueado ${PIN_BLOQUEO_MIN} minutos por PIN erróneos; espera o habla con tu encargado.`, 'PIN_BLOQUEADO');
     }
-    if (!datos?.pinHash) throw new TabletError('No tienes PIN: ponlo desde la app del móvil o pídeselo a RRHH.', 'SIN_PIN');
+    if (!datos?.pinHash) throw new TabletError('No tienes PIN: pídeselo a RRHH o a tu encargado.', 'SIN_PIN');
     const ok = await this.hasher.compare(String(pin ?? ''), datos.pinHash);
     const siguiente = trasIntento(datos.intentos, ok, ahora);
     if (!ok || datos.intentos !== 0) await this.jornada.registrarIntentosPin(empleado.id, siguiente.intentos, siguiente.bloqueadoHasta);

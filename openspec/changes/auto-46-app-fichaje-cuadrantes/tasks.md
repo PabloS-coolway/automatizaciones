@@ -50,6 +50,8 @@ Caso B: los criterios de tablet, piloto y tiendas solo se comprueban en producci
 - [x] 6.3 Modo tablet: activar con el enlace, teclado de código + PIN, confirmación con la hora y vuelta sola al inicio; tests vitest del flujo y del bloqueo
 - [x] 6.4 Probar en local en un móvil real por la red (Android y iPhone): instalar en la pantalla de inicio y fichar los cuatro marcajes — hecho con emulación (Playwright, iPhone 13 y iPad) contra la API local; la prueba en un teléfono físico queda para la verificación con el negocio (8.1)
 - [x] 6.5 Añadir el `static_site` `fichaje` con ruta `/fichar` a `.do/app.yaml`; typecheck + test + build en verde y PR de Fase C con la clave AUTO-46 — comprobaciones en verde; además la página Fichar del panel pasa a /mi-jornada para dejar /fichar a la app; falta push + PR (OK de Pablo)
+- [x] 6.6 Quitar la pestaña «PIN de la tablet» del móvil y la ruta `PUT /fichaje/pin` (decisión de Pablo, 2-dic-2026): el PIN lo asigna solo RRHH desde el panel; guía del panel y textos actualizados; typecheck + test + build en verde
+- [x] 6.7 Estilo de Tareas Yorga y pensada para el móvil (petición de Pablo, 2-dic-2026): tokens de Tareas (violeta, Inter, tarjetas de 16 px, botón de marca), barra violeta fija con safe-area, pestañas abajo, reloj y estado en la tarjeta de inicio, KPIs con barra de progreso de la semana, botones de 64 px (80 en tablet) con icono; capturas con Playwright en iPhone 13, iPhone SE e iPad sin desborde horizontal; 55 KB gzip
 
 ## 7. Merge y despliegue (caso B)
 

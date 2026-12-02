@@ -125,7 +125,7 @@ relativas como el panel.
 
 ### D8 · API nueva (`/api/fichaje/*` y `/api/rrhh/*`)
 - App: `GET /fichaje/hoy` (estado, posibles, turno, horas día/semana vs límites, aviso de fin), `POST /fichaje/marcar`,
-  `GET /fichaje/semana`, `PUT /fichaje/pin`.
+  `GET /fichaje/semana`. (El PIN lo asigna solo RRHH desde el panel; la app del móvil no tiene ruta para ponerlo.)
 - Tablet: `GET /fichaje/tablet/estado`, `POST /fichaje/tablet/fichar`.
 - Panel: horario y excepciones de tienda, límites de convenio (en Maestros), cuadrante (`GET/PUT
   /rrhh/cuadrante?semana=…&centro=…`, copiar semana), excepciones de jornada, tablets, PIN, activar control. Mismo

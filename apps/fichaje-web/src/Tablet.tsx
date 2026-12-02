@@ -2,6 +2,8 @@ import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import type { Marcaje, TabletEstadoDto, TabletIdentificadoDto } from '@yorga/contracts';
 import { api, ErrorApi, tablet } from './api';
 import { ETIQUETA_ESTADO, ETIQUETA_MARCAJE, HECHO_MARCAJE, ORDEN_MARCAJES, secretoDeHash } from './dominio';
+import { IcoCheck, IcoTienda, ICONO_MARCAJE } from './iconos';
+import { Barra, iniciales } from './Marco';
 
 /** Segundos que se enseña la confirmación antes de volver al inicio, y de inactividad antes de limpiar. */
 export const SEGUNDOS_CONFIRMACION = 4;
@@ -94,52 +96,74 @@ export function Tablet() {
 
   if (errorTablet) {
     return (
-      <main className="pantalla centrada tablet">
-        <div className="tarjeta"><h1>Fichar</h1><p className="error" role="alert">{errorTablet}</p></div>
-      </main>
+      <div className="app app-tablet">
+        <Barra />
+        <main className="contenido centrado">
+          <div className="tarjeta tablet-tarjeta">
+            <h1>Fichar en la tienda</h1>
+            <p className="msg msg-error" role="alert">{errorTablet}</p>
+          </div>
+        </main>
+      </div>
     );
   }
 
   return (
-    <main className="pantalla centrada tablet" onPointerDown={() => paso.tipo !== 'hecho' && programar(SEGUNDOS_INACTIVIDAD)}>
-      <div className="tarjeta">
-        <h1>Fichar</h1>
-        <p className="suave">{estado ? estado.centro : 'Cargando…'}</p>
+    <div className="app app-tablet" onPointerDown={() => paso.tipo !== 'hecho' && programar(SEGUNDOS_INACTIVIDAD)}>
+      <Barra>
+        <span className="barra-tienda"><IcoTienda /> {estado ? estado.centro : 'Cargando…'}</span>
+      </Barra>
+      <main className="contenido centrado">
+        <div className="tarjeta tablet-tarjeta">
+          {paso.tipo === 'hecho' && (
+            <p className="msg msg-ok grande" role="status"><IcoCheck className="grande-ico" /><span>{paso.texto}</span></p>
+          )}
 
-        {paso.tipo === 'hecho' && <p className="ok grande" role="status">✓ {paso.texto}</p>}
+          {paso.tipo === 'teclear' && (
+            <form onSubmit={identificar}>
+              <h1>Fichar en la tienda</h1>
+              <p className="suave">Escribe tu número de empleado y tu PIN.</p>
+              {error && <p className="msg msg-error" role="alert">{error}</p>}
+              <div className="campos">
+                <label>
+                  Número de empleado
+                  <input inputMode="numeric" autoComplete="off" required value={codigo} onChange={(e) => setCodigo(e.target.value.replace(/\s/g, ''))} />
+                </label>
+                <label>
+                  PIN
+                  <input inputMode="numeric" type="password" autoComplete="off" required maxLength={6} value={pin} onChange={(e) => setPin(e.target.value.replace(/\D/g, ''))} />
+                </label>
+              </div>
+              <button className="btn-marca" disabled={ocupado}>{ocupado ? 'Comprobando…' : 'Continuar'}</button>
+            </form>
+          )}
 
-        {paso.tipo === 'teclear' && (
-          <form onSubmit={identificar}>
-            {error && <p className="error" role="alert">{error}</p>}
-            <label>
-              Número de empleado
-              <input inputMode="numeric" autoComplete="off" required value={codigo} onChange={(e) => setCodigo(e.target.value.replace(/\s/g, ''))} />
-            </label>
-            <label>
-              PIN
-              <input inputMode="numeric" type="password" autoComplete="off" required maxLength={6} value={pin} onChange={(e) => setPin(e.target.value.replace(/\D/g, ''))} />
-            </label>
-            <button className="principal" disabled={ocupado}>{ocupado ? 'Comprobando…' : 'Continuar'}</button>
-          </form>
-        )}
-
-        {paso.tipo === 'elegir' && (
-          <div>
-            <p>
-              Hola, <strong>{paso.quien.nombre}</strong> · <span className="suave">{ETIQUETA_ESTADO[paso.quien.estado]}</span>
-            </p>
-            {error && <p className="error" role="alert">{error}</p>}
-            <div className="botones">
-              {ORDEN_MARCAJES.filter((m) => paso.quien.posibles.includes(m)).map((m) => (
-                <button key={m} className={`marcaje marcaje-${m.toLowerCase()}`} disabled={ocupado} onClick={() => fichar(m)}>
-                  {ETIQUETA_MARCAJE[m]}
-                </button>
-              ))}
+          {paso.tipo === 'elegir' && (
+            <div>
+              <div className="quien">
+                <span className="avatar" aria-hidden="true">{iniciales(paso.quien.nombre)}</span>
+                <div className="quien-texto">
+                  <strong>Hola, {paso.quien.nombre}</strong>
+                  <span className={`pill estado-${paso.quien.estado.toLowerCase()}`}><i className="punto" aria-hidden="true" />{ETIQUETA_ESTADO[paso.quien.estado]}</span>
+                </div>
+              </div>
+              {error && <p className="msg msg-error" role="alert">{error}</p>}
+              <div className="botones">
+                {ORDEN_MARCAJES.filter((m) => paso.quien.posibles.includes(m)).map((m) => {
+                  const Ico = ICONO_MARCAJE[m];
+                  return (
+                    <button key={m} className={`marcaje marcaje-${m.toLowerCase()}`} disabled={ocupado} onClick={() => fichar(m)}>
+                      <Ico className="marcaje-ico" />
+                      <span>{ETIQUETA_MARCAJE[m]}</span>
+                    </button>
+                  );
+                })}
+              </div>
+              <button className="btn-texto" onClick={reiniciar}>No soy yo / cancelar</button>
             </div>
-            <button className="enlace" onClick={reiniciar}>No soy yo / cancelar</button>
-          </div>
-        )}
-      </div>
-    </main>
+          )}
+        </div>
+      </main>
+    </div>
   );
 }

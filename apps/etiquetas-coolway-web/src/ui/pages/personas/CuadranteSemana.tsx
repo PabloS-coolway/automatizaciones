@@ -233,7 +233,6 @@ export function CuadranteSemana({ centros, rol, miId }: { centros: CenterDto[]; 
             <Modal.Header closeButton><Modal.Title className="h6">PIN de la tablet · {pin.persona.nombre}</Modal.Title></Modal.Header>
             <Modal.Body>
               <Form.Control required inputMode="numeric" pattern="\d{4,6}" maxLength={6} placeholder="4 a 6 cifras" value={pin.pin} onChange={(e) => setPin({ ...pin, pin: e.target.value.replace(/\D/g, '') })} aria-label="PIN" />
-              <p className="small text-secondary mt-2 mb-0">Cada persona también puede ponerse su PIN desde la app del móvil.</p>
             </Modal.Body>
             <Modal.Footer><Button type="submit" className="btn-brand">Guardar PIN</Button></Modal.Footer>
           </Form>

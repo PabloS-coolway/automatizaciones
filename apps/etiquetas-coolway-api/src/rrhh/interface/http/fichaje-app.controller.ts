@@ -1,6 +1,6 @@
-import { BadRequestException, Body, CanActivate, ConflictException, Controller, ExecutionContext, ForbiddenException, Get, HttpCode, Inject, Injectable, Post, Put, Query, UseGuards } from '@nestjs/common';
+import { BadRequestException, Body, CanActivate, ConflictException, Controller, ExecutionContext, ForbiddenException, Get, Inject, Injectable, Post, Query, UseGuards } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
-import type { FichajeHoyDto, MarcarDto, PonerPinDto, SemanaFichajeDto, SesionFichajeDto, TimeEntryDto, TurnoDto } from '@yorga/contracts';
+import type { FichajeHoyDto, MarcarDto, SemanaFichajeDto, SesionFichajeDto, TimeEntryDto, TurnoDto } from '@yorga/contracts';
 import { JwtPayload } from '../../../auth/application/auth.service';
 import { USER_REPOSITORY, UserRepository } from '../../../auth/application/ports';
 import { CurrentUser, PermiteTokenFichaje } from '../../../auth/interface/http/decorators';
@@ -67,7 +67,6 @@ export function toHoyDto(h: HoyApp): FichajeHoyDto {
     excepcion: h.excepcion,
     aviso: h.aviso ? { at: h.aviso.at.toISOString(), motivo: h.aviso.motivo } : null,
     fichajes: h.jornada.fichajes.map(toEntryDto),
-    tienePin: h.tienePin,
   };
 }
 
@@ -123,11 +122,5 @@ export class FichajeAppController {
   async semana(@RrhhActor() empleado: EmployeeRow, @Query('lunes') lunes?: string): Promise<SemanaFichajeDto> {
     if (lunes !== undefined && !esYmd(lunes)) throw new BadRequestException('Fecha inválida (usa YYYY-MM-DD).');
     return toSemanaDto(await this.app.semana(empleado, lunes));
-  }
-
-  @Put('pin')
-  @HttpCode(204)
-  async pin(@RrhhActor() empleado: EmployeeRow, @Body() dto: PonerPinDto): Promise<void> {
-    await this.app.ponerPin(empleado.id, dto?.pin).catch(traducirFichaje);
   }
 }

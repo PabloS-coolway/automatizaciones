@@ -84,8 +84,8 @@ sola al inicio tras fichar o tras unos segundos sin uso.
 - **THEN** esa tablet deja de poder fichar inmediatamente
 
 ### Requirement: PIN de fichaje
-Cada trabajador SHALL poder tener un PIN de entre 4 y 6 cifras para la tablet, que pone él mismo desde la app del
-móvil o que le asigna RRHH. El PIN nunca se guarda ni se enseña en claro, y SHALL bloquearse ese número de empleado
+Cada trabajador SHALL poder tener un PIN de entre 4 y 6 cifras para la tablet, que le asigna RRHH (o su encargado)
+desde el panel; la app del móvil no permite ponerlo ni cambiarlo. El PIN nunca se guarda ni se enseña en claro, y SHALL bloquearse ese número de empleado
 tras 5 intentos fallidos seguidos durante 15 minutos.
 
 #### Scenario: Intentos fallidos

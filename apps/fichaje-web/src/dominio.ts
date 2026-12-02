@@ -76,5 +76,3 @@ export function secretoDeHash(hash: string): string | null {
   return /^[A-Za-z0-9_-]{20,}$/.test(s) ? s : null;
 }
 
-/** ¿Es un PIN válido (4–6 cifras)? */
-export const esPin = (p: string): boolean => /^\d{4,6}$/.test(p);

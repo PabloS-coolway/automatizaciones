@@ -44,7 +44,6 @@ export interface FichajeHoyDto {
   /** Próximo límite mientras trabaja, para avisar 10 minutos antes. */
   aviso: { at: string; motivo: string } | null;
   fichajes: TimeEntryDto[];
-  tienePin: boolean;
 }
 
 export interface MarcarDto {
@@ -68,10 +67,6 @@ export interface SemanaFichajeDto {
   zona: string;
   dias: { fecha: string; turno: TurnoDto | null; minutosTrabajados: number }[];
   minutosSemanaCorresponden: number;
-}
-
-export interface PonerPinDto {
-  pin: string;
 }
 
 // ---- Tablet de tienda ----
