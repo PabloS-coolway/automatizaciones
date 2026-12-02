@@ -11,6 +11,14 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es/).
   ahora solo el día de hoy; un día pasado sin cerrar cuenta hasta su último fichaje (como el resto del cómputo). El
   cierre real lo hace RRHH con una corrección. **Regresión:** `test/fichaje.spec.ts`, comprobada en rojo con el fallo.
 
+## [2026-12-02] AUTO-48 · Crear la ficha de RRHH de un usuario que ya existe (rama `feat/AUTO-48-crear-ficha-desde-usuarios`)
+
+### Añadido
+- **Usuarios**: quien gestiona la plantilla (RRHH o Admin) ve la columna «Ficha RRHH» (sí/no) y, en quien no la
+  tiene, el botón «Crear ficha», que la crea con su nombre y correo (RRHH completa el resto en Personas). Antes solo
+  se podía al dar de alta al usuario. Solo web: usa `GET /rrhh/usuarios-sin-ficha` y `POST /rrhh/empleados`.
+- Guía de uso del panel (Usuarios) al día. Pruebas en `test/UsuariosPage.spec.tsx`.
+
 ## [2026-12-02] AUTO-46 · PIN solo por RRHH y app con el estilo de Tareas (rama `feat/AUTO-46-pin-solo-rrhh`)
 
 ### Quitado
