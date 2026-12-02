@@ -52,6 +52,7 @@ Caso B: los criterios de tablet, piloto y tiendas solo se comprueban en producci
 - [x] 6.5 Añadir el `static_site` `fichaje` con ruta `/fichar` a `.do/app.yaml`; typecheck + test + build en verde y PR de Fase C con la clave AUTO-46 — comprobaciones en verde; además la página Fichar del panel pasa a /mi-jornada para dejar /fichar a la app; falta push + PR (OK de Pablo)
 - [x] 6.6 Quitar la pestaña «PIN de la tablet» del móvil y la ruta `PUT /fichaje/pin` (decisión de Pablo, 2-dic-2026): el PIN lo asigna solo RRHH desde el panel; guía del panel y textos actualizados; typecheck + test + build en verde
 - [x] 6.7 Estilo de Tareas Yorga y pensada para el móvil (petición de Pablo, 2-dic-2026): tokens de Tareas (violeta, Inter, tarjetas de 16 px, botón de marca), barra violeta fija con safe-area, pestañas abajo, reloj y estado en la tarjeta de inicio, KPIs con barra de progreso de la semana, botones de 64 px (80 en tablet) con icono; capturas con Playwright en iPhone 13, iPhone SE e iPad sin desborde horizontal; 55 KB gzip
+- [x] 6.8 BUG (2-dic-2026, visto por Pablo en producción): «Mi semana» sumaba 27 h 52 en un día pasado con entrada sin salida porque contaba hasta ahora. Causa: `FichajeAppService.semana` usaba `ahora` como fin de cualquier día sin OUT. Arreglo: `minutosDelDia` (dominio) cuenta hasta ahora solo hoy y, en días pasados, hasta el último fichaje (igual que `jornada-contexto`). Prueba de regresión en `test/fichaje.spec.ts`, en rojo con el fallo (1672 min)
 
 ## 7. Merge y despliegue (caso B)
 

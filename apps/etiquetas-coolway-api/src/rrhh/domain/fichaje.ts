@@ -112,6 +112,18 @@ export function minutosTrabajados(fichajes: Fichaje[], ahora: Date): number {
   return Math.max(0, Math.round(ms / 60000));
 }
 
+/**
+ * AUTO-46 · Minutos trabajados de UN día ya agrupado. Si es hoy, el tramo abierto cuenta hasta `ahora`; si es un día
+ * pasado que quedó sin cerrar, solo hasta su último fichaje: no se inventan horas (quien olvidó la salida no lleva
+ * trabajando desde ayer). El cierre real lo hace RRHH con una corrección.
+ */
+export function minutosDelDia(fichajesDelDia: Fichaje[], esHoy: boolean, ahora: Date): number {
+  if (!fichajesDelDia.length) return 0;
+  if (esHoy) return minutosTrabajados(fichajesDelDia, ahora);
+  const ultimo = fichajesDelDia.reduce((m, f) => (f.at > m ? f.at : m), fichajesDelDia[0].at);
+  return minutosTrabajados(fichajesDelDia, ultimo);
+}
+
 function ordenados(fichajes: Fichaje[]): Fichaje[] {
   return [...fichajes].sort((a, b) => a.at.getTime() - b.at.getTime());
 }

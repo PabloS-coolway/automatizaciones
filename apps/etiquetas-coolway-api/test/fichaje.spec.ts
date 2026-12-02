@@ -8,6 +8,7 @@ import {
   instanteCierrePorMinutos,
   jornadaSinCerrar,
   marcajesPosibles,
+  minutosDelDia,
   minutosTrabajados,
   siguienteEstado,
   VOID,
@@ -135,5 +136,23 @@ describe('fichaje · instante de cierre por minutos (cierre con jornada teórica
     expect(instanteCierrePorMinutos([f('IN', '09:00'), f('OUT', '17:00')], 480)).toBeNull();
     expect(instanteCierrePorMinutos([f('IN', '09:00'), f('BREAK_START', '13:00')], 480)).toBeNull();
     expect(instanteCierrePorMinutos([], 480)).toBeNull();
+  });
+});
+
+describe('fichaje · minutos de un día de la semana (día sin cerrar)', () => {
+  // BUG (2-dic-2026): «Mi semana» enseñaba 27 h 52 en un día con entrada sin salida, porque contaba hasta ahora.
+  const ahora = new Date('2026-07-28T11:52:00'); // el día siguiente
+  it('un día PASADO sin salida cuenta solo hasta su último fichaje, no hasta ahora', () => {
+    expect(minutosDelDia([f('IN', '08:00')], false, ahora)).toBe(0);
+    expect(minutosDelDia([f('IN', '08:00'), f('BREAK_START', '12:00'), f('BREAK_END', '13:00')], false, ahora)).toBe(240);
+  });
+  it('hoy, con la jornada abierta, sí cuenta hasta ahora', () => {
+    expect(minutosDelDia([f('IN', '08:00')], true, new Date('2026-07-27T10:30:00'))).toBe(150);
+  });
+  it('un día cerrado da lo mismo sea hoy o no, y sin fichajes es 0', () => {
+    const dia = [f('IN', '09:00'), f('OUT', '17:00')];
+    expect(minutosDelDia(dia, false, ahora)).toBe(480);
+    expect(minutosDelDia(dia, true, ahora)).toBe(480);
+    expect(minutosDelDia([], false, ahora)).toBe(0);
   });
 });
