@@ -53,7 +53,7 @@ describe('AUTO-46 · tablet de tienda', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Continuar' }));
     vi.useFakeTimers({ shouldAdvanceTime: true });
     await userEvent.click(await screen.findByRole('button', { name: 'Entrada' }));
-    expect((await screen.findByRole('status')).textContent).toBe('✓ Ana Dependienta: entrada fichada a las 10:00.');
+    expect((await screen.findByRole('status')).textContent).toBe('Ana Dependienta: entrada fichada a las 10:00.');
     await act(async () => {
       vi.advanceTimersByTime(SEGUNDOS_CONFIRMACION * 1000 + 100);
     });

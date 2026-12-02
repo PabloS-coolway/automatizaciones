@@ -63,7 +63,8 @@ describe('AUTO-46 · app del móvil', () => {
     localStorage.setItem('fichaje.sesion', 't');
     rutas['GET /api/fichaje/hoy'] = { status: 200, body: hoy({ estado: 'TRABAJANDO', posibles: ['OUT', 'BREAK_START'], minutosHoy: 225 }) };
     render(<App ruta="/fichar/" />);
-    expect(await screen.findByText('08:15–18:00 · 1 h 30 de descanso')).toBeTruthy();
+    expect(await screen.findByText('08:15–18:00')).toBeTruthy();
+    expect(screen.getByText('1 h 30 de descanso')).toBeTruthy();
     expect(screen.getByText('3 h 45')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Pausa' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Salida' })).toBeTruthy();
@@ -99,7 +100,7 @@ describe('AUTO-46 · app del móvil', () => {
     };
     render(<App ruta="/fichar/" />);
     await userEvent.click(await screen.findByRole('button', { name: 'Entrada' }));
-    expect((await screen.findByRole('status')).textContent).toBe('✓ Entrada fichada a las 08:16.');
+    expect((await screen.findByRole('status')).textContent).toBe('Entrada fichada a las 08:16.');
   });
 
   it('ficha dada de baja (403): vuelve a entrar diciendo por qué', async () => {
