@@ -283,6 +283,7 @@ const CAPITULOS: Capitulo[] = [
       '«Nuevo usuario»: nombre, email, contraseña y rol; puedes crear a la vez su ficha de empleado.',
       '«Importar Excel» para dar de alta en masa.',
       'Cambiar el rol, resetear la contraseña o desactivar/activar un usuario.',
+      'Si gestionas la plantilla (RRHH o Admin), la columna «Ficha RRHH» dice quién tiene ficha de empleado; a quien no la tiene se la creas con «Crear ficha» y luego completas sus datos en Personas.',
     ],
     notas: [
       'No puedes cambiar tu propio rol ni desactivarte a ti mismo.',
