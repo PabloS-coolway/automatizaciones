@@ -3,6 +3,14 @@
 Registro de avances del proyecto de automatizaciones de Yorga.
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es/).
 
+## [2026-12-02] AUTO-46 · «Mi semana» no suma horas de un día sin cerrar (rama `fix/AUTO-46-semana-dia-abierto`)
+
+### Corregido
+- **BUG** · «Mi semana» de la app enseñaba 27 h 52 en un día con entrada sin salida. **Causa:** para cualquier día
+  sin salida contaba hasta el momento actual, también en días pasados. **Arreglo:** `minutosDelDia` cuenta hasta
+  ahora solo el día de hoy; un día pasado sin cerrar cuenta hasta su último fichaje (como el resto del cómputo). El
+  cierre real lo hace RRHH con una corrección. **Regresión:** `test/fichaje.spec.ts`, comprobada en rojo con el fallo.
+
 ## [2026-12-02] AUTO-46 · PIN solo por RRHH y app con el estilo de Tareas (rama `feat/AUTO-46-pin-solo-rrhh`)
 
 ### Quitado

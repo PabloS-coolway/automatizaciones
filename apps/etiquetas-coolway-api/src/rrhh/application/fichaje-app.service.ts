@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { fichajesEfectivos, minutosTrabajados, type Marcaje } from '../domain/fichaje';
+import { fichajesEfectivos, minutosDelDia, type Marcaje } from '../domain/fichaje';
 import { textoApertura } from '../domain/horario-tienda';
 import { proximoLimite, resolverLimites } from '../domain/limites-jornada';
 import { claveDiaEn, lunesDe, rangoDiaEn, sumarDias, ZONA_POR_DEFECTO } from '../domain/zona-horaria';
@@ -83,12 +83,13 @@ export class FichajeAppService {
       this.fichajes.listBetween(empleado.id, rangoDiaEn(sumarDias(lunes, -1), zona).desde, rangoDiaEn(sumarDias(domingo, 1), zona).hasta),
     ]);
     const ahora = new Date();
+    const hoy = claveDiaEn(ahora, zona);
     const dias = Array.from({ length: 7 }, (_, i) => {
       const fecha = sumarDias(lunes, i);
       const delDia = filas.filter((r) => claveDiaEn(r.at, r.timeZone ?? ZONA_POR_DEFECTO) === fecha);
       const ef = fichajesEfectivos(delDia.map((e) => ({ id: e.id, kind: e.kind, at: e.at, correctsId: e.correctsId })));
-      const hasta = ef.length ? (ef[ef.length - 1].kind === 'OUT' ? ef[ef.length - 1].at : ahora) : ahora;
-      return { fecha, turno: turnos.find((t) => t.fecha === fecha) ?? null, minutosTrabajados: ef.length ? minutosTrabajados(ef, hasta) : 0 };
+      // Un día pasado sin cerrar no sigue contando hasta hoy (antes sumaba 27 h en un día).
+      return { fecha, turno: turnos.find((t) => t.fecha === fecha) ?? null, minutosTrabajados: minutosDelDia(ef, fecha === hoy, ahora) };
     });
     return { lunes, zona, dias, minutosSemanaCorresponden: resolverLimites(cfg?.convenio ?? null, empleado.weeklyMinutes).minSemana };
   }
