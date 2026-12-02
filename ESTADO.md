@@ -1,7 +1,7 @@
 # Estado del proyecto · dónde vamos y qué sigue
 
 > Documento de traspaso. Si retomas el trabajo (o cambias de ordenador), **empieza por aquí**.
-> Última actualización: **2026-12-01** (AUTO-46 Fase A en rama: control de jornada en la API). Antes: 2026-09-14, desplegado REQ-012 RRHH Fase 2. Historial detallado en [`CHANGELOG.md`](CHANGELOG.md).
+> Última actualización: **2026-12-02** (AUTO-48 en rama: crear ficha de RRHH desde Usuarios; AUTO-46 en producción). Antes: 2026-09-14, desplegado REQ-012 RRHH Fase 2. Historial detallado en [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Arranque en un ordenador nuevo
 
@@ -54,6 +54,14 @@ Cambio SDD en `openspec/changes/auto-46-app-fichaje-cuadrantes/` (tareas en su `
 - Probar en local con su propia base: `CREATE DATABASE coolway_auto46` en el Postgres de Docker y `DATABASE_URL`
   apuntando a ella; la integración contra Postgres se ejecuta con `RRHH_IT_DATABASE_URL`.
 - Antes de activar el bloqueo en tiendas: que RRHH/asesoría lo valide (el registro debe reflejar la jornada real).
+- 2-dic-2026: PR #75 (PIN solo RRHH + estilo de Tareas) mergeado y desplegado. En rama aparte
+  `fix/AUTO-46-semana-dia-abierto`: «Mi semana» ya no suma hasta hoy un día pasado sin cerrar (salían 27 h 52).
+
+## AUTO-48 · Crear la ficha de RRHH desde Usuarios (2-dic-2026)
+
+- Rama `feat/AUTO-48-crear-ficha-desde-usuarios`, cambio `openspec/changes/auto-48-crear-ficha-desde-usuarios`.
+  Columna «Ficha RRHH» y botón «Crear ficha» en Usuarios para RRHH/Admin. Falta la 4.3 (probar en producción) y cerrar.
+- AUTO-47 (aparte, pendiente): estudiar una cuenta única para el panel y Tareas Yorga (sin base de datos compartida).
 
 ## Resumen en una línea
 

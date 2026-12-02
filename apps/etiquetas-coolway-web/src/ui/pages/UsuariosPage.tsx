@@ -1,14 +1,19 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import { Alert, Badge, Button, Card, Form, Spinner } from 'react-bootstrap';
-import { FileEarmarkExcel, KeyFill, PersonPlus } from 'react-bootstrap-icons';
+import { FileEarmarkExcel, KeyFill, PersonPlus, PersonVcard } from 'react-bootstrap-icons';
 import type { RoleDto, UserDto } from '@yorga/contracts';
 import { rolesGateway, usersGateway, rrhhGateway } from '../composition';
 import { useAuth } from '../auth/AuthContext';
+import { useRrhh } from '../rrhh/RrhhContext';
 import { Column, DataTable, useMemoryTable } from '../components/table';
 import { ImportUsuariosModal } from './ImportUsuariosModal';
 
 export function UsuariosPage() {
   const { user: me, hasFeature } = useAuth();
+  // AUTO-48 · Quien gestiona la plantilla ve si cada usuario tiene ficha de RRHH y puede crearla desde aquí.
+  const { puedeGestionar } = useRrhh();
+  /** IDs de usuario SIN ficha de empleado (`null` = no se sabe o no te toca verlo: no se pinta la columna). */
+  const [sinFicha, setSinFicha] = useState<Set<number> | null>(null);
   const [users, setUsers] = useState<UserDto[]>([]);
   // REQ-006 · Los roles ya no son fijos: se cargan para el desplegable de alta y el cambio de rol por fila.
   const [roles, setRoles] = useState<RoleDto[]>([]);
@@ -30,15 +35,18 @@ export function UsuariosPage() {
 
   const load = useCallback(() => {
     setLoading(true);
-    Promise.all([usersGateway.list(), rolesGateway.list()])
-      .then(([us, rs]) => {
+    // Si falla la consulta de fichas, la página sigue funcionando como siempre (sin la columna).
+    const fichas = puedeGestionar ? rrhhGateway.usuariosSinFicha().then((xs) => new Set(xs.map((x) => x.id))).catch(() => null) : Promise.resolve(null);
+    Promise.all([usersGateway.list(), rolesGateway.list(), fichas])
+      .then(([us, rs, sf]) => {
         setUsers(us);
         setRoles(rs);
+        setSinFicha(sf);
         setRole((cur) => cur || rs.find((r) => r.active)?.key || '');
       })
       .catch((e) => setError((e as Error).message))
       .finally(() => setLoading(false));
-  }, []);
+  }, [puedeGestionar]);
 
   useEffect(() => load(), [load]);
 
@@ -79,6 +87,22 @@ export function UsuariosPage() {
     try {
       await usersGateway.update(id, data);
       setNotice(ok);
+      load();
+    } catch (err) {
+      setError((err as Error).message);
+    } finally {
+      setBusyId(null);
+    }
+  }
+
+  /** AUTO-48 · Crea la ficha de empleado de un usuario que ya existe (nombre y correo; RRHH completa el resto). */
+  async function crearFichaDe(u: UserDto) {
+    setError('');
+    setNotice('');
+    setBusyId(u.id);
+    try {
+      await rrhhGateway.crearEmpleado({ email: u.email, fullName: u.name });
+      setNotice(`Ficha de ${u.email} creada; RRHH puede completar sus datos en Personas.`);
       load();
     } catch (err) {
       setError((err as Error).message);
@@ -138,6 +162,27 @@ export function UsuariosPage() {
             <Badge bg="secondary-subtle" text="secondary">inactivo</Badge>
           ),
       },
+      ...(sinFicha
+        ? [
+            {
+              key: 'ficha',
+              label: 'ficha RRHH',
+              value: (u: UserDto) => (sinFicha.has(u.id) ? 'no' : 'sí'),
+              render: (u: UserDto) =>
+                sinFicha.has(u.id) ? (
+                  <span className="d-inline-flex gap-2 align-items-center text-nowrap">
+                    <Badge bg="warning-subtle" text="warning-emphasis">no</Badge>
+                    <Button size="sm" variant="outline-primary" className="text-nowrap" disabled={busyId === u.id} title="Crear su ficha de empleado" onClick={() => crearFichaDe(u)}>
+                      <PersonVcard className="me-1" />
+                      Crear ficha
+                    </Button>
+                  </span>
+                ) : (
+                  <Badge bg="success-subtle" text="success">sí</Badge>
+                ),
+            } satisfies Column<UserDto>,
+          ]
+        : []),
       {
         key: 'acciones',
         label: 'acciones',
@@ -185,7 +230,7 @@ export function UsuariosPage() {
       },
     ],
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [me?.id, busyId, roles, hasFeature],
+    [me?.id, busyId, roles, hasFeature, sinFicha],
   );
 
   const tabla = useMemoryTable(users, columns);
