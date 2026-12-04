@@ -506,6 +506,8 @@ export const RRHH_ACTIVITY_ENTITIES = [
   'TURNO',
   'EXCEPCION_JORNADA',
   'TABLET',
+  // AUTO-51 · Registro horario legal.
+  'REGISTRO_HORARIO',
 ] as const;
 export type RrhhActivityEntity = (typeof RRHH_ACTIVITY_ENTITIES)[number];
 
@@ -527,6 +529,7 @@ export const RRHH_ACTIVITY_ENTITY_LABELS: Record<RrhhActivityEntity, string> = {
   TURNO: 'Turno del cuadrante',
   EXCEPCION_JORNADA: 'Excepción de jornada',
   TABLET: 'Tablet de fichaje',
+  REGISTRO_HORARIO: 'Registro horario',
   SECCION: 'Sección',
 };
 
@@ -534,6 +537,7 @@ export const RRHH_ACTIVITY_ACTION_LABELS: Record<string, string> = {
   CREATE: 'Alta',
   UPDATE: 'Cambio',
   DELETE: 'Baja',
+  EXPORT: 'Exportación',
 };
 
 /** Una entrada del log de actividad de RRHH (quién, cuándo, qué). */
@@ -541,7 +545,7 @@ export interface RrhhActivityDto {
   id: number;
   createdAt: string;
   actorEmail: string;
-  action: 'CREATE' | 'UPDATE' | 'DELETE';
+  action: 'CREATE' | 'UPDATE' | 'DELETE' | 'EXPORT';
   entity: RrhhActivityEntity;
   entityId: string;
   summary: string;

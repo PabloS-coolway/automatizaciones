@@ -5,7 +5,8 @@ export const RRHH_ACTIVITY_RECORDER = Symbol('RRHH_ACTIVITY_RECORDER');
 /** Una entrada del log de actividad de RRHH, antes de persistirla. `before`/`after` = estado antes→después. */
 export interface RrhhActivityRecord {
   actorEmail: string;
-  action: 'CREATE' | 'UPDATE' | 'DELETE';
+  /** AUTO-51 · `EXPORT` = descarga de datos sensibles (registro horario): no cambia nada, pero queda rastro. */
+  action: 'CREATE' | 'UPDATE' | 'DELETE' | 'EXPORT';
   entity:
     | 'EMPLEADO'
     | 'CENTRO'
@@ -26,7 +27,9 @@ export interface RrhhActivityRecord {
     | 'HORARIO_TIENDA'
     | 'TURNO'
     | 'EXCEPCION_JORNADA'
-    | 'TABLET';
+    | 'TABLET'
+    // AUTO-51 · Registro horario legal.
+    | 'REGISTRO_HORARIO';
   entityId: string;
   before?: unknown;
   after?: unknown;

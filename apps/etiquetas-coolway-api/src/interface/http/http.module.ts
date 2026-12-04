@@ -32,14 +32,17 @@ import { ConvenioPermisosController } from '../../rrhh/interface/http/convenio-p
 import { ConvenioPermisosService } from '../../rrhh/application/convenio-permisos.service';
 import { CONVENIO_PERMISOS_REPOSITORY } from '../../rrhh/application/convenio-permisos.port';
 import { PrismaConvenioPermisosRepository } from '../../rrhh/infrastructure/prisma-convenio-permisos.repository';
+import { RegistroLegalController } from '../../rrhh/interface/http/registro-legal.controller';
+import { RegistroLegalService } from '../../rrhh/application/registro-legal.service';
 
 /** Módulo de la API HTTP: auth (guards globales) + proveedores comunes + subida de ficheros + controladores. */
 @Module({
   imports: [AuthModule, MulterModule.register({ dest: tmpdir() })],
-  controllers: [LabelsController, MaestroController, DestinationsController, PodaController, SurtidosController, RrhhController, ActividadController, ImportUsuariosController, ImportFichasController, ConvenioPermisosController, FichajeAppController, TabletController, JornadaPanelController],
+  controllers: [LabelsController, MaestroController, DestinationsController, PodaController, SurtidosController, RrhhController, ActividadController, ImportUsuariosController, ImportFichasController, ConvenioPermisosController, FichajeAppController, TabletController, JornadaPanelController, RegistroLegalController],
   providers: [
     ...coreProviders,
     FichajeAppService,
+    RegistroLegalService,
     FichajeAppGuard,
     TabletService,
     JornadaPanelService,

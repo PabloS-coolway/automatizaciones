@@ -8,7 +8,7 @@ import {
 } from '@yorga/contracts';
 import { rrhhGateway } from '../../composition';
 
-const VARIANTE: Record<string, string> = { CREATE: 'success', UPDATE: 'primary', DELETE: 'danger' };
+const VARIANTE: Record<string, string> = { CREATE: 'success', UPDATE: 'primary', DELETE: 'danger', EXPORT: 'info' };
 const PAGE = 50;
 
 function cuando(iso: string): string {
