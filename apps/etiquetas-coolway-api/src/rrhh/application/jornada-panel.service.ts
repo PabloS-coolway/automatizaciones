@@ -1,7 +1,8 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { PASSWORD_HASHER, PasswordHasher } from '../../auth/application/ports';
+import { erroresHorarioHabitual, type DiaHabitual } from '../domain/horario-habitual';
 import { aperturaDelDia, erroresHorarioSemanal, type Apertura, type FilaHorarioSemanal, type Tramo } from '../domain/horario-tienda';
-import { duracionNetaTurno, evaluarTurno, resolverLimites, type LimitesConvenio, type Turno } from '../domain/limites-jornada';
+import { duracionNetaTurno, evaluarTurno, LIMITES_GENERALES, resolverLimites, type LimitesConvenio, type Turno } from '../domain/limites-jornada';
 import { esPinValido } from '../domain/pin';
 import { gestionaPlantilla } from '../domain/rrhh-org';
 import { claveDiaEn, esYmd, esZonaValida, instanteDe, lunesDe, sumarDias, ZONA_POR_DEFECTO } from '../domain/zona-horaria';
@@ -21,11 +22,24 @@ export interface PersonaCuadrante {
   controlJornada: boolean | null;
   controlEfectivo: boolean;
   tienePin: boolean;
+  /** AUTO-49 · Días de la semana cubiertos por su horario habitual. */
+  habitual: TurnoRow[];
 }
 
 export type ResultadoTurno = { ok: true; turno: TurnoRow | null } | { ok: false; motivos: string[] };
 
 const MIN_DIA = 1440;
+
+/** AUTO-49 · Lee los días del horario habitual que manda el panel (números enteros; lo demás lo valida el dominio). */
+function leerDiasHabitual(entrada: unknown): DiaHabitual[] {
+  const dias = (entrada as { dias?: unknown })?.dias;
+  if (!Array.isArray(dias)) throw new FichajeError('Falta el horario habitual (los días).');
+  return dias.map((d) => {
+    const o = (d ?? {}) as Record<string, unknown>;
+    const n = (k: string) => (typeof o[k] === 'number' ? (o[k] as number) : Number.NaN);
+    return { diaSemana: n('diaSemana'), entradaDesde: n('entradaDesde'), entradaHasta: n('entradaHasta'), netoMin: n('netoMin'), descansoMin: o.descansoMin == null ? 0 : n('descansoMin') };
+  });
+}
 
 /** Tramos de la UI (por día) → filas del horario semanal. */
 function aFilas(semanal: { diaSemana: number; tramos: Tramo[] }[]): FilaHorarioSemanal[] {
@@ -180,7 +194,9 @@ export class JornadaPanelService {
     const lunes = lunesDe(claveDiaEn(new Date(), ZONA_POR_DEFECTO));
     const turnos = await this.admin.turnosDe(personas.map((p) => p.id), lunes, sumarDias(lunes, 6));
     const con = new Set(turnos.map((t) => t.employeeId));
-    return personas.filter((p) => !con.has(p.id)).map((p) => p.fullName);
+    // AUTO-49 · Quien tiene horario habitual (propio o de su departamento) no está «sin turnos».
+    const habitual = await Promise.all(personas.map((p) => (con.has(p.id) ? true : this.jornada.tieneHorarioHabitual(p.id))));
+    return personas.filter((p, i) => !con.has(p.id) && !habitual[i]).map((p) => p.fullName);
   }
 
   // ---------------------------------------------------------------------------------------------------------------
@@ -217,11 +233,12 @@ export class JornadaPanelService {
     if (centerId != null) personas = personas.filter((p) => p.centerId === centerId);
     const ids = personas.map((p) => p.id);
     const domingo = sumarDias(lunes, 6);
-    const [turnos, excepciones, configs, pins] = await Promise.all([
+    const [turnos, excepciones, configs, pins, efectivos] = await Promise.all([
       this.admin.turnosDe(ids, lunes, domingo),
       this.admin.excepcionesJornadaDe(ids, lunes, domingo),
       Promise.all(ids.map((id) => this.jornada.config(id))),
       Promise.all(ids.map((id) => this.jornada.datosPin(id))),
+      Promise.all(ids.map((id) => this.jornada.turnos(id, lunes, domingo))),
     ]);
     return {
       lunes,
@@ -233,6 +250,7 @@ export class JornadaPanelService {
         controlJornada: configs[i]?.controlEmpleado ?? null,
         controlEfectivo: controlActivo(configs[i] ?? null),
         tienePin: Boolean(pins[i]?.pinHash),
+        habitual: efectivos[i].filter((t) => t.origen === 'HABITUAL'),
       })),
     };
   }
@@ -289,6 +307,48 @@ export class JornadaPanelService {
   }
 
   /** Copia los turnos de una semana a la siguiente (con las mismas comprobaciones); avisa de lo que no se copia. */
+  // ---------------------------------------------------------------------------------------------------------------
+  // AUTO-49 · Horario habitual (persona o departamento)
+  // ---------------------------------------------------------------------------------------------------------------
+
+  /** Horario habitual de una persona y, si no tiene propio, el de su departamento (que es el que se le aplica). */
+  async horarioHabitualPersona(actor: EmployeeRow, employeeId: number): Promise<{ dias: DiaHabitual[]; heredado: { departamento: string; dias: DiaHabitual[] } | null; maxMinDia: number }> {
+    const e = await this.exigeEditable(actor, employeeId);
+    const [dias, cfg] = await Promise.all([this.jornada.horarioHabitual({ employeeId }), this.jornada.config(employeeId)]);
+    const delDepto = !dias.length && e.departmentId != null ? await this.jornada.horarioHabitual({ departmentId: e.departmentId }) : [];
+    return {
+      dias,
+      heredado: delDepto.length ? { departamento: e.department ?? 'su departamento', dias: delDepto } : null,
+      maxMinDia: resolverLimites(cfg?.convenio ?? null, e.weeklyMinutes).maxMinDia,
+    };
+  }
+
+  async guardarHorarioHabitualPersona(actor: EmployeeRow, employeeId: number, entrada: unknown): Promise<{ dias: DiaHabitual[]; heredado: { departamento: string; dias: DiaHabitual[] } | null; maxMinDia: number }> {
+    const antes = await this.horarioHabitualPersona(actor, employeeId);
+    const dias = leerDiasHabitual(entrada);
+    const errores = erroresHorarioHabitual(dias, antes.maxMinDia);
+    if (errores.length) throw new FichajeError(errores.join(' '));
+    await this.jornada.guardarHorarioHabitual({ employeeId }, dias);
+    await this.actividad.record({ actorEmail: actor.email, action: 'UPDATE', entity: 'EMPLEADO', entityId: String(employeeId), before: { horarioHabitual: antes.dias }, after: { horarioHabitual: dias }, summary: dias.length ? 'Cambió el horario habitual' : 'Quitó el horario habitual' });
+    return this.horarioHabitualPersona(actor, employeeId);
+  }
+
+  /** Horario habitual de un departamento (solo RRHH/Admin). Se valida con el máximo diario general. */
+  async horarioHabitualDepartamento(actor: EmployeeRow, departmentId: number): Promise<{ dias: DiaHabitual[]; heredado: null; maxMinDia: number }> {
+    this.exigeGestion(actor);
+    return { dias: await this.jornada.horarioHabitual({ departmentId }), heredado: null, maxMinDia: LIMITES_GENERALES.maxMinDia };
+  }
+
+  async guardarHorarioHabitualDepartamento(actor: EmployeeRow, departmentId: number, entrada: unknown): Promise<{ dias: DiaHabitual[]; heredado: null; maxMinDia: number }> {
+    const antes = await this.horarioHabitualDepartamento(actor, departmentId);
+    const dias = leerDiasHabitual(entrada);
+    const errores = erroresHorarioHabitual(dias, antes.maxMinDia);
+    if (errores.length) throw new FichajeError(errores.join(' '));
+    await this.jornada.guardarHorarioHabitual({ departmentId }, dias);
+    await this.actividad.record({ actorEmail: actor.email, action: 'UPDATE', entity: 'DEPARTAMENTO', entityId: String(departmentId), before: { horarioHabitual: antes.dias }, after: { horarioHabitual: dias }, summary: dias.length ? 'Cambió el horario habitual del departamento' : 'Quitó el horario habitual del departamento' });
+    return this.horarioHabitualDepartamento(actor, departmentId);
+  }
+
   async copiarSemana(actor: EmployeeRow, lunesOrigen: string, employeeIds?: number[]): Promise<{ copiados: number; noCopiados: { employeeId: number; nombre: string; fecha: string; motivos: string[] }[] }> {
     if (!esYmd(lunesOrigen)) throw new FichajeError('Fecha inválida (usa YYYY-MM-DD).');
     const lunes = lunesDe(lunesOrigen);
