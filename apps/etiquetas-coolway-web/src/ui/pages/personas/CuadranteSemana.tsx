@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { Alert, Badge, Button, ButtonGroup, Form, Modal, Spinner, Table } from 'react-bootstrap';
-import { ChevronLeft, ChevronRight, Copy, Key, ShieldExclamation } from 'react-bootstrap-icons';
+import { CalendarCheck, ChevronLeft, ChevronRight, Copy, Key, ShieldExclamation } from 'react-bootstrap-icons';
 import type { CenterDto, CuadranteDto, RrhhRole, TurnoDto } from '@yorga/contracts';
 import { jornadaGateway } from '../../composition';
+import { HorarioHabitualModal } from './HorarioHabitualModal';
 import { DIAS_CORTOS, diasDeSemana, fechaCorta, horaDeMin, horasTexto, hoyEn, lunesDe, netoTurno, sumarDias, textoTurno, turnoDeHoras } from '../../../domain/jornada';
 
 type Persona = CuadranteDto['personas'][number];
@@ -24,6 +25,8 @@ export function CuadranteSemana({ centros, rol, miId }: { centros: CenterDto[]; 
   const [edicion, setEdicion] = useState<Edicion | null>(null);
   const [excepcion, setExcepcion] = useState<{ persona: Persona; fecha: string; motivo: string } | null>(null);
   const [pin, setPin] = useState<{ persona: Persona; pin: string } | null>(null);
+  // AUTO-49 · Horario habitual de la persona (oficinas: cubre los días sin turno).
+  const [habitual, setHabitual] = useState<Persona | null>(null);
   const hoy = hoyEn();
   const dias = diasDeSemana(lunes);
 
@@ -124,15 +127,22 @@ export function CuadranteSemana({ centros, rol, miId }: { centros: CenterDto[]; 
             </thead>
             <tbody>
               {datos.personas.map((p) => {
-                const total = p.turnos.reduce((s, t) => s + netoTurno(t), 0);
+                // AUTO-49 · Los días sin turno cubiertos por el horario habitual también cuentan en la semana.
+                const total = [...p.turnos, ...p.habitual].reduce((s, t) => s + netoTurno(t), 0);
                 return (
                   <tr key={p.employeeId}>
                     <td>
                       <div className="fw-semibold">{p.nombre}</div>
                       <div className="small text-secondary">{p.centro ?? 'sin tienda'}</div>
+                      {(gestiona || (rol === 'MANAGER' && p.employeeId !== miId)) && (
+                        <Button size="sm" variant="link" className="p-0 small" onClick={() => setHabitual(p)} title="Horario fijo que cubre los días sin turno (oficinas)">
+                          <CalendarCheck className="me-1" />Horario habitual
+                        </Button>
+                      )}
                     </td>
                     {dias.map((d) => {
                       const t = p.turnos.find((x) => x.fecha === d);
+                      const hab = t ? undefined : p.habitual.find((x) => x.fecha === d);
                       const exc = p.excepciones.find((x) => x.fecha === d);
                       const puede = editable(p, d);
                       return (
@@ -143,9 +153,18 @@ export function CuadranteSemana({ centros, rol, miId }: { centros: CenterDto[]; 
                           tabIndex={puede ? 0 : undefined}
                           onClick={() => abrirCelda(p, d, t)}
                           onKeyDown={(e) => e.key === 'Enter' && abrirCelda(p, d, t)}
-                          aria-label={`${p.nombre}, ${d}: ${t ? textoTurno(t) : 'libre'}`}
+                          aria-label={`${p.nombre}, ${d}: ${t ? textoTurno(t) : hab ? `habitual, ${textoTurno(hab)}` : 'libre'}`}
                         >
-                          {t ? textoTurno(t) : <span className="text-secondary">libre</span>}
+                          {t ? (
+                            textoTurno(t)
+                          ) : hab ? (
+                            <span className="text-secondary fst-italic text-nowrap" title={`Horario habitual: ${textoTurno(hab)} (no hay turno en el cuadrante este día)`}>
+                              {hab.entradaHasta != null ? `${horaDeMin(hab.inicio)}–${horaDeMin(hab.entradaHasta)}` : `${horaDeMin(hab.inicio)}–${horaDeMin(hab.fin)}`}
+                              <div className="small">{hab.entradaHasta != null ? `entrada flexible · ${horasTexto(netoTurno(hab))}` : 'habitual'}</div>
+                            </span>
+                          ) : (
+                            <span className="text-secondary">libre</span>
+                          )}
                           {exc && <div><Badge bg="warning" text="dark" title={exc.motivo}>excepción: {exc.motivo}</Badge></div>}
                         </td>
                       );
@@ -171,6 +190,10 @@ export function CuadranteSemana({ centros, rol, miId }: { centros: CenterDto[]; 
             </tbody>
           </Table>
         </div>
+      )}
+
+      {habitual && (
+        <HorarioHabitualModal titulo={habitual.nombre} dueno={{ employeeId: habitual.employeeId }} onClose={() => setHabitual(null)} onSaved={(m) => { hecho(m); cargar(); }} />
       )}
 
       <Modal show={!!edicion} onHide={() => setEdicion(null)} centered>

@@ -59,7 +59,8 @@ export async function construirContexto(
   return {
     zona,
     fecha,
-    turno: turno ? { inicio: turno.inicio, fin: turno.fin, descansoMin: turno.descansoMin } : null,
+    // AUTO-49 · Se conserva la franja de entrada flexible (sin ella, mensajes y horas del turno salían mal).
+    turno: turno ? { inicio: turno.inicio, fin: turno.fin, descansoMin: turno.descansoMin, ...(turno.entradaHasta != null ? { entradaHasta: turno.entradaHasta } : {}) } : null,
     apertura: entradaApertura ? aperturaDelDia({ fecha, ...entradaApertura }) : { limitada: false },
     limites: resolverLimites(cfg.convenio, cfg.weeklyMinutes),
     excepcion,

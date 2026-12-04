@@ -1,8 +1,9 @@
 import { useState, type FormEvent } from 'react';
 import { Alert, Badge, Button, Card, Form, Spinner } from 'react-bootstrap';
-import { PencilSquare, Trash } from 'react-bootstrap-icons';
+import { CalendarCheck, PencilSquare, Trash } from 'react-bootstrap-icons';
 import type { CenterDto, DepartmentDto } from '@yorga/contracts';
 import { rrhhGateway } from '../../composition';
+import { HorarioHabitualModal } from './HorarioHabitualModal';
 
 /**
  * REQ-008 Fase 1 (Slice 2) · Gestión de centros (con marca — segmentan el organigrama) y departamentos.
@@ -184,6 +185,7 @@ function DeptFila({ dep, onError, onDone }: { dep: DepartmentDto; onError: (m: s
   const [editando, setEditando] = useState(false);
   const [name, setName] = useState(dep.name);
   const [busy, setBusy] = useState(false);
+  const [habitual, setHabitual] = useState(false);
 
   async function guardar(e: FormEvent) {
     e.preventDefault();
@@ -232,8 +234,11 @@ function DeptFila({ dep, onError, onDone }: { dep: DepartmentDto; onError: (m: s
         {dep.name}
         {dep.employees > 0 && <span className="text-secondary small ms-2">· {dep.employees} empleado(s)</span>}
       </span>
+      {/* AUTO-49 · Horario habitual del departamento (por defecto para su gente; oficinas). */}
+      <Button size="sm" variant="outline-secondary" title="Horario habitual del departamento" onClick={() => setHabitual(true)} disabled={busy}><CalendarCheck /></Button>
       <Button size="sm" variant="outline-secondary" title="Editar" onClick={() => setEditando(true)} disabled={busy}><PencilSquare /></Button>
       <Button size="sm" variant="outline-danger" title="Borrar" onClick={borrar} disabled={busy || dep.employees > 0}><Trash /></Button>
+      {habitual && <HorarioHabitualModal titulo={dep.name} dueno={{ departmentId: dep.id }} onClose={() => setHabitual(false)} />}
     </li>
   );
 }

@@ -61,6 +61,7 @@ function montar(festivos: Record<string, string> = {}) {
     guardarExcepcionJornada: async (employeeId, fecha, motivo, actorEmail) => void excepciones.push({ employeeId, fecha, motivo, actorEmail }),
     centroExiste: async (id) => ({ id, nombre: `Tienda ${id}` }),
   };
+  const conHabitual = new Set<number>();
   const jornada = {
     config: async (id: number): Promise<ConfigJornada | null> => {
       const e = todos.find((x) => x.id === id);
@@ -69,6 +70,11 @@ function montar(festivos: Record<string, string> = {}) {
     apertura: async (_c: number, fecha: string) => ({ semanal: partido, excepcion: null, festivo: festivos[fecha] ?? null }),
     guardarPin: async () => undefined,
     datosPin: async () => null,
+    // AUTO-49 · Turnos efectivos (aquí sin horario habitual) y quién tiene horario habitual.
+    turnos: async () => [],
+    horarioHabitual: async () => [],
+    guardarHorarioHabitual: async () => undefined,
+    tieneHorarioHabitual: async (id: number) => conHabitual.has(id),
   } as unknown as JornadaRepository;
   /** Rama visible: RRHH ve a todos; un encargado, a sí mismo y a quien depende de él. */
   const servicioRrhh = {
@@ -78,7 +84,7 @@ function montar(festivos: Record<string, string> = {}) {
   const recorder: RrhhActivityRecorder = { record: async (r) => void registros.push(r) };
   const hasher: PasswordHasher = { hash: async (p) => `h:${p}`, compare: async () => false };
   const svc = new JornadaPanelService(admin, jornada, ZONA_FIJA, recorder, hasher, servicioRrhh);
-  return { svc, turnos, zonas, excepciones, registros };
+  return { svc, turnos, zonas, excepciones, registros, conHabitual };
 }
 
 describe('AUTO-46 · cuadrante y panel de jornada', () => {
@@ -161,5 +167,17 @@ describe('AUTO-46 · cuadrante y panel de jornada', () => {
     await expect(svc.asignarPin(encargada, dependiente.id, '1234')).rejects.toThrow('Solo RRHH');
     await svc.asignarPin(rrhh, dependiente.id, '4646');
     expect(JSON.stringify(registros)).not.toContain('4646');
+  });
+});
+
+describe('AUTO-49 · aviso de «sin turnos» con horario habitual', () => {
+  beforeEach(() => jest.useFakeTimers({ doNotFake: ['nextTick', 'setImmediate'] }).setSystemTime(instanteDe('2026-12-04', h(12), 'Europe/Madrid')!));
+  afterEach(() => jest.useRealTimers());
+
+  it('al activar el control, quien no tiene turnos ni horario habitual sale en el aviso; con horario habitual, no', async () => {
+    const { svc, conHabitual } = montar();
+    expect((await svc.controlEmpleado(rrhh, dependiente.id, true)).sinTurnosEstaSemana).toEqual([dependiente.fullName]);
+    conHabitual.add(dependiente.id);
+    expect((await svc.controlEmpleado(rrhh, dependiente.id, true)).sinTurnosEstaSemana).toEqual([]);
   });
 });

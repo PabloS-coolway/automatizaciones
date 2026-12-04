@@ -71,6 +71,14 @@ describe('AUTO-46 · app del móvil', () => {
     expect(screen.queryByRole('button', { name: 'Entrada' })).toBeNull();
   });
 
+  it('AUTO-49 · con horario habitual de oficina enseña la franja de entrada y las horas del día', async () => {
+    localStorage.setItem('fichaje.sesion', 't');
+    rutas['GET /api/fichaje/hoy'] = { status: 200, body: hoy({ turno: { fecha: '2026-12-07', inicio: 480, fin: 1110, descansoMin: 60, entradaHasta: 570, origen: 'HABITUAL' } }) };
+    render(<App ruta="/fichar/" />);
+    expect(await screen.findByText('Entrada 08:00–09:30')).toBeTruthy();
+    expect(screen.getByText('8 h · 1 h de descanso')).toBeTruthy();
+  });
+
   it('si no deja fichar (409), dice por qué y no da el fichaje por hecho', async () => {
     localStorage.setItem('fichaje.sesion', 't');
     rutas['GET /api/fichaje/hoy'] = { status: 200, body: hoy({ turno: null }) };

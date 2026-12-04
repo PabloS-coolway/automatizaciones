@@ -3,6 +3,24 @@
 Registro de avances del proyecto de automatizaciones de Yorga.
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es/).
 
+## [2026-12-04] AUTO-49 · Horario habitual con franja de entrada flexible (rama `feat/AUTO-49-horario-habitual`)
+
+### Añadido
+- **Horario habitual** por persona o por departamento (oficinas): por día, entrada desde/hasta (franja flexible o
+  hora fija), horas del día y descanso. Cubre los días sin turno del cuadrante, salvo festivos y ausencias aprobadas.
+  Precedencia: cuadrante > persona > departamento (el propio sustituye entero al del departamento).
+- Panel: «Horario habitual» desde el nombre de la persona en el Cuadrante y en cada departamento (Centros y
+  departamentos); el Cuadrante pinta en gris los días cubiertos y los suma en la semana. Al activar el control ya no
+  se avisa de «sin turnos» a quien tiene horario habitual.
+- App `/fichar`: el turno de hoy enseña la franja («Entrada 08:00–09:30 · 8 h · 1 h de descanso»).
+- Con franja: se ficha desde «entrada desde» menos el margen del convenio; el aviso es al cumplir las horas.
+- Migración `hr_horario_habitual` (con CHECK: de una persona o de un departamento). Endpoints
+  `GET/PUT /api/rrhh/empleados/:id/horario-habitual` y `GET/PUT /api/rrhh/departamentos/:id/horario-habitual`.
+
+### Corregido
+- **BUG** (antes de salir): el contexto del control perdía la franja del turno → motivo y horas mal. Regresión en
+  `test/fichaje-control.spec.ts`.
+
 ## [2026-12-02] AUTO-46 · «Mi semana» no suma horas de un día sin cerrar (rama `fix/AUTO-46-semana-dia-abierto`)
 
 ### Corregido

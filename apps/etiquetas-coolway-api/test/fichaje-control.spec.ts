@@ -83,6 +83,14 @@ describe('AUTO-46 · fichar con control de jornada', () => {
     expect(repo.filas).toHaveLength(0);
   });
 
+  it('AUTO-49 · BUG: con horario habitual en franja (11:00–12:30), a las 10:00 el motivo habla de la franja (el contexto no pierde «entradaHasta»)', async () => {
+    // Visto en la prueba real del 4-dic-2026: el contexto copiaba el turno sin `entradaHasta` y decía «Tu turno empieza…».
+    const repo = repoMem();
+    const jornada = jornadaMem({ controlEmpleado: true }, [{ employeeId: 1, fecha: '2026-12-07', inicio: h(11), fin: h(21, 30), descansoMin: 60, entradaHasta: h(12, 30), origen: 'HABITUAL' }]);
+    await expect(nuevo(repo, jornada).fichar(1, 'IN')).rejects.toMatchObject({ codigo: 'ANTES_DE_TURNO', message: 'Tu franja de entrada es de 11:00 a 12:30; puedes fichar a partir de las 10:50.' });
+    expect(repo.filas).toHaveLength(0);
+  });
+
   it('el control del trabajador manda sobre el del centro (false explícito desactiva aunque el centro lo tenga)', async () => {
     const repo = repoMem();
     const j = await nuevo(repo, jornadaMem({ controlEmpleado: false, controlCentro: true })).fichar(1, 'IN');
