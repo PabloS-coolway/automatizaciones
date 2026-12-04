@@ -48,3 +48,7 @@ uploads/
 
 # PII de RRHH (DNIs de empleados) — no versionar (REQ-012)
 docs/requerimientos/REGISTRO HORARIO PRUEBA.xlsx
+
+# Listados de personal de RRHH (DNI y datos personales): nunca al repositorio.
+docs/**/*LISTADO*PERSONAL*
+docs/**/*listado*personal*
