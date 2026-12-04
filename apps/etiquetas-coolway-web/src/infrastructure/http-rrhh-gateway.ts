@@ -1,4 +1,6 @@
 import type {
+  CondicionDto,
+  ImportConveniosResultDto,
   CenterDto,
   RrhhCatalogosDto,
   EmpleadoPermisosDto,
@@ -141,6 +143,22 @@ export class HttpRrhhGateway {
     fd.append('file', file);
     const res = await apiFetch('/rrhh/import-fichas', { method: 'POST', body: fd });
     if (!res.ok) throw new Error(await errorMessage(res, 'No se pudo importar el Excel de fichas.'));
+    return res.json();
+  }
+
+  // AUTO-50 · catálogo de convenios (CONVENIOS.xlsx de nóminas).
+  async importarConvenios(file: File): Promise<ImportConveniosResultDto> {
+    const fd = new FormData();
+    fd.append('file', file);
+    const res = await apiFetch('/rrhh/import-convenios', { method: 'POST', body: fd });
+    if (!res.ok) throw new Error(await errorMessage(res, 'No se pudo importar el catálogo de convenios.'));
+    return res.json();
+  }
+
+  // AUTO-50 · historial de condiciones de una ficha (categoría, % de jornada, convenio, centro, situación, contrato).
+  async condiciones(employeeId: number): Promise<CondicionDto[]> {
+    const res = await apiFetch(`/rrhh/empleados/${employeeId}/condiciones`);
+    if (!res.ok) throw new Error(await errorMessage(res, 'No se pudo cargar el historial de condiciones.'));
     return res.json();
   }
 

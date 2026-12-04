@@ -3,6 +3,29 @@
 Registro de avances del proyecto de automatizaciones de Yorga.
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es/).
 
+## [2026-12-04] AUTO-50 · Importar el «Listado de personal» de nóminas y el catálogo de convenios (rama `feat/AUTO-50-listado-personal`)
+
+### Añadido
+- **Import del listado de nóminas** en el mismo «Importar fichas» (se detecta el formato por la cabecera): por
+  persona, convenio propio, % de jornada (→ jornada semanal = % × jornada completa del convenio, o 40 h), situación
+  («Profesión»), categoría, contrato, fechas de alta/antigüedad/nacimiento/fin de contrato y bajas. La matrícula de
+  cada grupo se casa con el código de sucursal del centro (`SUC.01` ↔ 1). Idempotente.
+- **Informe** del import: sin cambios, cambios registrados, bajas, matrículas sin centro, convenios desconocidos y
+  fichas de baja en el panel que siguen activas en nóminas (no se reactivan solas).
+- **Catálogo de convenios** (`POST /rrhh/import-convenios`, botón en Maestros → Convenios): código, nombre, REGCON y
+  vigencia. `docs/requerimientos/registro-horario-2026-12/CONVENIOS.xlsx`.
+- **Convenio por persona**, que prevalece sobre el de la zona de su centro en permisos y en límites de jornada.
+- **Historial de condiciones** (`hr_employee_condicion`): cada cambio de categoría, % de jornada, convenio, centro,
+  situación o contrato, con fecha de efecto y origen (nóminas o a mano). Visible en la ficha
+  (`GET /rrhh/empleados/:id/condiciones`).
+- Ficha: convenio propio, % de jornada, situación y fin de contrato, editables por RRHH.
+- Migración `20261204084650_auto_50_listado_personal` (solo aditiva).
+
+### Verificado
+- Base local, listado real (409 personas) importado dos veces: 409 fichas, 406 con convenio, 409 con % y jornada
+  semanal, 320 con situación, 9 bajas, 1959 filas de historial; el segundo import, 0 cambios. Convenios: 32 creados,
+  0 desconocidos. Sin datos personales en el repo ni en las pruebas (Excel sintético).
+
 ## [2026-12-02] AUTO-46 · «Mi semana» no suma horas de un día sin cerrar (rama `fix/AUTO-46-semana-dia-abierto`)
 
 ### Corregido

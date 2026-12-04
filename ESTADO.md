@@ -36,6 +36,16 @@ leer los PDFs de SAP).
 > No hace falta que te acuerdes: **`npm run setup` los comprueba** (preflight) y aborta diciéndote qué
 > falta y cómo instalarlo. `pdftotext` es dependencia **de sistema**, no de npm: `sudo apt-get install -y poppler-utils`.
 
+## En curso · AUTO-50 listado de personal de nóminas (rama `feat/AUTO-50-listado-personal`, 4-dic-2026)
+
+- «Importar fichas» acepta el listado de nóminas (convenio por persona, % de jornada, situación, bajas, historial);
+  catálogo de convenios desde Maestros → Convenios. Diseño y decisiones provisionales en
+  `openspec/changes/auto-50-listado-personal/`.
+- **Antes de usarlo en producción:** cargar primero CONVENIOS.xlsx y revisar que los centros tengan su código de
+  sucursal (`SUC.NN`); si no, todas las personas salen en «matrículas sin centro» (en local, 62 de 64 matrículas).
+- Preguntas abiertas para Ángeles: matrícula 0 (28 personas), agrupar empresas por CIF, fecha real de cada cambio,
+  programa de nóminas para sincronizar a diario.
+
 ## En curso · AUTO-46 app de fichaje con cuadrantes (rama `feat/AUTO-46-app-fichaje`)
 
 Cambio SDD en `openspec/changes/auto-46-app-fichaje-cuadrantes/` (tareas en su `tasks.md`). Se entrega en 3 PRs:

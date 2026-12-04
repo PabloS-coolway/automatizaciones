@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Alert, Badge, Button, Form, Modal, Spinner, Table } from 'react-bootstrap';
 import { Download } from 'react-bootstrap-icons';
-import type { ImportFichasResultDto } from '@yorga/contracts';
+import type { ImportFichasResultDto, ResumenListadoDto } from '@yorga/contracts';
 import { rrhhGateway } from '../composition';
 
 /**
@@ -56,8 +56,14 @@ export function ImportFichasModal({ onClose, onImported }: { onClose: () => void
 
         {!res ? (
           <>
+            <p className="text-secondary small mb-2">
+              <strong>Listado de personal de nóminas</strong> (el que manda RRHH): cada persona con su matrícula
+              (tienda), convenio, % de jornada y situación. Las tiendas se casan por el <strong>código de sucursal</strong>{' '}
+              del centro; lo que no case se reporta y no se inventa. Cada cambio de categoría, jornada, convenio, centro,
+              situación o contrato queda en el historial de la ficha.
+            </p>
             <p className="text-secondary small mb-3">
-              Excel <strong>agrupado</strong> de RRHH (12 columnas): nº empresa, código, nombre, categoría, fecha
+              También vale el Excel <strong>agrupado</strong> de RRHH (12 columnas): nº empresa, código, nombre, categoría, fecha
               alta, DNI, sección, contrato, antigüedad, correo, nombre de empresa y zona. Las filas de{' '}
               <strong>cabecera de grupo</strong> (departamento/tienda) y <strong>Totales</strong> se saltan solas; la
               zona se arrastra dentro del grupo. Cada ficha se crea/actualiza por su clave{' '}
@@ -81,6 +87,8 @@ export function ImportFichasModal({ onClose, onImported }: { onClose: () => void
                 <Button size="sm" variant="outline-secondary" onClick={descargarCsv}><Download className="me-1" /> Descargar credenciales (CSV)</Button>
               )}
             </div>
+
+            {res.listado && <ResumenListado r={res.listado} />}
 
             {res.creados.length > 0 && (
               <>
@@ -149,5 +157,36 @@ export function ImportFichasModal({ onClose, onImported }: { onClose: () => void
         )}
       </Modal.Footer>
     </Modal>
+  );
+}
+
+/** AUTO-50 · Lo que el import del listado de nóminas pide revisar (no se inventa nada: se reporta). */
+function ResumenListado({ r }: { r: ResumenListadoDto }) {
+  return (
+    <div className="border rounded p-2 mb-3 small">
+      <div className="mb-1">
+        <Badge bg="secondary-subtle" text="secondary" className="me-2">{r.sinCambios} sin cambios</Badge>
+        <Badge bg="primary-subtle" text="primary" className="me-2">{r.cambiosRegistrados} cambios al historial</Badge>
+        {r.bajas > 0 && <Badge bg="dark-subtle" text="dark">{r.bajas} bajas</Badge>}
+      </div>
+      {r.matriculasSinCentro.length > 0 && (
+        <div className="mt-2">
+          <span className="fw-semibold">Matrículas sin centro</span> <span className="text-secondary">(pon el código de sucursal en el centro y reimporta; su centro no se ha tocado)</span>
+          <div>{r.matriculasSinCentro.map((m) => `${m.matricula} (${m.personas})`).join(' · ')}</div>
+        </div>
+      )}
+      {r.conveniosDesconocidos.length > 0 && (
+        <div className="mt-2">
+          <span className="fw-semibold">Convenios que no están en el catálogo</span> <span className="text-secondary">(importa CONVENIOS.xlsx y reimporta)</span>
+          <ul className="mb-0">{r.conveniosDesconocidos.map((c) => <li key={c.codigo}>{c.codigo} · {c.nombre || '—'} ({c.personas})</li>)}</ul>
+        </div>
+      )}
+      {r.bajaEnPanelActivaEnNominas.length > 0 && (
+        <div className="mt-2">
+          <span className="fw-semibold">De baja en el panel pero activas en nóminas</span> <span className="text-secondary">(no se reactivan solas; revísalas)</span>
+          <ul className="mb-0">{r.bajaEnPanelActivaEnNominas.map((b) => <li key={`${b.empresa}-${b.codigo}`}>{b.empresa}-{b.codigo} · {b.nombre}</li>)}</ul>
+        </div>
+      )}
+    </div>
   );
 }
