@@ -157,6 +157,7 @@ const CAPITULOS: Capitulo[] = [
       'Marcar entrada, salida e inicio/fin de pausa según tu estado.',
       'Ver el tiempo trabajado hoy y la lista de marcajes.',
       'Consultar tu jornada por mes en el calendario.',
+      '«Mi registro horario»: descarga tu registro (entradas, salidas, pausas y correcciones de cada día) del periodo que elijas, en un fichero para Excel.',
     ],
     notas: [
       'La hora la pone el servidor, no tu móvil.',
@@ -197,6 +198,7 @@ const CAPITULOS: Capitulo[] = [
       'Ver el organigrama y exportar la plantilla a CSV.',
       '(RRHH/Admin) Gestionar empresas, zonas, convenios y los permisos de cada convenio.',
       '(Encargados y RRHH) Montar el cuadrante semanal, los horarios de las tiendas y las tablets de fichaje.',
+      '(Encargados y RRHH) En «Control de fichajes», «Exportar registro horario»: el registro legal de una persona, un centro o (RRHH/Admin) una sociedad en un periodo, en CSV para Excel, para guardarlo fuera del sistema o entregarlo a Inspección. El DNI solo sale si exporta RRHH/Admin, y cada descarga queda en la actividad de RRHH.',
     ],
     secciones: [
       {

@@ -19,6 +19,7 @@ import { OrganigramaLienzo } from './personas/OrganigramaLienzo';
 import { EstructuraManager } from './personas/EstructuraManager';
 import { MaestrosRrhhManager } from './personas/MaestrosRrhhManager';
 import { PanelFichajes } from './personas/PanelFichajes';
+import { ExportarRegistro } from './personas/ExportarRegistro';
 import { ActividadRrhh } from './personas/ActividadRrhh';
 import { CuadranteSemana } from './personas/CuadranteSemana';
 import { JornadaTiendas } from './personas/JornadaTiendas';
@@ -415,7 +416,12 @@ export function PersonasPage() {
             </Card>
           )}
 
-          {vista === 'fichajes' && employee.rrhhRole !== 'EMPLEADO' && <PanelFichajes />}
+          {vista === 'fichajes' && employee.rrhhRole !== 'EMPLEADO' && (
+            <div className="d-flex flex-column gap-4">
+              <PanelFichajes />
+              <ExportarRegistro modo="equipo" gestiona={puedeGestionar} />
+            </div>
+          )}
 
           {vista === 'cuadrante' && employee.rrhhRole !== 'EMPLEADO' && (
             <CuadranteSemana centros={centrosJornada} rol={employee.rrhhRole} miId={employee.id} />

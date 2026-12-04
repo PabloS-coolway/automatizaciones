@@ -1,7 +1,7 @@
 # Estado del proyecto · dónde vamos y qué sigue
 
 > Documento de traspaso. Si retomas el trabajo (o cambias de ordenador), **empieza por aquí**.
-> Última actualización: **2026-12-02** (AUTO-48 en rama: crear ficha de RRHH desde Usuarios; AUTO-46 en producción). Antes: 2026-09-14, desplegado REQ-012 RRHH Fase 2. Historial detallado en [`CHANGELOG.md`](CHANGELOG.md).
+> Última actualización: **2026-12-04** (AUTO-51 en rama: exportar el registro horario legal). Antes: 2026-12-02 (AUTO-48; AUTO-46 en producción). Antes: 2026-09-14, desplegado REQ-012 RRHH Fase 2. Historial detallado en [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Arranque en un ordenador nuevo
 
@@ -56,6 +56,14 @@ Cambio SDD en `openspec/changes/auto-46-app-fichaje-cuadrantes/` (tareas en su `
 - Antes de activar el bloqueo en tiendas: que RRHH/asesoría lo valide (el registro debe reflejar la jornada real).
 - 2-dic-2026: PR #75 (PIN solo RRHH + estilo de Tareas) mergeado y desplegado. En rama aparte
   `fix/AUTO-46-semana-dia-abierto`: «Mi semana» ya no suma hasta hoy un día pasado sin cerrar (salían 27 h 52).
+
+## AUTO-51 · Exportar el registro horario legal (4-dic-2026)
+
+- Rama `feat/AUTO-51-export-registro`, cambio `openspec/changes/auto-51-export-registro`. Pedido de Ángeles
+  («REGISTRO HORARIO.pdf»): registro a disposición de trabajadores, representantes e Inspección, y guardado fuera del
+  sistema. CSV por persona/centro/sociedad desde Personas → Control de fichajes y «Mi registro horario» en Mi jornada.
+- Decisiones provisionales en `design.md` (DNI solo RRHH/Admin, 366 días, encargado = su rama). `jornada_pct` se
+  rellena cuando AUTO-50 añada `jornadaPct`. Falta la 5.4 (RRHH descarga un periodo real tras el despliegue).
 
 ## AUTO-48 · Crear la ficha de RRHH desde Usuarios (2-dic-2026)
 

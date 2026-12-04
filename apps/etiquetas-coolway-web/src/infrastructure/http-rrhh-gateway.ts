@@ -499,6 +499,26 @@ export class HttpRrhhGateway {
     URL.revokeObjectURL(url);
   }
 
+  /**
+   * AUTO-51 · Descarga el registro horario legal (CSV) de un periodo. Sin ámbito, el propio; `empleado`, `centro` o
+   * `empresa` con su id según lo que te toque ver. Devuelve el nombre del fichero que puso la API.
+   */
+  async descargarRegistro(p: { desde: string; hasta: string; ambito?: 'empleado' | 'centro' | 'empresa'; id?: number }): Promise<string> {
+    const q = new URLSearchParams({ desde: p.desde, hasta: p.hasta });
+    if (p.ambito) q.set('ambito', p.ambito);
+    if (p.id != null) q.set('id', String(p.id));
+    const res = await apiFetch(`/rrhh/registro/export?${q.toString()}`);
+    if (!res.ok) throw new Error(await errorMessage(res, 'No se pudo descargar el registro horario.'));
+    const nombre = /filename="([^"]+)"/.exec(res.headers.get('Content-Disposition') ?? '')?.[1] ?? `registro-horario_${p.desde}_${p.hasta}.csv`;
+    const url = URL.createObjectURL(await res.blob());
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = nombre;
+    a.click();
+    URL.revokeObjectURL(url);
+    return nombre;
+  }
+
   /** Cancela (borrado lógico) una solicitud: PENDING el propio empleado o admin; APROBADA solo admin. */
   async anularAusencia(id: number): Promise<AbsenceDto> {
     const res = await apiFetch(`/rrhh/ausencias/${id}/anular`, { method: 'POST' });

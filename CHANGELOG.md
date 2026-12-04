@@ -3,6 +3,20 @@
 Registro de avances del proyecto de automatizaciones de Yorga.
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es/).
 
+## [2026-12-04] AUTO-51 · Exportar el registro horario legal (rama `feat/AUTO-51-export-registro`)
+
+### Añadido
+- **`GET /api/rrhh/registro/export`**: el registro horario legal en CSV (Excel en español: `;`, BOM UTF-8) de un
+  periodo (como mucho 366 días) para una persona, un centro o una sociedad. Una fila por franja (trabajo o pausa) con
+  sociedad, código, nombre, DNI, categoría, jornada, antigüedad, centro, fecha, zona horaria, inicio y fin en hora
+  local de la tienda, minutos, día sin cerrar, correcciones (quién y nota) e incidencias (marcajes que no encajan).
+- Un turno nocturno sale como una sola franja del día de la entrada (`22:00–06:00 (+1)`); una jornada abierta no se
+  alarga más de 16 h ni se inventan horas.
+- Permisos: RRHH/Admin todo; encargado su rama (incluidas bajas); trabajador lo suyo. **El DNI solo sale si exporta
+  RRHH/Admin** (decisión provisional). Cada descarga queda en la actividad de RRHH (acción `EXPORT`).
+- Web: «Exportar registro horario» en Personas → Control de fichajes y «Mi registro horario» en Mi jornada; guía al día.
+- Pruebas: `test/registro-legal.spec.ts` (17), `test/registro-legal.service.spec.ts` (9), `test/ExportarRegistro.spec.tsx` (7).
+
 ## [2026-12-02] AUTO-46 · «Mi semana» no suma horas de un día sin cerrar (rama `fix/AUTO-46-semana-dia-abierto`)
 
 ### Corregido
