@@ -39,11 +39,19 @@
 |---|---|---|---|
 | **AUTO-49** | `feat/AUTO-49-horario-habitual` | Horario habitual por persona o departamento con franja de entrada flexible; cuadrante > persona > departamento; no aplica en festivos ni ausencias | Pruebas de dominio, servicio y web; prueba real en local (persona y departamento): rechaza antes de la franja con el motivo, deja dentro, avisa al cumplir 8 h. La prueba real cazó un fallo (el contexto perdía la franja), arreglado con regresión |
 | **AUTO-51** | `feat/AUTO-51-export-registro` | Exportación CSV del registro legal (una fila por franja, correcciones visibles, días sin cerrar, zona de la tienda); permisos por rol; DNI solo para RRHH/Admin; traza en la actividad | 33 pruebas nuevas; prueba real en local con jornada partida, Canarias, turno nocturno y corrección |
-| **AUTO-50** | `feat/AUTO-50-listado-personal` | Importar el listado de nóminas y CONVENIOS.xlsx; convenio y % de jornada por persona, situación, historial de cambios | En curso al escribir esto (ver el comentario de la tarea) |
+| **AUTO-50** | `feat/AUTO-50-listado-personal` | Importar el listado de nóminas y CONVENIOS.xlsx; convenio y % de jornada por persona, situación, historial de cambios; RRHH los edita en la ficha | Listado real importado dos veces en local: 409 fichas y 32 convenios, 0 convenios desconocidos; el segundo import no cambia nada. Prueba real con la API: la ficha devuelve convenio, % e historial |
 | **AUTO-52** | — | Permisos del Estatuto actualizados | Propuesta en la tarea, pendiente de que Ángeles valide la tabla |
 
-Orden de merge recomendado: AUTO-49 → AUTO-50 → AUTO-51 (los tres añaden entradas al principio del CHANGELOG; el
-conflicto es trivial). AUTO-49 y AUTO-50 traen migración: se aplica sola al desplegar.
+Orden de merge recomendado: AUTO-49 → AUTO-50 → AUTO-51. Probadas las tres juntas (4-dic-2026):
+- Conflictos solo de «añadir en los dos lados», y se resuelven quedándose con ambos: CHANGELOG, ESTADO y, entre 49 y 50, el modelo `Employee` de `schema.prisma`.
+- Las dos migraciones se aplican limpias en una base vacía, sin diferencias con el esquema.
+- Typecheck y build en verde. Pruebas: API 648 (solo falla e2e-gt1 por pdftotext, igual que en main), web 128 y app 16.
+- Prueba real con la API: horario habitual sobre una ficha importada, y la exportación saca el % de jornada de AUTO-50.
+
+**Antes de usar AUTO-50 en producción:**
+1. Cargar CONVENIOS.xlsx.
+2. Poner a cada centro su código de sucursal (`SUC.01` = matrícula 1). Si no, todas las personas salen en «matrículas sin centro».
+3. Decidir qué hacer con la matrícula 0 (28 personas).
 
 ## 4. Siguiente fase (no empezada)
 
