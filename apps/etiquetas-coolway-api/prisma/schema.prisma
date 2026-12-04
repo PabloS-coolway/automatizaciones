@@ -209,6 +209,12 @@ model Convenio {
   maxMinSemana             Int?              @map("max_min_semana")
   descansoMinEntreJornadas Int?              @map("descanso_min_entre_jornadas")
   margenMinEntrada         Int?              @map("margen_min_entrada")
+  /// AUTO-50 · Código oficial del convenio colectivo (REGCON, 14 dígitos). `code` es el código interno de nóminas.
+  regconCode               String?           @map("regcon_code")
+  /// AUTO-50 · Vigencia (fecha de inicio de las tablas vigentes) según nóminas.
+  vigencia                 DateTime?         @db.Date
+  /// AUTO-50 · Personas con este convenio PROPIO (prevalece sobre el de la zona del centro).
+  employees                Employee[]
   createdAt                DateTime          @default(now()) @map("created_at")
 
   @@map("hr_convenio")
@@ -326,10 +332,42 @@ model Employee {
   pinBloqueadoHasta  DateTime?          @map("pin_bloqueado_hasta")
   turnos             Turno[]
   excepcionesJornada ExcepcionJornada[]
+  /// AUTO-50 · Convenio PROPIO (del listado de nóminas). `null` = el de la zona de su centro.
+  convenioId         Int?               @map("convenio_id")
+  convenio           Convenio?          @relation(fields: [convenioId], references: [id])
+  /// AUTO-50 · Porcentaje de jornada tal cual lo da nóminas (100, 75, 88.83…). `weeklyMinutes` se deriva de él.
+  jornadaPct         Float?             @map("jornada_pct")
+  /// AUTO-50 · Situación que RRHH quiere ver en el registro (guarda legal, excedencia, sustitución…). Texto libre.
+  situacion          String?
+  /// AUTO-50 · Fecha final del contrato (temporales), si consta.
+  fechaFinContrato   DateTime?          @map("fecha_fin_contrato") @db.Date
+  condiciones        EmployeeCondicion[]
 
   @@unique([companyId, employeeCode])
   @@index([managerId])
   @@map("hr_employee")
+}
+
+/// AUTO-50 · Historial de condiciones de un trabajador (cambio de situación que pide el registro horario): categoría,
+/// % de jornada, convenio, centro, situación o contrato. Append-only: nadie edita ni borra. Los valores se guardan
+/// como texto legible (nombre de la categoría, del convenio…) para que el historial no cambie si se renombra algo.
+model EmployeeCondicion {
+  id            Int      @id @default(autoincrement())
+  employeeId    Int      @map("employee_id")
+  employee      Employee @relation(fields: [employeeId], references: [id])
+  /// CATEGORIA | JORNADA_PCT | CONVENIO | CENTRO | SITUACION | CONTRATO
+  campo         String
+  valorAnterior String?  @map("valor_anterior")
+  valorNuevo    String?  @map("valor_nuevo")
+  /// Desde cuándo vale el valor nuevo (en el import, el día del import: nóminas no da la fecha real).
+  fechaEfecto   DateTime @map("fecha_efecto") @db.Date
+  /// IMPORT | MANUAL
+  origen        String
+  actorEmail    String   @map("actor_email")
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  @@index([employeeId, fechaEfecto])
+  @@map("hr_employee_condicion")
 }
 
 /// REQ-008 Fase 4 · Aviso in-app para un empleado (nueva solicitud a aprobar, decisión de su ausencia…). El

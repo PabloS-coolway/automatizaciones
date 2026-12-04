@@ -1,3 +1,4 @@
+import { convenioEfectivo } from '../domain/convenio-efectivo';
 import { Injectable } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '../../infrastructure/db/prisma.service';
@@ -27,10 +28,11 @@ export class PrismaJornadaRepository implements JornadaRepository {
         centerId: true,
         controlJornada: true,
         center: { select: { controlJornada: true, zone: { select: { convenio: true } } } },
+        convenio: true, // AUTO-50 · convenio propio (manda sobre el de la zona)
       },
     });
     if (!e) return null;
-    const conv = e.center?.zone?.convenio ?? null;
+    const conv = convenioEfectivo(e.convenio, e.center?.zone?.convenio).convenio;
     return {
       employeeId: e.id,
       weeklyMinutes: e.weeklyMinutes,

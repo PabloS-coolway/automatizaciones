@@ -40,6 +40,12 @@ export interface EmployeeRow {
   seccion: string | null;
   seccionId: number | null;
   fechaAntiguedad: string | null;
+  // AUTO-50 · Listado de nóminas (opcionales para no obligar a todos los dobles de prueba).
+  convenio?: string | null;
+  convenioId?: number | null;
+  jornadaPct?: number | null;
+  situacion?: string | null;
+  fechaFinContrato?: string | null;
 }
 
 /** REQ-012 · Campos de ficha que llegan del formulario (además de la identidad). */
@@ -51,6 +57,11 @@ export interface CamposFichaRrhh {
   contractTypeId?: number | null;
   seccionId?: number | null;
   fechaAntiguedad?: string | null;
+  // AUTO-50
+  convenioId?: number | null;
+  jornadaPct?: number | null;
+  situacion?: string | null;
+  fechaFinContrato?: string | null;
 }
 
 export interface NuevoEmpleado extends CamposFichaRrhh {
@@ -90,6 +101,20 @@ export interface RrhhCatalogos {
   categorias: { id: number; name: string }[];
   contratos: { id: number; code: string; name: string | null }[];
   secciones: { id: number; code: string; name: string | null }[];
+  /** AUTO-50 · Convenios (para el select de convenio propio de la ficha). */
+  convenios?: { id: number; code: string | null; name: string }[];
+}
+
+/** AUTO-50 · Una fila del historial de condiciones de un trabajador. */
+export interface CondicionRow {
+  id: number;
+  campo: string;
+  valorAnterior: string | null;
+  valorNuevo: string | null;
+  fechaEfecto: string;
+  origen: string;
+  actorEmail: string;
+  createdAt: Date;
 }
 
 /** Puerto: plantilla (Postgres). El enlace de identidad se resuelve por `userId` (1:1 con el login). */
@@ -104,6 +129,10 @@ export interface EmployeeRepository {
   update(id: number, data: EmpleadoUpdate, tx?: Prisma.TransactionClient): Promise<EmployeeRow>;
   /** REQ-012 · Catálogos maestros (empresas, categorías, contratos, secciones) para los selects de la ficha. */
   catalogos(): Promise<RrhhCatalogos>;
+  /** AUTO-50 · Escribe cambios en el historial de condiciones (append-only). */
+  registrarCondiciones(employeeId: number, cambios: { campo: string; valorAnterior: string | null; valorNuevo: string | null }[], meta: { fechaEfecto: Date; origen: 'IMPORT' | 'MANUAL'; actorEmail: string }, tx?: Prisma.TransactionClient): Promise<void>;
+  /** AUTO-50 · Historial de condiciones de un trabajador, del más reciente al más antiguo. */
+  condiciones(employeeId: number): Promise<CondicionRow[]>;
 }
 
 export const TIME_ENTRY_REPOSITORY = Symbol('TIME_ENTRY_REPOSITORY');

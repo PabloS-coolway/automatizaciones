@@ -2,6 +2,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { CreateEmployeeDto, UpdateEmployeeDto } from '@yorga/contracts';
 import {
   CamposFichaRrhh,
+  CondicionRow,
   EMPLOYEE_REPOSITORY,
   EmpleadoUpdate,
   EmployeeRepository,
@@ -11,6 +12,7 @@ import {
   StructureRepository,
 } from './ports';
 import { crearíaCiclo, empleadosVisibles, esRrhhRole } from '../domain/rrhh-org';
+import { cambiosCondiciones, Condiciones, pctTexto } from '../domain/listado-personal';
 import { PrismaService } from '../../infrastructure/db/prisma.service';
 import { RRHH_ACTIVITY_RECORDER, RrhhActivityRecorder } from './rrhh-activity.port';
 
@@ -186,8 +188,17 @@ export class RrhhService {
         { actorEmail: actor.email, action: 'UPDATE', entity: 'EMPLEADO', entityId: String(id), before: actual, after: actualizado, summary: `Editó la ficha de ${actualizado.fullName}` },
         tx,
       );
+      // AUTO-50 · Cambio de situación (categoría, % de jornada, convenio, centro, situación, contrato) → historial.
+      const cambios = cambiosCondiciones(condicionesDeFicha(actual), condicionesDeFicha(actualizado));
+      const ahora = new Date();
+      await this.repo.registrarCondiciones(id, cambios, { fechaEfecto: new Date(Date.UTC(ahora.getUTCFullYear(), ahora.getUTCMonth(), ahora.getUTCDate())), origen: 'MANUAL', actorEmail: actor.email }, tx);
       return actualizado;
     });
+  }
+
+  /** AUTO-50 · Historial de condiciones de un trabajador. */
+  condiciones(employeeId: number): Promise<CondicionRow[]> {
+    return this.repo.condiciones(employeeId);
   }
 
   /** REQ-012 · Catálogos maestros (empresas, categorías, contratos, secciones) para los selects de la ficha. */
@@ -213,6 +224,21 @@ export class RrhhService {
         throw new RrhhError('La fecha de antigüedad debe ser YYYY-MM-DD.');
       }
       out.fechaAntiguedad = dto.fechaAntiguedad;
+    }
+    // AUTO-50
+    if (dto.convenioId !== undefined) out.convenioId = dto.convenioId;
+    if (dto.situacion !== undefined) out.situacion = dto.situacion?.trim() || null;
+    if (dto.jornadaPct !== undefined) {
+      if (dto.jornadaPct !== null && (!Number.isFinite(dto.jornadaPct) || dto.jornadaPct <= 0 || dto.jornadaPct > 100)) {
+        throw new RrhhError('El porcentaje de jornada debe estar entre 0 y 100.');
+      }
+      out.jornadaPct = dto.jornadaPct;
+    }
+    if (dto.fechaFinContrato !== undefined) {
+      if (dto.fechaFinContrato !== null && !/^\d{4}-\d{2}-\d{2}$/.test(dto.fechaFinContrato)) {
+        throw new RrhhError('La fecha final de contrato debe ser YYYY-MM-DD.');
+      }
+      out.fechaFinContrato = dto.fechaFinContrato;
     }
     return out;
   }
@@ -247,4 +273,16 @@ export class RrhhService {
       return actualizado;
     });
   }
+}
+
+/** AUTO-50 · Condiciones legibles de una ficha, para comparar antes/después de una edición (historial). */
+function condicionesDeFicha(e: EmployeeRow): Condiciones {
+  return {
+    CATEGORIA: e.categoria,
+    JORNADA_PCT: pctTexto(e.jornadaPct),
+    CONVENIO: e.convenio ?? null,
+    CENTRO: e.center,
+    SITUACION: e.situacion ?? null,
+    CONTRATO: e.contrato,
+  };
 }

@@ -160,4 +160,47 @@ export interface ImportFichasResultDto {
     actualizados: number;
     saltados: number;
   };
+  /** AUTO-50 · Solo cuando el fichero es el «Listado de personal» de nóminas: lo que además hay que revisar. */
+  listado?: ResumenListadoDto;
+}
+
+/** AUTO-50 · Informe del import del listado de personal de nóminas. */
+export interface ResumenListadoDto {
+  /** Fichas existentes en las que no cambió ninguna condición (categoría, %, convenio, centro, situación, contrato). */
+  sinCambios: number;
+  /** Filas escritas en el historial de condiciones. */
+  cambiosRegistrados: number;
+  /** Fichas dadas de baja porque el listado trae fecha de baja. */
+  bajas: number;
+  /** Matrículas que no casan con el código de sucursal de ningún centro (sus personas no cambian de centro). */
+  matriculasSinCentro: { matricula: string; personas: number }[];
+  /** Códigos de convenio que no están en el catálogo (esas personas no cambian de convenio). */
+  conveniosDesconocidos: { codigo: string; nombre: string; personas: number }[];
+  /** Fichas de baja en el panel que en nóminas siguen activas: no se reactivan solas. */
+  bajaEnPanelActivaEnNominas: { fila: number; empresa: string; codigo: string; nombre: string }[];
+}
+
+// ---- AUTO-50 · Catálogo de convenios (POST /rrhh/import-convenios) ----
+
+export interface ImportConveniosResultDto {
+  creados: number;
+  actualizados: number;
+  saltados: { fila: number; motivo: string }[];
+  convenios: { codigo: string; nombre: string; regcon: string | null; vigencia: string | null; estado: 'CREADO' | 'ACTUALIZADO' }[];
+}
+
+// ---- AUTO-50 · Historial de condiciones (GET /rrhh/empleados/:id/condiciones) ----
+
+export type CampoCondicionDto = 'CATEGORIA' | 'JORNADA_PCT' | 'CONVENIO' | 'CENTRO' | 'SITUACION' | 'CONTRATO';
+
+export interface CondicionDto {
+  id: number;
+  campo: CampoCondicionDto;
+  valorAnterior: string | null;
+  valorNuevo: string | null;
+  /** YYYY-MM-DD */
+  fechaEfecto: string;
+  origen: 'IMPORT' | 'MANUAL';
+  actorEmail: string;
+  createdAt: string;
 }

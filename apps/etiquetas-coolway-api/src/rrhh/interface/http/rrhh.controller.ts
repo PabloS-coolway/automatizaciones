@@ -3,6 +3,7 @@ import { FileInterceptor } from '@nestjs/platform-express';
 import { memoryStorage } from 'multer';
 import type { Response } from 'express';
 import {
+  CondicionDto,
   CenterDto,
   CreateCenterDto,
   CreateDepartmentDto,
@@ -112,6 +113,11 @@ function toDto(e: EmployeeRow): EmployeeDto {
     seccion: e.seccion,
     seccionId: e.seccionId,
     fechaAntiguedad: e.fechaAntiguedad,
+    convenio: e.convenio ?? null,
+    convenioId: e.convenioId ?? null,
+    jornadaPct: e.jornadaPct ?? null,
+    situacion: e.situacion ?? null,
+    fechaFinContrato: e.fechaFinContrato ?? null,
   };
 }
 
@@ -328,6 +334,15 @@ export class RrhhController {
   async editar(@RrhhActor() actor: EmployeeRow, @Param('id') id: string, @Body() dto: UpdateEmployeeDto): Promise<EmployeeDto> {
     exigeGestion(actor);
     return toDto(await this.service.editar(Number(id), dto, { email: actor.email }).catch(traducir));
+  }
+
+  /** AUTO-50 · Historial de condiciones (categoría, % de jornada, convenio, centro, situación, contrato). Solo RRHH/Admin. */
+  @Get('empleados/:id/condiciones')
+  @UseGuards(RrhhGuard)
+  async condiciones(@RrhhActor() actor: EmployeeRow, @Param('id') id: string): Promise<CondicionDto[]> {
+    exigeGestion(actor);
+    const filas = await this.service.condiciones(Number(id));
+    return filas.map((f) => ({ ...f, campo: f.campo as CondicionDto['campo'], origen: f.origen as CondicionDto['origen'], createdAt: f.createdAt.toISOString() }));
   }
 
   @Post('empleados/:id/baja')
