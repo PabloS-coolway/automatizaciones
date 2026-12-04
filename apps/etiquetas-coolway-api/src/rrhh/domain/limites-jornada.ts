@@ -70,6 +70,12 @@ export interface Turno {
   inicio: number;
   fin: number;
   descansoMin: number;
+  /**
+   * AUTO-49 · Franja de entrada flexible (oficinas): se puede entrar entre `inicio` y `entradaHasta`; las horas del
+   * turno se miden desde `entradaHasta` (así `fin - entradaHasta - descanso` son las horas netas del día) y `fin` es
+   * la salida más tardía. Sin franja (hora fija o turno del cuadrante), no se pone.
+   */
+  entradaHasta?: number;
 }
 
 /**
@@ -77,7 +83,7 @@ export interface Turno {
  * de hora dura una hora más o menos de lo que dice el reloj. `null` si alguna hora no existe en esa zona.
  */
 export function duracionNetaTurno(turno: Turno, fecha: string, zona: string): number | null {
-  const ini = instanteDe(fecha, turno.inicio, zona);
+  const ini = instanteDe(fecha, turno.entradaHasta ?? turno.inicio, zona);
   const fin = instanteDe(fecha, turno.fin, zona);
   if (!ini || !fin) return null;
   return Math.round((fin.getTime() - ini.getTime()) / 60000) - turno.descansoMin;
@@ -139,7 +145,8 @@ export function evaluarMarcaje(ctx: ContextoJornada, marcaje: Marcaje, ahora: Da
     if (!turno) return rechazo('SIN_TURNO', 'Hoy no tienes turno en el cuadrante; habla con tu encargado.');
     if (minuto < turno.inicio - margen) {
       const desde = instanteDe(fecha, turno.inicio - margen, zona) ?? undefined;
-      return rechazo('ANTES_DE_TURNO', `Tu turno empieza a las ${horaTexto(turno.inicio)}; puedes fichar a partir de las ${horaTexto(turno.inicio - margen)}.`, desde);
+      const cuando = turno.entradaHasta != null ? `Tu franja de entrada es de ${horaTexto(turno.inicio)} a ${horaTexto(turno.entradaHasta)}` : `Tu turno empieza a las ${horaTexto(turno.inicio)}`;
+      return rechazo('ANTES_DE_TURNO', `${cuando}; puedes fichar a partir de las ${horaTexto(turno.inicio - margen)}.`, desde);
     }
     if (minuto >= turno.fin) {
       return rechazo('TURNO_TERMINADO', `Ya has terminado tu turno de hoy: acababa a las ${horaTexto(turno.fin)}.`);
@@ -189,7 +196,8 @@ export function proximoLimite(ctx: ContextoJornada, ahora: Date): { at: Date; mo
   const en = (min: number) => new Date(ahora.getTime() + Math.max(0, min) * 60000);
   const { turno, fecha, zona, limites, excepcion } = ctx;
   if (!excepcion && turno) {
-    const fin = instanteDe(fecha, turno.fin, zona);
+    // Con franja flexible el fin real depende de la hora de entrada: manda «cumples las X h» (AUTO-49).
+    const fin = turno.entradaHasta != null ? null : instanteDe(fecha, turno.fin, zona);
     if (fin) candidatos.push({ at: fin, motivo: `tu turno acaba a las ${horaTexto(turno.fin)}` });
     const neto = duracionNetaTurno(turno, fecha, zona);
     if (neto != null) candidatos.push({ at: en(neto - ctx.minutosHoy), motivo: `cumples las ${horasTexto(neto)} de tu turno` });
@@ -230,7 +238,7 @@ export function evaluarTurno(ctx: ContextoTurno): EvaluacionTurno {
   if (!Number.isInteger(turno.descansoMin) || turno.descansoMin < 0 || turno.descansoMin >= turno.fin - turno.inicio) motivos.push('El descanso no es válido para ese turno.');
   if (motivos.length) return { ok: false, motivos };
 
-  const ini = instanteDe(fecha, turno.inicio, zona);
+  const ini = instanteDe(fecha, turno.entradaHasta ?? turno.inicio, zona);
   const fin = instanteDe(fecha, turno.fin, zona);
   if (!ini) motivos.push(`Las ${horaTexto(turno.inicio)} no existen ese día (cambio de hora).`);
   if (!fin) motivos.push(`Las ${horaTexto(turno.fin)} no existen ese día (cambio de hora).`);
