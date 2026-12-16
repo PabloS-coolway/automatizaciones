@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../infrastructure/db/prisma.service';
+import type { SociedadCif } from '../domain/sociedad';
 import { FichaEmpleadoData, FichasImportRepository } from '../application/fichas-import.port';
 
 /**
@@ -10,11 +11,15 @@ import { FichaEmpleadoData, FichasImportRepository } from '../application/fichas
 export class PrismaFichasImportRepository implements FichasImportRepository {
   constructor(private readonly prisma: PrismaService) {}
 
-  async upsertCompany(code: string, name: string): Promise<{ id: number }> {
+  listSociedades(): Promise<SociedadCif[]> {
+    return this.prisma.sociedad.findMany({ orderBy: { id: 'asc' } });
+  }
+
+  async upsertCompany(code: string, name: string, sociedadId?: number): Promise<{ id: number }> {
     return this.prisma.company.upsert({
       where: { code },
-      update: { name },
-      create: { code, name },
+      update: { name, sociedadId },
+      create: { code, name, sociedadId },
       select: { id: true },
     });
   }

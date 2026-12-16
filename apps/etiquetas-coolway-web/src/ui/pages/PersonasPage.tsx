@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
-import { Alert, Badge, Button, Card, Form, Modal, Nav, Spinner } from 'react-bootstrap';
+import { Alert, Badge, Button, Card, Form, Modal, Nav, Spinner, Table } from 'react-bootstrap';
 import { Diagram3, Download, PencilSquare, PersonDash, PersonCheck, PlusLg, Building, ClockHistory, ListUl, Search, FileEarmarkArrowUp, Collection, CalendarWeek, Shop } from 'react-bootstrap-icons';
 import {
   RRHH_ROLE_LABELS,
@@ -11,6 +11,8 @@ import {
   type RrhhRole,
   type RrhhCatalogosDto,
   type EmpleadoPermisosDto,
+  type CampoCondicionDto,
+  type CondicionDto,
 } from '@yorga/contracts';
 import { rrhhGateway } from '../composition';
 import { useRrhh } from '../rrhh/RrhhContext';
@@ -27,7 +29,9 @@ import { Skeleton, SkeletonTable } from '../components/Skeleton';
 import { plantillaACsv } from '../../domain/plantilla-csv';
 import { ImportFichasModal } from './ImportFichasModal';
 
-const VACIO = { email: '', fullName: '', rrhhRole: 'EMPLEADO' as RrhhRole, position: '', managerId: '', centerId: '', departmentId: '', weeklyHours: '', annualLeaveDays: '', birthDate: '', hideBirthday: false, fichajeDesde: '', companyId: '', employeeCode: '', dni: '', categoriaId: '', contractTypeId: '', seccionId: '', fechaAntiguedad: '' };
+const VACIO = { email: '', fullName: '', rrhhRole: 'EMPLEADO' as RrhhRole, position: '', managerId: '', centerId: '', departmentId: '', weeklyHours: '', annualLeaveDays: '', birthDate: '', hideBirthday: false, fichajeDesde: '', companyId: '', employeeCode: '', dni: '', categoriaId: '', contractTypeId: '', seccionId: '', fechaAntiguedad: '', convenioId: '', jornadaPct: '', situacion: '', fechaFinContrato: '' };
+/** AUTO-50 · Etiqueta legible de cada condición del historial. */
+const ETIQUETA_CONDICION: Record<CampoCondicionDto, string> = { CATEGORIA: 'Categoría', JORNADA_PCT: '% jornada', CONVENIO: 'Convenio', CENTRO: 'Centro', SITUACION: 'Situación', CONTRATO: 'Contrato' };
 type Vista = 'plantilla' | 'organigrama' | 'fichajes' | 'cuadrante' | 'jornada' | 'estructura' | 'maestros' | 'actividad';
 
 /**
@@ -45,6 +49,8 @@ export function PersonasPage() {
   const [catalogos, setCatalogos] = useState<RrhhCatalogosDto>({ empresas: [], categorias: [], contratos: [], secciones: [] });
   const [permisos, setPermisos] = useState<EmpleadoPermisosDto | null>(null);
   const [permisosCargando, setPermisosCargando] = useState(false);
+  // AUTO-50 · Historial de condiciones de la ficha abierta (categoría, % de jornada, convenio, centro, situación, contrato).
+  const [condiciones, setCondiciones] = useState<CondicionDto[] | null>(null);
   const [importFichas, setImportFichas] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -123,8 +129,14 @@ export function PersonasPage() {
       contractTypeId: e.contractTypeId != null ? String(e.contractTypeId) : '',
       seccionId: e.seccionId != null ? String(e.seccionId) : '',
       fechaAntiguedad: e.fechaAntiguedad ?? '',
+      convenioId: e.convenioId != null ? String(e.convenioId) : '',
+      jornadaPct: e.jornadaPct != null ? String(e.jornadaPct) : '',
+      situacion: e.situacion ?? '',
+      fechaFinContrato: e.fechaFinContrato ?? '',
     });
     setFormError('');
+    setCondiciones(null);
+    if (puedeGestionar) rrhhGateway.condiciones(e.id).then(setCondiciones).catch(() => setCondiciones(null));
     // REQ-012 · permisos efectivos del empleado (zona → convenio → permisos), solo lectura.
     setPermisos(null);
     setPermisosCargando(true);
@@ -200,6 +212,11 @@ export function PersonasPage() {
           contractTypeId,
           seccionId,
           fechaAntiguedad,
+          // AUTO-50 · cada cambio de condiciones queda en el historial (origen manual).
+          convenioId: form.convenioId ? Number(form.convenioId) : null,
+          jornadaPct: form.jornadaPct.trim() ? Number(form.jornadaPct.replace(',', '.')) : null,
+          situacion: form.situacion.trim() || null,
+          fechaFinContrato: form.fechaFinContrato.trim() || null,
         });
         setNotice(`Ficha de ${upd.fullName} actualizada.`);
       }
@@ -584,6 +601,60 @@ export function PersonasPage() {
                   ))}
                 </Form.Select>
               </div>
+
+              {/* AUTO-50 · Del listado de nóminas: convenio propio, % de jornada, situación y fin de contrato */}
+              {editId != null && (
+                <>
+                  <div className="col-12 col-sm-6">
+                    <Form.Label className="fw-medium mb-1" htmlFor="e-convenio">Convenio propio</Form.Label>
+                    <Form.Select id="e-convenio" value={form.convenioId} onChange={(ev) => setForm({ ...form, convenioId: ev.target.value })}>
+                      <option value="">— El de la zona de su centro —</option>
+                      {(catalogos.convenios ?? []).map((c) => (
+                        <option key={c.id} value={c.id}>{c.code ? `${c.code} · ${c.name}` : c.name}</option>
+                      ))}
+                    </Form.Select>
+                  </div>
+                  <div className="col-6 col-sm-3">
+                    <Form.Label className="fw-medium mb-1" htmlFor="e-pct">% de jornada</Form.Label>
+                    <Form.Control id="e-pct" inputMode="decimal" value={form.jornadaPct} onChange={(ev) => setForm({ ...form, jornadaPct: ev.target.value })} placeholder="100" />
+                  </div>
+                  <div className="col-6 col-sm-3">
+                    <Form.Label className="fw-medium mb-1" htmlFor="e-fin">Fin de contrato</Form.Label>
+                    <Form.Control id="e-fin" type="date" value={form.fechaFinContrato} onChange={(ev) => setForm({ ...form, fechaFinContrato: ev.target.value })} />
+                  </div>
+                  <div className="col-12">
+                    <Form.Label className="fw-medium mb-1" htmlFor="e-situacion">Situación</Form.Label>
+                    <Form.Control id="e-situacion" value={form.situacion} onChange={(ev) => setForm({ ...form, situacion: ev.target.value })} placeholder="Guarda legal, excedencia, sustitución…" />
+                  </div>
+                  {puedeGestionar && (
+                    <div className="col-12">
+                      <div className="text-secondary small text-uppercase fw-semibold mb-1">Historial de condiciones</div>
+                      {!condiciones ? (
+                        <div className="text-secondary small">—</div>
+                      ) : condiciones.length === 0 ? (
+                        <div className="text-secondary small">Sin cambios registrados.</div>
+                      ) : (
+                        <div className="table-responsive" style={{ maxHeight: 200 }}>
+                          <Table size="sm" className="small align-middle mb-0">
+                            <thead><tr><th>Desde</th><th>Qué</th><th>Antes</th><th>Ahora</th><th>Origen</th></tr></thead>
+                            <tbody>
+                              {condiciones.map((c) => (
+                                <tr key={c.id}>
+                                  <td className="text-nowrap">{c.fechaEfecto}</td>
+                                  <td>{ETIQUETA_CONDICION[c.campo]}</td>
+                                  <td className="text-secondary">{c.valorAnterior ?? '—'}</td>
+                                  <td>{c.valorNuevo ?? '—'}</td>
+                                  <td className="text-secondary" title={c.actorEmail}>{c.origen === 'IMPORT' ? 'nóminas' : 'a mano'}</td>
+                                </tr>
+                              ))}
+                            </tbody>
+                          </Table>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </>
+              )}
 
               {/* REQ-012 · Permisos efectivos por convenio (solo lectura), al editar */}
               {editId != null && (

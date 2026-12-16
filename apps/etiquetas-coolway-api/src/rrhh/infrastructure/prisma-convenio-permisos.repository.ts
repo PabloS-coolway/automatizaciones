@@ -1,11 +1,13 @@
 import { Injectable } from '@nestjs/common';
+import { convenioEfectivo } from '../domain/convenio-efectivo';
 import { PrismaService } from '../../infrastructure/db/prisma.service';
 import { AbsenceTypeInput, ConvenioPermisoInput } from '../domain/convenio-permisos';
 import { ConvenioPermisosRepository, EmpleadoConvenioChain } from '../application/convenio-permisos.port';
 
 /**
  * REQ-012 · Adapter Prisma del resolver de permisos. La cadena convenio se deriva por
- * `employee.center.zone.convenio` (la zona vive en el centro, decisión de diseño). Se verifica contra Postgres.
+ * `employee.center.zone.convenio` (la zona vive en el centro, decisión de diseño); desde AUTO-50 manda el convenio
+ * propio de la persona si lo tiene. Se verifica contra Postgres.
  */
 @Injectable()
 export class PrismaConvenioPermisosRepository implements ConvenioPermisosRepository {
@@ -16,6 +18,7 @@ export class PrismaConvenioPermisosRepository implements ConvenioPermisosReposit
       where: { id: employeeId },
       select: {
         id: true,
+        convenio: { select: { id: true, name: true } }, // AUTO-50 · convenio propio
         center: {
           select: {
             zone: {
@@ -28,10 +31,12 @@ export class PrismaConvenioPermisosRepository implements ConvenioPermisosReposit
     if (!emp) return null;
 
     const zone = emp.center?.zone ?? null;
+    // AUTO-50 · Manda el convenio propio de la persona (listado de nóminas); si no tiene, el de la zona de su centro.
+    const conv = convenioEfectivo(emp.convenio, zone?.convenio).convenio;
     return {
       employeeId: emp.id,
       zona: zone ? { id: zone.id, name: zone.name } : null,
-      convenio: zone?.convenio ? { id: zone.convenio.id, name: zone.convenio.name } : null,
+      convenio: conv ? { id: conv.id, name: conv.name } : null,
     };
   }
 

@@ -25,6 +25,7 @@ class FakeRepo implements FichasImportRepository {
     return Promise.resolve(nuevo);
   }
 
+  async listSociedades() { return [{ id: 3, cif: 'B98790447', name: 'MOOMAI, S.L.', registraHorario: false }]; }
   upsertCompany(code: string) { return this.upsert(this.companies, code); }
   upsertZone(name: string) { return this.upsert(this.zones, name); }
   async upsertCenter(name: string, _brand: string, zoneId: number | null) {

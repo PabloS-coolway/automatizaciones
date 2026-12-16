@@ -67,6 +67,8 @@ function empFake(managerId: number | null = null): EmployeeRepository {
     create: async () => base,
     update: async () => base,
     catalogos: async () => ({ empresas: [], categorias: [], contratos: [], secciones: [] }),
+    registrarCondiciones: async () => undefined,
+    condiciones: async () => [],
   };
 }
 
@@ -252,6 +254,8 @@ describe('AusenciaService · aviso sin responsable', () => {
       create: async () => ({ id: 1 } as never),
       update: async () => ({ id: 1 } as never),
       catalogos: async () => ({ empresas: [], categorias: [], contratos: [], secciones: [] }),
+      registrarCondiciones: async () => undefined,
+      condiciones: async () => [],
     };
     const svc = new AusenciaService(tiposRepo(tipo()), ausRepo(), emp, notif, storageFake(), recorderSpy().recorder, db);
     await svc.solicitar(1, { typeId: 1, startDate: `${dd}01`, endDate: `${dd}03` }, actor);

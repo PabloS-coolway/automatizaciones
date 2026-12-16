@@ -64,7 +64,7 @@ export interface ColumnasFichas {
   zona: number;
 }
 
-function normaliza(s: string | undefined): string {
+export function normaliza(s: string | undefined): string {
   return String(s ?? '')
     .trim()
     .toLowerCase()
@@ -73,7 +73,7 @@ function normaliza(s: string | undefined): string {
     .replace(/[̀-ͯ]/g, '');
 }
 
-function texto(cell: ExcelJS.Cell): string {
+export function texto(cell: ExcelJS.Cell): string {
   const v = cell.value;
   if (v == null) return '';
   if (v instanceof Date) return formatearFecha(v) ?? '';
@@ -94,7 +94,7 @@ function formatearFecha(d: Date): string | null {
 }
 
 /** Lee una celda de fecha: si es Date la formatea; si es texto YYYY-MM-DD lo respeta; si no, `null`. */
-function fecha(cell: ExcelJS.Cell): string | null {
+export function fecha(cell: ExcelJS.Cell): string | null {
   const v = cell.value;
   if (v instanceof Date) return formatearFecha(v);
   const t = texto(cell).trim();
@@ -104,7 +104,7 @@ function fecha(cell: ExcelJS.Cell): string | null {
 }
 
 /** ¿El texto es un código de empresa (dígitos puros)? Distingue una ficha de una cabecera de grupo/total. */
-function esCodigoEmpresa(a: string): boolean {
+export function esCodigoEmpresa(a: string): boolean {
   return /^\d+$/.test(a.trim());
 }
 
@@ -157,7 +157,7 @@ export function localizarColumnasFichas(cabeceras: (string | undefined)[]): Colu
 }
 
 /** Carga tolerante del workbook (BUG-007: algunos .xlsx válidos necesitan re-empaquetar el zip). */
-async function cargarWorkbook(buffer: Buffer): Promise<ExcelJS.Workbook> {
+export async function cargarWorkbook(buffer: Buffer): Promise<ExcelJS.Workbook> {
   try {
     const wb = new ExcelJS.Workbook();
     await wb.xlsx.load(buffer as unknown as Parameters<typeof wb.xlsx.load>[0]);
@@ -171,7 +171,7 @@ async function cargarWorkbook(buffer: Buffer): Promise<ExcelJS.Workbook> {
 }
 
 /** Localiza la fila de cabecera (la que contiene «Empresa» y «Nombre empleado»); las primeras filas van en blanco. */
-function localizarFilaCabecera(ws: ExcelJS.Worksheet): number {
+export function localizarFilaCabecera(ws: ExcelJS.Worksheet): number {
   const maxBuscar = Math.min(ws.rowCount, 15);
   for (let r = 1; r <= maxBuscar; r++) {
     const cabeceras: (string | undefined)[] = [];

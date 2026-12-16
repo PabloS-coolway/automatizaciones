@@ -123,6 +123,7 @@ function EmpresasSeccion({ empresas, onError, onChange }: { empresas: CompanyDto
             <tr className="text-secondary small text-uppercase">
               <th>Código</th>
               <th>Nombre</th>
+              <th>CIF</th>
               <th className="text-end">Empleados</th>
               <th />
             </tr>
@@ -131,12 +132,13 @@ function EmpresasSeccion({ empresas, onError, onChange }: { empresas: CompanyDto
             {empresas.map((c) => (
               <tr key={c.id}>
                 <td><Badge bg="secondary-subtle" text="secondary">{c.code}</Badge></td>
-                <td>{c.name}</td>
+                <td>{c.name} {!c.registraHorario && <Badge bg="warning-subtle" text="warning">Sin registro horario</Badge>}</td>
+                <td className="text-secondary">{c.cif ?? '—'}</td>
                 <td className="text-end text-secondary">{c.employees}</td>
                 <td className="text-end"><Acciones onEdit={() => setModal(c)} onDelete={() => borrar(c)} busy={busyId === c.id} deshabilitarBorrar={c.employees > 0} /></td>
               </tr>
             ))}
-            {empresas.length === 0 && <Vacio colSpan={4} texto="Aún no hay empresas." />}
+            {empresas.length === 0 && <Vacio colSpan={5} texto="Aún no hay empresas." />}
           </tbody>
         </Table>
       </Card.Body>
@@ -233,6 +235,25 @@ function ConveniosSeccion({ convenios, onError, onChange }: { convenios: Conveni
   const [modal, setModal] = useState<null | ConvenioDto | 'nuevo'>(null);
   const [permisosDe, setPermisosDe] = useState<ConvenioDto | null>(null);
   const [busyId, setBusyId] = useState<number | null>(null);
+  // AUTO-50 · Importar el catálogo de convenios de nóminas (CONVENIOS.xlsx): código, nombre, REGCON y vigencia.
+  const [importando, setImportando] = useState(false);
+  const [importado, setImportado] = useState('');
+
+  async function importar(file: File | undefined) {
+    if (!file) return;
+    setImportando(true);
+    setImportado('');
+    onError('');
+    try {
+      const r = await rrhhGateway.importarConvenios(file);
+      setImportado(`Catálogo importado: ${r.creados} convenios nuevos y ${r.actualizados} actualizados${r.saltados.length ? `; ${r.saltados.length} filas saltadas (${r.saltados.map((x) => `fila ${x.fila}: ${x.motivo}`).join('; ')})` : ''}.`);
+      onChange();
+    } catch (err) {
+      onError((err as Error).message);
+    } finally {
+      setImportando(false);
+    }
+  }
 
   async function borrar(c: ConvenioDto) {
     if (!confirm(`¿Borrar el convenio "${c.name}"?`)) return;
@@ -252,6 +273,14 @@ function ConveniosSeccion({ convenios, onError, onChange }: { convenios: Conveni
     <Card>
       <Card.Body>
         <Cabecera titulo={`Convenios (${convenios.length})`} onNueva={() => setModal('nuevo')} />
+        <div className="d-flex flex-wrap align-items-center gap-2 mb-3 small">
+          <Form.Label htmlFor="importar-convenios" className="btn btn-sm btn-outline-secondary mb-0" aria-disabled={importando}>
+            {importando ? <Spinner animation="border" size="sm" /> : 'Importar catálogo de nóminas (CONVENIOS.xlsx)'}
+          </Form.Label>
+          <Form.Control id="importar-convenios" type="file" accept=".xlsx" className="d-none" disabled={importando} onChange={(e) => { const input = e.target as HTMLInputElement; void importar(input.files?.[0]); input.value = ''; }} />
+          <span className="text-secondary">Crea o completa cada convenio por su código de nóminas; el listado de personal los casa por ese código.</span>
+        </div>
+        {importado && <Alert variant="success" onClose={() => setImportado('')} dismissible className="small">{importado}</Alert>}
         <Table hover responsive className="align-middle mb-0">
           <thead>
             <tr className="text-secondary small text-uppercase">
