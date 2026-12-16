@@ -69,6 +69,11 @@ Cambio SDD en `openspec/changes/auto-46-app-fichaje-cuadrantes/` (tareas en su `
 - 2-dic-2026: PR #75 (PIN solo RRHH + estilo de Tareas) mergeado y desplegado. En rama aparte
   `fix/AUTO-46-semana-dia-abierto`: «Mi semana» ya no suma hasta hoy un día pasado sin cerrar (salían 27 h 52).
 
+## AUTO-58 · Exportar el registro por CIF (16-dic-2026)
+
+- Rama `feat/AUTO-58-exportar-por-cif`, sin migración. Una empresa solo entra en su sociedad si tiene CIF, que se asigna
+  al importar el listado de personal (AUTO-50).
+
 ## AUTO-51 · Exportar el registro horario legal (4-dic-2026)
 
 - Rama `feat/AUTO-51-export-registro`, cambio `openspec/changes/auto-51-export-registro`. Pedido de Ángeles

@@ -186,6 +186,8 @@ export function registroPorDias(filas: FichajeRegistro[], desde: string, hasta: 
 export interface IdentidadRegistro {
   sociedadCodigo: string;
   sociedad: string;
+  /** AUTO-58 · CIF de la sociedad jurídica (vacío si la empresa no tiene). */
+  cif: string;
   codigoEmpleado: string;
   nombre: string;
   /** `null` = no se incluye (quien exporta no es RRHH/Admin). */
@@ -200,6 +202,7 @@ export interface IdentidadRegistro {
 export const CABECERA_REGISTRO = [
   'sociedad_codigo',
   'sociedad',
+  'cif',
   'codigo_empleado',
   'nombre',
   'dni',
@@ -254,6 +257,7 @@ export function filasRegistro(id: IdentidadRegistro, dias: DiaRegistro[]): strin
   const base = [
     id.sociedadCodigo,
     id.sociedad,
+    id.cif,
     id.codigoEmpleado,
     id.nombre,
     id.dni ?? '',

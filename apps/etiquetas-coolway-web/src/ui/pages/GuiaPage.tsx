@@ -198,7 +198,7 @@ const CAPITULOS: Capitulo[] = [
       'Ver el organigrama y exportar la plantilla a CSV.',
       '(RRHH/Admin) Gestionar empresas, zonas, convenios y los permisos de cada convenio.',
       '(Encargados y RRHH) Montar el cuadrante semanal, los horarios de las tiendas y las tablets de fichaje.',
-      '(Encargados y RRHH) En «Control de fichajes», «Exportar registro horario»: el registro legal de una persona, un centro o (RRHH/Admin) una sociedad en un periodo, en CSV para Excel, para guardarlo fuera del sistema o entregarlo a Inspección. El DNI solo sale si exporta RRHH/Admin, y cada descarga queda en la actividad de RRHH.',
+      '(Encargados y RRHH) En «Control de fichajes», «Exportar registro horario»: el registro legal de una persona, un centro o (RRHH/Admin) una sociedad entera por su CIF o un solo código de empresa, en un periodo, en CSV para Excel, para guardarlo fuera del sistema o entregarlo a Inspección. El DNI solo sale si exporta RRHH/Admin, y cada descarga queda en la actividad de RRHH.',
     ],
     secciones: [
       {
