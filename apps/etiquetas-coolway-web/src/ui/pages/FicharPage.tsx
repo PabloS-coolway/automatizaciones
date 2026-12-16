@@ -6,6 +6,7 @@ import { rrhhGateway } from '../composition';
 import { useRrhh } from '../rrhh/RrhhContext';
 import { formatearMinutos } from '../../domain/fichaje-csv';
 import { MiMesFichajes } from './personas/MiMesFichajes';
+import { ExportarRegistro } from './personas/ExportarRegistro';
 import { Skeleton, SkeletonLines } from '../components/Skeleton';
 import { etiquetaZona, horaFichaje } from '../../domain/jornada';
 
@@ -228,6 +229,8 @@ export function FicharPage() {
             </Card>
           )}
 
+          {/* AUTO-51 · Descargar mi registro horario (el trabajador tiene derecho a verlo). */}
+          <ExportarRegistro modo="propio" />
           </div>
           <div className="col-12 col-lg-7">
             {/* Mi jornada por mes (calendario, con faltantes y auto-edición) */}
