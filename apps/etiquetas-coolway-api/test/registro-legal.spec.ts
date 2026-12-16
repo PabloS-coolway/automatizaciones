@@ -67,7 +67,7 @@ describe('registro legal · franjas de un día', () => {
     expect(d.franjas).toHaveLength(1);
     expect(d.minutosTrabajados).toBe(60);
     expect(d.incidencias).toEqual(['Entrada 09:05 ignorada (no encaja en la secuencia)']);
-    expect(filasRegistro(identidad(), [d])[0][20]).toContain('Entrada 09:05 ignorada');
+    expect(filasRegistro(identidad(), [d])[0][21]).toContain('Entrada 09:05 ignorada');
   });
 });
 
@@ -89,9 +89,9 @@ describe('registro legal · correcciones (criterio 4)', () => {
     ]);
     const id = identidad();
     const [fila] = filasRegistro(id, [d]);
-    expect(fila[13]).toBe('09:00');
-    expect(fila[19]).toContain('Entrada 09:40 anulada por rrhh@yorga.test (olvidó fichar)');
-    expect(fila[19]).toContain('Entrada 09:00 añadida por rrhh@yorga.test');
+    expect(fila[14]).toBe('09:00');
+    expect(fila[20]).toContain('Entrada 09:40 anulada por rrhh@yorga.test (olvidó fichar)');
+    expect(fila[20]).toContain('Entrada 09:00 añadida por rrhh@yorga.test');
   });
 
   it('un día con todo anulado sale igual (fila sin franja) para que la anulación conste', () => {
@@ -101,8 +101,8 @@ describe('registro legal · correcciones (criterio 4)', () => {
     expect(dias[0].franjas).toHaveLength(0);
     const filas = filasRegistro(identidad(), dias);
     expect(filas).toHaveLength(1);
-    expect(filas[0][12]).toBe('');
-    expect(filas[0][19]).toContain('Entrada 09:00 anulada');
+    expect(filas[0][13]).toBe('');
+    expect(filas[0][20]).toContain('Entrada 09:00 anulada');
   });
 });
 
@@ -114,9 +114,9 @@ describe('registro legal · hora local y zonas (criterio 3)', () => {
       '2026-12-02',
     );
     const [fila] = filasRegistro(identidad(), [d]);
-    expect(fila[11]).toBe('Atlantic/Canary');
-    expect(fila[13]).toBe('09:00');
-    expect(fila[14]).toBe('17:00');
+    expect(fila[12]).toBe('Atlantic/Canary');
+    expect(fila[14]).toBe('09:00');
+    expect(fila[15]).toBe('17:00');
   });
 
   it('turno nocturno: una sola franja del día de la entrada, con el fin en (+1)', () => {
@@ -125,7 +125,7 @@ describe('registro legal · hora local y zonas (criterio 3)', () => {
     expect(dias.map((d) => d.fecha)).toEqual(['2026-12-02']);
     expect(dias[0]).toMatchObject({ minutosTrabajados: 150, sinCerrar: false });
     const [fila] = filasRegistro(identidad(), dias);
-    expect([fila[13], fila[14]]).toEqual(['22:00', '00:30 (+1)']);
+    expect([fila[14], fila[15]]).toEqual(['22:00', '00:30 (+1)']);
   });
 
   it('salida olvidada: el día queda sin cerrar y al día siguiente se empieza de cero', () => {
@@ -151,13 +151,13 @@ describe('registro legal · hora local y zonas (criterio 3)', () => {
     const [d] = registroPorDias([f('IN', '2026-10-24T22:00:00Z'), f('OUT', '2026-10-25T07:00:00Z')], '2026-10-25', '2026-10-25');
     expect(d.minutosTrabajados).toBe(540);
     const [fila] = filasRegistro(identidad(), [d]);
-    expect([fila[13], fila[14]]).toEqual(['00:00', '08:00']);
+    expect([fila[14], fila[15]]).toEqual(['00:00', '08:00']);
   });
 
   it('fichajes sin zona (anteriores a AUTO-46) se leen en Europe/Madrid', () => {
     const [d] = registroPorDias([f('IN', '2026-12-02T08:00:00Z', { timeZone: null }), f('OUT', '2026-12-02T09:00:00Z', { timeZone: null })], '2026-12-02', '2026-12-02');
     expect(d.zona).toBe('Europe/Madrid');
-    expect(filasRegistro(identidad(), [d])[0][13]).toBe('09:00');
+    expect(filasRegistro(identidad(), [d])[0][14]).toBe('09:00');
   });
 
   it('solo entran los días del periodo pedido (inclusive)', () => {
@@ -170,7 +170,7 @@ describe('registro legal · CSV', () => {
   it('lleva BOM, cabecera, `;` y escapa los valores con separador', () => {
     const [d] = registroPorDias([f('IN', '2026-12-02T08:00:00Z'), f('OUT', '2026-12-02T09:00:00Z')], '2026-12-02', '2026-12-02');
     const csv = registroACsv(filasRegistro(identidad({ nombre: 'PÉREZ; ANA' }), [d]));
-    expect(csv.startsWith('﻿sociedad_codigo;sociedad;')).toBe(true);
+    expect(csv.startsWith('﻿sociedad_codigo;sociedad;cif;')).toBe(true);
     const lineas = csv.trim().split('\r\n');
     expect(lineas).toHaveLength(2);
     expect(lineas[1]).toContain('"PÉREZ; ANA"');
@@ -180,9 +180,9 @@ describe('registro legal · CSV', () => {
   it('sin DNI cuando la identidad no lo trae y jornada en horas con coma', () => {
     const [d] = registroPorDias([f('IN', '2026-12-02T08:00:00Z'), f('OUT', '2026-12-02T09:00:00Z')], '2026-12-02', '2026-12-02');
     const [fila] = filasRegistro(identidad({ dni: null, weeklyMinutes: 1830, jornadaPct: 76.14 }), [d]);
-    expect(fila[4]).toBe('');
-    expect(fila[6]).toBe('76,14');
-    expect(fila[7]).toBe('30,5');
+    expect(fila[5]).toBe('');
+    expect(fila[7]).toBe('76,14');
+    expect(fila[8]).toBe('30,5');
   });
 });
 
@@ -190,6 +190,7 @@ function identidad(over: Partial<IdentidadRegistro> = {}): IdentidadRegistro {
   return {
     sociedadCodigo: '105',
     sociedad: 'SOCIEDAD PRUEBA',
+    cif: 'A11111111',
     codigoEmpleado: '7',
     nombre: 'PRUEBA, ANA',
     dni: '00000000T',

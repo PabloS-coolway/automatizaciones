@@ -2,11 +2,11 @@ import { Inject, Injectable } from '@nestjs/common';
 import { gestionaPlantilla } from '../domain/rrhh-org';
 import { filasRegistro, registroACsv, registroPorDias, type IdentidadRegistro } from '../domain/registro-legal';
 import { esYmd, rangoDiaEn, sumarDias, ZONA_POR_DEFECTO } from '../domain/zona-horaria';
-import { EmployeeRow, MaestrosRepository, RRHH_MAESTROS_REPOSITORY, TIME_ENTRY_REPOSITORY, TimeEntryRepository } from './ports';
+import { CompanyRow, EmployeeRow, MaestrosRepository, RRHH_MAESTROS_REPOSITORY, TIME_ENTRY_REPOSITORY, TimeEntryRepository } from './ports';
 import { RRHH_ACTIVITY_RECORDER, RrhhActivityRecorder } from './rrhh-activity.port';
 import { RrhhError, RrhhService } from './rrhh.service';
 
-export const AMBITOS_REGISTRO = ['empleado', 'centro', 'empresa'] as const;
+export const AMBITOS_REGISTRO = ['empleado', 'centro', 'empresa', 'sociedad'] as const;
 export type AmbitoRegistro = (typeof AMBITOS_REGISTRO)[number];
 
 /** Días que puede abarcar una exportación (para un periodo mayor, varias descargas). */
@@ -20,6 +20,8 @@ export interface PeticionRegistro {
   hasta: string;
   ambito?: string;
   id?: number;
+  /** AUTO-58 · Solo con `ambito=sociedad`: el CIF, que agrupa varios códigos de empresa. */
+  cif?: string;
 }
 
 export interface RegistroExportado {
@@ -30,7 +32,8 @@ export interface RegistroExportado {
 }
 
 /**
- * AUTO-51 · Exporta el registro horario legal (CSV) de un trabajador, un centro o una sociedad. La visibilidad es la
+ * AUTO-51 · Exporta el registro horario legal (CSV) de un trabajador, un centro, un código de empresa
+ * o una sociedad entera por su CIF (AUTO-58). La visibilidad es la
  * de la plantilla (`listVisible`: RRHH/Admin todo, encargado su rama, trabajador él mismo) e incluye las bajas, porque
  * el registro de quien ya no está se sigue teniendo que poder enseñar. El DNI solo sale si exporta RRHH/Admin. Cada
  * exportación queda en la actividad de RRHH.
@@ -47,19 +50,28 @@ export class RegistroLegalService {
   async exportar(actor: EmployeeRow, p: PeticionRegistro): Promise<RegistroExportado> {
     const { desde, hasta } = validarPeriodo(p.desde, p.hasta);
     const ambito = (p.ambito ?? 'empleado') as AmbitoRegistro;
-    if (!AMBITOS_REGISTRO.includes(ambito)) throw new RrhhError('Ámbito inválido (empleado, centro o empresa).');
-    const id = p.id ?? (ambito === 'empleado' ? actor.id : undefined);
-    if (id == null || !Number.isInteger(id)) throw new RrhhError(`Falta el ${ambito === 'empresa' ? 'código de sociedad' : ambito} a exportar.`);
+    if (!AMBITOS_REGISTRO.includes(ambito)) throw new RrhhError('Ámbito inválido (empleado, centro, empresa o sociedad).');
+    const porCif = ambito === 'sociedad';
+    const id = porCif ? (p.cif ?? '').trim().toUpperCase() : (p.id ?? (ambito === 'empleado' ? actor.id : undefined));
+    if (porCif ? !id : !Number.isInteger(id)) throw new RrhhError(`Falta el ${porCif ? 'CIF' : ambito === 'empresa' ? 'código de empresa' : ambito} a exportar.`);
 
     const gestiona = gestionaPlantilla(actor.rrhhRole);
     if (!gestiona && actor.rrhhRole !== 'MANAGER' && !(ambito === 'empleado' && id === actor.id)) {
       throw new RegistroPermisoError('Solo puedes descargar tu propio registro.');
     }
     const visibles = await this.rrhh.listVisible(actor);
-    const objetivo = visibles.filter((e) => (ambito === 'empleado' ? e.id === id : ambito === 'centro' ? e.centerId === id : e.companyId === id));
+    const empresas = new Map((await this.maestros.listCompanies()).map((c) => [c.id, c]));
+    if (porCif && ![...empresas.values()].some((c) => c.cif === id)) throw new RrhhError(`No hay ninguna empresa con el CIF ${id}.`);
+    const entra: Record<AmbitoRegistro, (e: EmployeeRow) => boolean> = {
+      empleado: (e) => e.id === id,
+      centro: (e) => e.centerId === id,
+      empresa: (e) => e.companyId === id,
+      sociedad: (e) => e.companyId != null && empresas.get(e.companyId)?.cif === id,
+    };
+    const objetivo = visibles.filter(entra[ambito]);
     if (!objetivo.length) {
       if (ambito === 'empleado') throw new RegistroPermisoError('Ese trabajador no existe o no está en tu equipo.');
-      throw new RrhhError(`No hay trabajadores ${gestiona ? '' : 'de tu equipo '}en ese ${ambito === 'centro' ? 'centro' : 'sociedad'}.`);
+      throw new RrhhError(`No hay trabajadores ${gestiona ? '' : 'de tu equipo '}en ${{ centro: 'ese centro', empresa: 'esa empresa', sociedad: 'esa sociedad' }[ambito]}.`);
     }
 
     // Un día de margen a cada lado: los fichajes se agrupan por la zona con la que se ficharon y un turno nocturno
@@ -69,7 +81,6 @@ export class RegistroLegalService {
       rangoDiaEn(sumarDias(desde, -1), ZONA_POR_DEFECTO).desde,
       rangoDiaEn(sumarDias(hasta, 1), ZONA_POR_DEFECTO).hasta,
     );
-    const codigoSociedad = new Map((await this.maestros.listCompanies()).map((c) => [c.id, c.code]));
 
     const filas: string[][] = [];
     const ordenados = [...objetivo].sort((a, b) => (a.company ?? '').localeCompare(b.company ?? '') || a.fullName.localeCompare(b.fullName));
@@ -79,7 +90,7 @@ export class RegistroLegalService {
         desde,
         hasta,
       );
-      filas.push(...filasRegistro(identidad(e, gestiona, codigoSociedad), dias));
+      filas.push(...filasRegistro(identidad(e, gestiona, empresas), dias));
     }
 
     const nombreFichero = `registro-horario_${ambito}-${id}_${desde}_${hasta}.csv`;
@@ -104,12 +115,14 @@ export function validarPeriodo(desde: string | undefined, hasta: string | undefi
   return { desde, hasta };
 }
 
-function identidad(e: EmployeeRow, conDni: boolean, codigoSociedad: Map<number, string>): IdentidadRegistro {
+function identidad(e: EmployeeRow, conDni: boolean, empresas: Map<number, CompanyRow>): IdentidadRegistro {
+  const empresa = e.companyId != null ? empresas.get(e.companyId) : undefined;
   // `jornadaPct` llega con AUTO-50; hasta entonces la ficha no lo trae y la columna sale vacía.
   const pct = (e as EmployeeRow & { jornadaPct?: number | null }).jornadaPct;
   return {
-    sociedadCodigo: e.companyId != null ? (codigoSociedad.get(e.companyId) ?? '') : '',
+    sociedadCodigo: empresa?.code ?? '',
     sociedad: e.company ?? '',
+    cif: empresa?.cif ?? '',
     codigoEmpleado: e.employeeCode ?? '',
     nombre: e.fullName,
     dni: conDni ? (e.dni ?? '') : null,

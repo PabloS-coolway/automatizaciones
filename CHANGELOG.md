@@ -3,6 +3,20 @@
 Registro de avances del proyecto de automatizaciones de Yorga.
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es/).
 
+## [2026-12-16] AUTO-58 · Exportar el registro horario de una sociedad entera por su CIF (rama `feat/AUTO-58-exportar-por-cif`)
+
+### Añadido
+- Ámbito **«Sociedad (CIF)»** en «Exportar registro horario»: un solo fichero con la gente de todos los códigos de
+  empresa de ese CIF (`GET /rrhh/registro/export?ambito=sociedad&cif=…`). Avisa si hay empresas con personas y sin CIF.
+- Columna `cif` en el CSV, después de `sociedad` (las siguientes se desplazan una posición).
+
+### Corregido
+- El desplegable de empresas enseñaba solo el nombre y los 23 códigos de CALZADOS VAN BACK no se distinguían. Ahora es
+  «Código de empresa» y enseña el código.
+
+### Verificado
+- Local, con el listado real importado: YORGA, 94 personas de 3 códigos; VAN BACK, 152 de 23. Coincide con la base.
+
 ## [2026-12-04] AUTO-51 · Exportar el registro horario legal (rama `feat/AUTO-51-export-registro`)
 
 ### Añadido

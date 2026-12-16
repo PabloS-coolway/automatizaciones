@@ -1,7 +1,7 @@
-import type { EmployeeDto } from '@yorga/contracts';
+import type { CompanyDto, EmployeeDto } from '@yorga/contracts';
 
 /** AUTO-51 · Ámbito de una exportación del registro horario. */
-export type AmbitoRegistro = 'empleado' | 'centro' | 'empresa';
+export type AmbitoRegistro = 'empleado' | 'centro' | 'empresa' | 'sociedad';
 
 const ymd = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
@@ -13,15 +13,21 @@ export function mesAnterior(hoy: Date = new Date()): { desde: string; hasta: str
 }
 
 export interface OpcionRegistro {
-  id: number;
+  /** Id del ámbito; en una sociedad, su CIF. */
+  id: number | string;
   nombre: string;
 }
 
 /**
  * Opciones de cada ámbito a partir de la plantilla que ve el usuario (la API vuelve a comprobar los permisos): las
- * personas (también las bajas, cuyo registro se sigue teniendo que poder enseñar), los centros y las sociedades.
+ * personas (también las bajas, cuyo registro se sigue teniendo que poder enseñar), los centros, los códigos de empresa y las
+ * sociedades (un CIF puede tener muchos códigos). Las que están fuera del registro horario no se ofrecen.
  */
-export function opcionesRegistro(plantilla: EmployeeDto[]): Record<AmbitoRegistro, OpcionRegistro[]> {
+export function opcionesRegistro(plantilla: EmployeeDto[], empresas: CompanyDto[] = []): Record<AmbitoRegistro, OpcionRegistro[]> {
+  const conRegistro = empresas.filter((c) => c.registraHorario);
+  const porCif = new Map<string, CompanyDto[]>();
+  for (const c of conRegistro) if (c.cif) porCif.set(c.cif, [...(porCif.get(c.cif) ?? []), c]);
+  const porNombre = (a: OpcionRegistro, b: OpcionRegistro) => a.nombre.localeCompare(b.nombre, 'es', { numeric: true });
   const unicos = (pares: [number | null, string | null][]) =>
     [...new Map(pares.filter((p): p is [number, string] => p[0] != null && !!p[1])).entries()]
       .map(([id, nombre]) => ({ id, nombre }))
@@ -31,6 +37,12 @@ export function opcionesRegistro(plantilla: EmployeeDto[]): Record<AmbitoRegistr
       .sort((a, b) => a.fullName.localeCompare(b.fullName))
       .map((e) => ({ id: e.id, nombre: e.active ? e.fullName : `${e.fullName} (baja)` })),
     centro: unicos(plantilla.map((e) => [e.centerId, e.center])),
-    empresa: unicos(plantilla.map((e) => [e.companyId, e.company])),
+    empresa: conRegistro.map((c) => ({ id: c.id, nombre: `${c.name} · ${c.code}` })).sort(porNombre),
+    sociedad: [...porCif]
+      .map(([cif, cs]) => ({ id: cif, nombre: `${cs[0].name} · ${cif}${cs.length > 1 ? ` (${cs.length} códigos)` : ''}` }))
+      .sort(porNombre),
   };
 }
+
+/** Empresas con personas y sin CIF: su gente no entra en ninguna sociedad, y hay que avisarlo. */
+export const empresasSinCif = (empresas: CompanyDto[]) => empresas.filter((c) => c.registraHorario && !c.cif && c.employees > 0);

@@ -521,9 +521,10 @@ export class HttpRrhhGateway {
    * AUTO-51 · Descarga el registro horario legal (CSV) de un periodo. Sin ámbito, el propio; `empleado`, `centro` o
    * `empresa` con su id según lo que te toque ver. Devuelve el nombre del fichero que puso la API.
    */
-  async descargarRegistro(p: { desde: string; hasta: string; ambito?: 'empleado' | 'centro' | 'empresa'; id?: number }): Promise<string> {
+  async descargarRegistro(p: { desde: string; hasta: string; ambito?: 'empleado' | 'centro' | 'empresa' | 'sociedad'; id?: number; cif?: string }): Promise<string> {
     const q = new URLSearchParams({ desde: p.desde, hasta: p.hasta });
     if (p.ambito) q.set('ambito', p.ambito);
+    if (p.cif) q.set('cif', p.cif);
     if (p.id != null) q.set('id', String(p.id));
     const res = await apiFetch(`/rrhh/registro/export?${q.toString()}`);
     if (!res.ok) throw new Error(await errorMessage(res, 'No se pudo descargar el registro horario.'));

@@ -6,7 +6,7 @@ import { RrhhError } from '../../application/rrhh.service';
 import { RrhhActor, RrhhGuard } from './rrhh.guard';
 
 /**
- * AUTO-51 · Descarga del registro horario legal en CSV. `GET /rrhh/registro/export?desde&hasta&ambito&id`
+ * AUTO-51 · Descarga del registro horario legal en CSV. `GET /rrhh/registro/export?desde&hasta&ambito&id` (o `&cif` con ambito=sociedad)
  * (fechas inclusive; ámbito `empleado` —por defecto, uno mismo—, `centro` o `empresa`).
  */
 @Controller('rrhh/registro')
@@ -17,7 +17,7 @@ export class RegistroLegalController {
   @UseGuards(RrhhGuard)
   async exportar(@RrhhActor() actor: EmployeeRow, @Query() q: Record<string, string | undefined>, @Res() res: Response): Promise<void> {
     const id = q.id != null && q.id !== '' ? Number(q.id) : undefined;
-    const r = await this.registro.exportar(actor, { desde: q.desde ?? '', hasta: q.hasta ?? '', ambito: q.ambito, id }).catch((e: unknown) => {
+    const r = await this.registro.exportar(actor, { desde: q.desde ?? '', hasta: q.hasta ?? '', ambito: q.ambito, id, cif: q.cif }).catch((e: unknown) => {
       if (e instanceof RegistroPermisoError) throw new ForbiddenException(e.message);
       if (e instanceof RrhhError) throw new BadRequestException(e.message);
       throw e;
