@@ -123,6 +123,7 @@ function EmpresasSeccion({ empresas, onError, onChange }: { empresas: CompanyDto
             <tr className="text-secondary small text-uppercase">
               <th>Código</th>
               <th>Nombre</th>
+              <th>CIF</th>
               <th className="text-end">Empleados</th>
               <th />
             </tr>
@@ -131,12 +132,13 @@ function EmpresasSeccion({ empresas, onError, onChange }: { empresas: CompanyDto
             {empresas.map((c) => (
               <tr key={c.id}>
                 <td><Badge bg="secondary-subtle" text="secondary">{c.code}</Badge></td>
-                <td>{c.name}</td>
+                <td>{c.name} {!c.registraHorario && <Badge bg="warning-subtle" text="warning">Sin registro horario</Badge>}</td>
+                <td className="text-secondary">{c.cif ?? '—'}</td>
                 <td className="text-end text-secondary">{c.employees}</td>
                 <td className="text-end"><Acciones onEdit={() => setModal(c)} onDelete={() => borrar(c)} busy={busyId === c.id} deshabilitarBorrar={c.employees > 0} /></td>
               </tr>
             ))}
-            {empresas.length === 0 && <Vacio colSpan={4} texto="Aún no hay empresas." />}
+            {empresas.length === 0 && <Vacio colSpan={5} texto="Aún no hay empresas." />}
           </tbody>
         </Table>
       </Card.Body>

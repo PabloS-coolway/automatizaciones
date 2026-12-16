@@ -24,6 +24,10 @@
 - [x] 6.1 Ficha: % de jornada, convenio, situación (editable por RRHH, con historial manual) y fin de contrato; historial visible. Verificación: typecheck + build.
 - [x] 6.2 Modal de import con el informe nuevo; botón de importar convenios. Verificación: build + prueba local.
 
+## 6b. CIF y MOOMAI (respuesta de Ángeles, 16-dic-2026)
+- [x] 6b.1 `hr_sociedad` con los 8 CIF; empresas agrupadas por CIF. Verificación: pruebas + import real en local.
+- [x] 6b.2 MOOMAI (Consejo Directivo) no se importa; informe y tabla de Empresas. Verificación: pruebas + import real.
+
 ## 7. Comprobaciones y cierre
 - [x] 7.1 Import real del listado y de convenios en base local, dos veces (recuentos, idempotencia, historial). Verificación: consultas.
 - [x] 7.2 typecheck, lint, pruebas API y web, build. Verificación: en verde (salvo `e2e-gt1`).

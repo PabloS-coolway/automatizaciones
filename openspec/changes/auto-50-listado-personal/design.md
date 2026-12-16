@@ -31,10 +31,14 @@
 - **Sin correo**: el listado no trae correo; las fichas nuevas reciben el usuario interno `…@fichaje.invalid` de
   AUTO-46 (fichan en la tablet con PIN). Si la ficha ya existía (p.ej. de REQ-012, con su correo), no se toca su
   usuario.
-- **Empresa** = código de cuenta de cotización de nóminas (12, 120…), como en REQ-012. Ángeles ofrece agrupar por
-  CIF: fuera de este cambio (pregunta abierta).
+- **Empresa** = código de cuenta de cotización de nóminas (12, 120…), como en REQ-012; se agrupan por sociedad (CIF).
 - **Detección del formato**: si la cabecera trae «Porcentaje de jornada» o «Código convenio», es el listado de
   nóminas; si no, el formato de REQ-012.
+- **Sociedad (CIF)** (respuesta de Ángeles, dic-2026): `hr_sociedad` con los 8 CIF, cargados en la migración, y
+  `hr_company.sociedad_id`. Se casa por nombre exacto sin puntuación ni forma jurídica; lo que no casa se importa y se
+  reporta.
+- **MOOMAI fuera del registro**: es el Consejo Directivo (en el listado, 6 personas, todas consejeras). Sus personas
+  no se importan con ninguno de los dos formatos. Si alguna ya tenía ficha, no se toca y se avisa.
 
 ## Privacidad
 El listado real (DNI de 409 personas) no entra en git ni en las pruebas; se usa solo para verificar contra una base
@@ -42,6 +46,5 @@ local. CONVENIOS.xlsx no tiene datos personales y se guarda en `docs/requerimien
 
 ## Preguntas abiertas
 - Matrícula 0 (28 personas de varias sociedades): ¿servicios centrales? ¿a qué centro o departamento va?
-- ¿Agrupar sociedades por CIF (12 y 120 = YORGA SAU)?
 - ¿Fecha real de cada cambio de situación desde nóminas?
 - Sincronización diaria con el programa de nóminas (Ángeles: «no por Excel»): ¿qué programa es y qué exporta?

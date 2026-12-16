@@ -3,6 +3,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { FichaImportadaDto, FichaSaltadaDto, ImportConveniosResultDto, ImportFichasResultDto } from '@yorga/contracts';
 import { PASSWORD_HASHER, PasswordHasher } from '../../auth/application/ports';
 import { cambiosCondiciones, Condiciones, minutosSemanaDesdePct, numeroSucursal, pctTexto } from '../domain/listado-personal';
+import { sociedadDe } from '../domain/sociedad';
 import type { ConvenioFila, ListadoFila } from '../infrastructure/listado-personal-excel-reader';
 import { correoInternoFichaje } from './import-fichas.service';
 import { FichaListadoData, LISTADO_PERSONAL_REPOSITORY, ListadoPersonalRepository } from './listado-personal.port';
@@ -20,6 +21,8 @@ const hoyUtc = (ahora: Date): Date => new Date(Date.UTC(ahora.getUTCFullYear(), 
  *
  * Lo que no casa NO se inventa: matrícula sin centro → no se toca el centro; convenio desconocido → no se toca el
  * convenio; ficha de baja en el panel y activa en nóminas → no se reactiva. Todo eso sale en el informe.
+ *
+ * Las sociedades que no registran horario (MOOMAI, Consejo Directivo) no se importan: solo se cuentan.
  */
 @Injectable()
 export class ImportListadoPersonalService {
@@ -39,6 +42,10 @@ export class ImportListadoPersonalService {
     const conveniosDesconocidos = new Map<string, { nombre: string; personas: number }>();
     const bajaEnPanelActivaEnNominas: { fila: number; empresa: string; codigo: string; nombre: string }[] = [];
 
+    const sociedades = await this.repo.listSociedades();
+    const excluidas = new Map<string, { personas: number; conFicha: number }>();
+    const sociedadesSinCif = new Map<string, string>();
+
     const centrosPorSucursal = new Map<string, { id: number; name: string }>();
     for (const c of await this.repo.listCentros()) {
       const n = numeroSucursal(c.code);
@@ -55,7 +62,16 @@ export class ImportListadoPersonalService {
       if (!f.nombre) { saltar('sin nombre de empleado'); continue; }
 
       try {
-        const company = await this.repo.upsertCompany(f.empresaCodigo, f.empresaNombre || f.empresaCodigo);
+        const sociedad = sociedadDe(f.empresaNombre, sociedades);
+        if (sociedad && !sociedad.registraHorario) {
+          const x = excluidas.get(sociedad.name) ?? { personas: 0, conFicha: 0 };
+          x.personas++;
+          if (await this.repo.existeFicha(f.empresaCodigo, f.empleadoCodigo)) x.conFicha++;
+          excluidas.set(sociedad.name, x);
+          continue;
+        }
+        if (!sociedad) sociedadesSinCif.set(f.empresaCodigo, f.empresaNombre);
+        const company = await this.repo.upsertCompany(f.empresaCodigo, f.empresaNombre || f.empresaCodigo, sociedad?.id);
         const categoria = f.categoria ? await this.repo.upsertCategoria(f.categoria) : null;
         const contrato = f.contrato ? await this.repo.upsertContractType(f.contrato) : null;
 
@@ -142,6 +158,8 @@ export class ImportListadoPersonalService {
         matriculasSinCentro: [...matriculasSinCentro].map(([matricula, personas]) => ({ matricula, personas })).sort((a, b) => Number(a.matricula) - Number(b.matricula)),
         conveniosDesconocidos: [...conveniosDesconocidos].map(([codigo, v]) => ({ codigo, ...v })),
         bajaEnPanelActivaEnNominas,
+        sociedadesExcluidas: [...excluidas].map(([nombre, v]) => ({ nombre, ...v })),
+        sociedadesSinCif: [...sociedadesSinCif].map(([codigo, nombre]) => ({ codigo, nombre })),
       },
     };
   }

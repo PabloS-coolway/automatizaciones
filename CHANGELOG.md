@@ -19,12 +19,17 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es/).
   situación o contrato, con fecha de efecto y origen (nóminas o a mano). Visible en la ficha
   (`GET /rrhh/empleados/:id/condiciones`).
 - Ficha: convenio propio, % de jornada, situación y fin de contrato, editables por RRHH.
-- Migración `20261204084650_auto_50_listado_personal` (solo aditiva).
+- **Sociedades con CIF** (`hr_sociedad`, datos de Ángeles): los códigos de empresa se agrupan por CIF (YORGA = 12, 120,
+  121) y se ven en Maestros → Empresas. **MOOMAI** (Consejo Directivo) queda fuera del registro horario: los
+  importadores no crean sus fichas y el informe dice cuántas personas son.
+- Migraciones `20261204084650_auto_50_listado_personal` y `20261216090000_auto_50_sociedades_cif` (solo aditivas).
 
 ### Verificado
 - Base local, listado real (409 personas) importado dos veces: 409 fichas, 406 con convenio, 409 con % y jornada
   semanal, 320 con situación, 9 bajas, 1959 filas de historial; el segundo import, 0 cambios. Convenios: 32 creados,
   0 desconocidos. Sin datos personales en el repo ni en las pruebas (Excel sintético).
+- 16-dic-2026, con los CIF: 403 personas importadas y las 6 de MOOMAI fuera; los códigos de empresa casan con su CIF
+  (0 sin casar); el segundo import, 0 cambios.
 
 ## [2026-12-02] AUTO-46 · «Mi semana» no suma horas de un día sin cerrar (rama `fix/AUTO-46-semana-dia-abierto`)
 

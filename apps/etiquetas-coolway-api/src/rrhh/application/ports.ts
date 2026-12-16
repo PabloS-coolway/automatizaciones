@@ -343,6 +343,10 @@ export interface CompanyRow {
   id: number;
   code: string;
   name: string;
+  /** AUTO-50 · CIF de su sociedad jurídica (`null` = sin casar). */
+  cif: string | null;
+  /** AUTO-50 · `false` = su gente no entra en el registro horario. */
+  registraHorario: boolean;
   /** Nº de empleados de la sociedad. */
   employees: number;
 }

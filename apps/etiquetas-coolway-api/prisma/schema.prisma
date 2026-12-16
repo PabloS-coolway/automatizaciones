@@ -178,10 +178,25 @@ model Company {
   code      String     @unique
   name      String
   employees Employee[]
+  /// AUTO-50 · Sociedad jurídica (CIF) a la que pertenece este código de nóminas.
+  sociedadId Int?      @map("sociedad_id")
+  sociedad   Sociedad? @relation(fields: [sociedadId], references: [id])
   createdAt DateTime   @default(now()) @map("created_at")
   updatedAt DateTime   @updatedAt @map("updated_at")
 
   @@map("hr_company")
+}
+
+/// AUTO-50 · Sociedad jurídica con su CIF. Agrupa varios códigos de empresa de nóminas.
+model Sociedad {
+  id              Int       @id @default(autoincrement())
+  cif             String    @unique
+  name            String
+  /// false = su gente no entra en el registro horario (MOOMAI, Consejo Directivo).
+  registraHorario Boolean   @default(true) @map("registra_horario")
+  companies       Company[]
+
+  @@map("hr_sociedad")
 }
 
 /// REQ-012 · Zona/área geográfica (VALENCIA, LAS PALMAS-CANARIAS…). Determina el convenio aplicable; el

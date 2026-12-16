@@ -13,10 +13,12 @@ import {
 
 type Db = PrismaService | Prisma.TransactionClient;
 
-const toCompany = (c: { id: number; code: string; name: string; _count: { employees: number } }): CompanyRow => ({
+const toCompany = (c: { id: number; code: string; name: string; sociedad: { cif: string; registraHorario: boolean } | null; _count: { employees: number } }): CompanyRow => ({
   id: c.id,
   code: c.code,
   name: c.name,
+  cif: c.sociedad?.cif ?? null,
+  registraHorario: c.sociedad?.registraHorario ?? true,
   employees: c._count.employees,
 });
 
@@ -58,22 +60,22 @@ export class PrismaMaestrosRepository implements MaestrosRepository {
   // ---- Empresas ----
 
   async listCompanies(): Promise<CompanyRow[]> {
-    const list = await this.prisma.company.findMany({ include: { _count: { select: { employees: true } } }, orderBy: { name: 'asc' } });
+    const list = await this.prisma.company.findMany({ include: { sociedad: true, _count: { select: { employees: true } } }, orderBy: { name: 'asc' } });
     return list.map(toCompany);
   }
 
   async findCompany(id: number): Promise<CompanyRow | null> {
-    const c = await this.prisma.company.findUnique({ where: { id }, include: { _count: { select: { employees: true } } } });
+    const c = await this.prisma.company.findUnique({ where: { id }, include: { sociedad: true, _count: { select: { employees: true } } } });
     return c ? toCompany(c) : null;
   }
 
   async createCompany(data: { code: string; name: string }, tx?: Prisma.TransactionClient): Promise<CompanyRow> {
-    const c = await this.db(tx).company.create({ data, include: { _count: { select: { employees: true } } } });
+    const c = await this.db(tx).company.create({ data, include: { sociedad: true, _count: { select: { employees: true } } } });
     return toCompany(c);
   }
 
   async updateCompany(id: number, data: { code?: string; name?: string }, tx?: Prisma.TransactionClient): Promise<CompanyRow> {
-    const c = await this.db(tx).company.update({ where: { id }, data, include: { _count: { select: { employees: true } } } });
+    const c = await this.db(tx).company.update({ where: { id }, data, include: { sociedad: true, _count: { select: { employees: true } } } });
     return toCompany(c);
   }
 

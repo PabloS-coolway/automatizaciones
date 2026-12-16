@@ -169,6 +169,18 @@ function ResumenListado({ r }: { r: ResumenListadoDto }) {
         <Badge bg="primary-subtle" text="primary" className="me-2">{r.cambiosRegistrados} cambios al historial</Badge>
         {r.bajas > 0 && <Badge bg="dark-subtle" text="dark">{r.bajas} bajas</Badge>}
       </div>
+      {r.sociedadesExcluidas.length > 0 && (
+        <div className="mt-2">
+          <span className="fw-semibold">Fuera del registro horario</span> <span className="text-secondary">(no se importan)</span>
+          <div>{r.sociedadesExcluidas.map((s) => `${s.nombre} (${s.personas}${s.conFicha ? `; ${s.conFicha} ya tenían ficha en el panel, revísalas` : ''})`).join(' · ')}</div>
+        </div>
+      )}
+      {r.sociedadesSinCif.length > 0 && (
+        <div className="mt-2">
+          <span className="fw-semibold">Empresas sin CIF</span> <span className="text-secondary">(se han importado, pero su nombre no casa con ninguna sociedad conocida)</span>
+          <div>{r.sociedadesSinCif.map((s) => `${s.codigo} · ${s.nombre || '—'}`).join(' · ')}</div>
+        </div>
+      )}
       {r.matriculasSinCentro.length > 0 && (
         <div className="mt-2">
           <span className="fw-semibold">Matrículas sin centro</span> <span className="text-secondary">(pon el código de sucursal en el centro y reimporta; su centro no se ha tocado)</span>

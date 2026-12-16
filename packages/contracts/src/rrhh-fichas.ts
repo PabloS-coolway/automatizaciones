@@ -10,6 +10,10 @@ export interface CompanyDto {
   /** Nº/código de empresa que usa RRHH (16, 12, 105, 120…). */
   code: string;
   name: string;
+  /** AUTO-50 · CIF de la sociedad jurídica: varios códigos pueden compartirlo. `null` = sin casar. */
+  cif: string | null;
+  /** AUTO-50 · `false` = su gente no entra en el registro horario (MOOMAI, Consejo Directivo). */
+  registraHorario: boolean;
   /** Nº de empleados asignados. */
   employees: number;
 }
@@ -178,6 +182,10 @@ export interface ResumenListadoDto {
   conveniosDesconocidos: { codigo: string; nombre: string; personas: number }[];
   /** Fichas de baja en el panel que en nóminas siguen activas: no se reactivan solas. */
   bajaEnPanelActivaEnNominas: { fila: number; empresa: string; codigo: string; nombre: string }[];
+  /** Sociedades que no registran horario: su gente no se importa. `conFicha` = ya tenían ficha (no se toca). */
+  sociedadesExcluidas: { nombre: string; personas: number; conFicha: number }[];
+  /** Empresas cuyo nombre no casa con ninguna sociedad con CIF (se importan igual). */
+  sociedadesSinCif: { codigo: string; nombre: string }[];
 }
 
 // ---- AUTO-50 · Catálogo de convenios (POST /rrhh/import-convenios) ----

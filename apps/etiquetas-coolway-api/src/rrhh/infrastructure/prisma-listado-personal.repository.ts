@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '../../infrastructure/db/prisma.service';
 import { CambioCondicion, pctTexto } from '../domain/listado-personal';
+import type { SociedadCif } from '../domain/sociedad';
 import {
   CentroCodigo,
   ConvenioCatalogo,
@@ -17,8 +18,16 @@ import {
 export class PrismaListadoPersonalRepository implements ListadoPersonalRepository {
   constructor(private readonly prisma: PrismaService) {}
 
-  upsertCompany(code: string, name: string): Promise<{ id: number }> {
-    return this.prisma.company.upsert({ where: { code }, update: { name }, create: { code, name }, select: { id: true } });
+  listSociedades(): Promise<SociedadCif[]> {
+    return this.prisma.sociedad.findMany({ orderBy: { id: 'asc' } });
+  }
+
+  upsertCompany(code: string, name: string, sociedadId?: number): Promise<{ id: number }> {
+    return this.prisma.company.upsert({ where: { code }, update: { name, sociedadId }, create: { code, name, sociedadId }, select: { id: true } });
+  }
+
+  async existeFicha(companyCode: string, employeeCode: string): Promise<boolean> {
+    return (await this.prisma.employee.count({ where: { employeeCode, company: { code: companyCode } } })) > 0;
   }
 
   upsertCategoria(name: string): Promise<{ id: number }> {

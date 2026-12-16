@@ -1,4 +1,5 @@
 import type { CambioCondicion, Condiciones } from '../domain/listado-personal';
+import type { SociedadCif } from '../domain/sociedad';
 
 /**
  * AUTO-50 · Puerto de salida del import del listado de personal de nóminas y del catálogo de convenios. Aísla la
@@ -64,7 +65,11 @@ export interface ConvenioImport {
 }
 
 export interface ListadoPersonalRepository {
-  upsertCompany(code: string, name: string): Promise<{ id: number }>;
+  listSociedades(): Promise<SociedadCif[]>;
+  /** `sociedadId` ausente = no tocar la sociedad que ya tuviera. */
+  upsertCompany(code: string, name: string, sociedadId?: number): Promise<{ id: number }>;
+  /** ¿Ya hay ficha para (código de empresa + código de empleado)? Solo lee. */
+  existeFicha(companyCode: string, employeeCode: string): Promise<boolean>;
   upsertCategoria(name: string): Promise<{ id: number }>;
   upsertContractType(code: string): Promise<{ id: number }>;
   listCentros(): Promise<CentroCodigo[]>;

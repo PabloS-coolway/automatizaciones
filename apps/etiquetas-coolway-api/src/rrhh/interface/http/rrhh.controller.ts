@@ -124,7 +124,7 @@ function toDto(e: EmployeeRow): EmployeeDto {
 const toCenterDto = (c: CenterRow): CenterDto => ({ id: c.id, name: c.name, brand: c.brand, employees: c.employees });
 const toDeptDto = (d: DepartmentRow): DepartmentDto => ({ id: d.id, name: d.name, employees: d.employees });
 // REQ-012 · Bloque 3 · Gestión maestra.
-const toCompanyDto = (c: CompanyRow): CompanyDto => ({ id: c.id, code: c.code, name: c.name, employees: c.employees });
+const toCompanyDto = (c: CompanyRow): CompanyDto => ({ id: c.id, code: c.code, name: c.name, cif: c.cif, registraHorario: c.registraHorario, employees: c.employees });
 const toZoneDto = (z: ZoneRow): ZoneDto => ({ id: z.id, name: z.name, convenioId: z.convenioId, convenioName: z.convenioName, centers: z.centers });
 const toConvenioDto = (c: ConvenioRow): ConvenioDto => ({ id: c.id, code: c.code, name: c.name, zonas: c.zonas });
 const toCategoriaDto = (c: CatalogoRow): CategoriaDto => ({ id: c.id, code: c.code, name: c.name ?? '', employees: c.employees });

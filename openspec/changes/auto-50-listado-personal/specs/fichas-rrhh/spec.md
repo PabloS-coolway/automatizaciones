@@ -70,3 +70,16 @@ actualizando cada convenio por su código interno.
 #### Scenario: Importar el catálogo
 - **WHEN** RRHH importa CONVENIOS.xlsx
 - **THEN** existe un convenio por cada código con su REGCON y su vigencia, y reimportar no duplica
+
+### Requirement: Sociedades con CIF y sociedades fuera del registro horario
+El sistema SHALL agrupar los códigos de empresa de nóminas por sociedad jurídica (CIF), casando por el nombre, y SHALL
+reportar las empresas que no casen. El sistema SHALL NOT importar a las personas de una sociedad marcada fuera del
+registro horario (MOOMAI, Consejo Directivo) y SHALL decir en el informe cuántas son y cuántas ya tenían ficha.
+
+#### Scenario: Varios códigos de una sociedad
+- **WHEN** el listado trae YORGA con los códigos 12 y 120
+- **THEN** las dos empresas quedan con el mismo CIF
+
+#### Scenario: Consejo Directivo
+- **WHEN** el listado trae personas de MOOMAI
+- **THEN** no se crea ni se cambia su ficha y el informe las cuenta como fuera del registro horario

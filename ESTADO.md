@@ -43,7 +43,7 @@ leer los PDFs de SAP).
   `openspec/changes/auto-50-listado-personal/`.
 - **Antes de usarlo en producción:** cargar primero CONVENIOS.xlsx y revisar que los centros tengan su código de
   sucursal (`SUC.NN`); si no, todas las personas salen en «matrículas sin centro» (en local, 62 de 64 matrículas).
-- Preguntas abiertas para Ángeles: matrícula 0 (28 personas), agrupar empresas por CIF, fecha real de cada cambio,
+- Preguntas abiertas para Ángeles: matrícula 0 (28 personas), fecha real de cada cambio,
   programa de nóminas para sincronizar a diario.
 
 ## En curso · AUTO-46 app de fichaje con cuadrantes (rama `feat/AUTO-46-app-fichaje`)

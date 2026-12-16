@@ -40,7 +40,14 @@ class FakeRepo implements ListadoPersonalRepository {
   historial: (CambioCondicion & { employeeId: number } & MetaHistorial)[] = [];
   private seq = 100;
 
-  async upsertCompany(code: string) { if (!this.companies.has(code)) this.companies.set(code, this.seq++); return { id: this.companies.get(code)! }; }
+  sociedadDeEmpresa = new Map<string, number | undefined>();
+  async listSociedades() { return [
+    { id: 1, cif: 'B98965429', name: 'MAYUKA, S.L.U', registraHorario: true },
+    { id: 2, cif: 'A46048799', name: 'YORGA, S.A.U', registraHorario: true },
+    { id: 3, cif: 'B98790447', name: 'MOOMAI, S.L.', registraHorario: false },
+  ]; }
+  async existeFicha(companyCode: string, employeeCode: string) { return this.fichas.has(`${this.companies.get(companyCode)}-${employeeCode}`); }
+  async upsertCompany(code: string, _name: string, sociedadId?: number) { this.sociedadDeEmpresa.set(code, sociedadId); if (!this.companies.has(code)) this.companies.set(code, this.seq++); return { id: this.companies.get(code)! }; }
   async upsertCategoria(name: string) { if (!this.categorias.has(name)) this.categorias.set(name, this.seq++); return { id: this.categorias.get(name)! }; }
   async upsertContractType(code: string) { if (!this.contratos.has(code)) this.contratos.set(code, this.seq++); return { id: this.contratos.get(code)! }; }
   async listCentros() { return this.centros; }
@@ -197,6 +204,45 @@ describe('import del listado de personal (AUTO-50)', () => {
     const repo = new FakeRepo();
     const r = await new ImportListadoPersonalService(repo, hasher).importar([fila({ empleadoCodigo: '' })], 'rrhh@yorga.test', AHORA);
     expect(r.saltados).toEqual([expect.objectContaining({ motivo: 'sin código de empleado' })]);
+  });
+
+  it('no importa a nadie de una sociedad fuera del registro (MOOMAI) y lo cuenta en el informe', async () => {
+    const repo = new FakeRepo();
+    const r = await new ImportListadoPersonalService(repo, hasher).importar(
+      [fila({ empleadoCodigo: '1', empresaCodigo: '97', empresaNombre: 'MOOMAI, S.L.', matricula: '0' }), fila({ empleadoCodigo: '2' })],
+      'rrhh@yorga.test',
+      AHORA,
+    );
+    expect(r.totales).toEqual({ creados: 1, actualizados: 0, saltados: 0 });
+    expect(r.listado?.sociedadesExcluidas).toEqual([{ nombre: 'MOOMAI, S.L.', personas: 1, conFicha: 0 }]);
+    expect(repo.companies.has('97')).toBe(false);
+    expect(repo.users.size).toBe(1);
+    expect(r.listado?.matriculasSinCentro).toEqual([]);
+  });
+
+  it('avisa si alguien de una sociedad excluida ya tenía ficha, sin tocarla', async () => {
+    const repo = new FakeRepo();
+    repo.companies.set('97', 7);
+    repo.fichas.set('7-1', { id: 1, userId: 1, data: {} as never, active: true, categoriaNombre: null, contratoCodigo: null });
+    const r = await new ImportListadoPersonalService(repo, hasher).importar([fila({ empleadoCodigo: '1', empresaCodigo: '97', empresaNombre: 'MOOMAI, S.L.' })], 'rrhh@yorga.test', AHORA);
+    expect(r.listado?.sociedadesExcluidas).toEqual([{ nombre: 'MOOMAI, S.L.', personas: 1, conFicha: 1 }]);
+    expect(repo.historial).toEqual([]);
+  });
+
+  it('varios códigos de empresa comparten la sociedad (CIF); la que no casa se importa y se reporta', async () => {
+    const repo = new FakeRepo();
+    const r = await new ImportListadoPersonalService(repo, hasher).importar(
+      [
+        fila({ empleadoCodigo: '1', empresaCodigo: '12', empresaNombre: 'YORGA, S.A.U' }),
+        fila({ empleadoCodigo: '1', empresaCodigo: '120', empresaNombre: 'Yorga SAU' }),
+        fila({ empleadoCodigo: '1', empresaCodigo: '300', empresaNombre: 'NUEVA, S.L.' }),
+      ],
+      'rrhh@yorga.test',
+      AHORA,
+    );
+    expect(r.totales.creados).toBe(3);
+    expect([...repo.sociedadDeEmpresa]).toEqual([['12', 2], ['120', 2], ['300', undefined]]);
+    expect(r.listado?.sociedadesSinCif).toEqual([{ codigo: '300', nombre: 'NUEVA, S.L.' }]);
   });
 
   it('catálogo de convenios: crea y actualiza por código, sin duplicar', async () => {
