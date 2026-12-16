@@ -17,6 +17,8 @@ import type {
   TabletCreadaDto,
   TabletDto,
   TurnoDto,
+  GuardarHorarioHabitualDto,
+  HorarioHabitualDto,
 } from '@yorga/contracts';
 import { HorarioTiendaRow } from '../../application/jornada-admin.port';
 import { JornadaPanelService } from '../../application/jornada-panel.service';
@@ -37,7 +39,14 @@ const toTabletDto = (t: TabletRow): TabletDto => ({
   createdAt: t.createdAt.toISOString(),
 });
 
-const toTurnoDto = (t: TurnoRow): TurnoDto => ({ fecha: t.fecha, inicio: t.inicio, fin: t.fin, descansoMin: t.descansoMin });
+const toTurnoDto = (t: TurnoRow): TurnoDto => ({
+  fecha: t.fecha,
+  inicio: t.inicio,
+  fin: t.fin,
+  descansoMin: t.descansoMin,
+  ...(t.entradaHasta != null ? { entradaHasta: t.entradaHasta } : {}),
+  ...(t.origen ? { origen: t.origen } : {}),
+});
 
 const toHorarioDto = (h: HorarioTiendaRow): HorarioTiendaDto => ({
   centerId: h.centerId,
@@ -164,8 +173,31 @@ export class JornadaPanelController {
         controlJornada: p.controlJornada,
         controlEfectivo: p.controlEfectivo,
         tienePin: p.tienePin,
+        habitual: p.habitual.map(toTurnoDto),
       })),
     };
+  }
+
+  // ---- AUTO-49 · Horario habitual ----
+
+  @Get('empleados/:id/horario-habitual')
+  async horarioHabitualPersona(@RrhhActor() actor: EmployeeRow, @Param('id', ParseIntPipe) id: number): Promise<HorarioHabitualDto> {
+    return this.panel.horarioHabitualPersona(actor, id).catch(traducirFichaje);
+  }
+
+  @Put('empleados/:id/horario-habitual')
+  async guardarHorarioHabitualPersona(@RrhhActor() actor: EmployeeRow, @Param('id', ParseIntPipe) id: number, @Body() dto: GuardarHorarioHabitualDto): Promise<HorarioHabitualDto> {
+    return this.panel.guardarHorarioHabitualPersona(actor, id, dto).catch(traducirFichaje);
+  }
+
+  @Get('departamentos/:id/horario-habitual')
+  async horarioHabitualDepartamento(@RrhhActor() actor: EmployeeRow, @Param('id', ParseIntPipe) id: number): Promise<HorarioHabitualDto> {
+    return this.panel.horarioHabitualDepartamento(actor, id).catch(traducirFichaje);
+  }
+
+  @Put('departamentos/:id/horario-habitual')
+  async guardarHorarioHabitualDepartamento(@RrhhActor() actor: EmployeeRow, @Param('id', ParseIntPipe) id: number, @Body() dto: GuardarHorarioHabitualDto): Promise<HorarioHabitualDto> {
+    return this.panel.guardarHorarioHabitualDepartamento(actor, id, dto).catch(traducirFichaje);
   }
 
   @Put('cuadrante/turno')

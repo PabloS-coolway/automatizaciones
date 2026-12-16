@@ -41,7 +41,18 @@ export class FichajeAppGuard implements CanActivate {
   }
 }
 
-const toTurnoDto = (t: TurnoRow | null): TurnoDto | null => (t ? { fecha: t.fecha, inicio: t.inicio, fin: t.fin, descansoMin: t.descansoMin } : null);
+const toTurnoDto = (t: TurnoRow | null): TurnoDto | null =>
+  t
+    ? {
+        fecha: t.fecha,
+        inicio: t.inicio,
+        fin: t.fin,
+        descansoMin: t.descansoMin,
+        // AUTO-49 · Franja flexible y origen (cuadrante u horario habitual), para que la app lo enseñe.
+        ...(t.entradaHasta != null ? { entradaHasta: t.entradaHasta } : {}),
+        ...(t.origen ? { origen: t.origen } : {}),
+      }
+    : null;
 
 export const toEntryDto = (e: TimeEntryRow): TimeEntryDto => {
   const timeZone = zonaDeFila(e);

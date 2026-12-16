@@ -236,7 +236,17 @@ export function Personal({ onSalir }: { onSalir: (motivo?: string) => void }) {
 }
 
 /** Turno en dos líneas: el horario y, debajo y en pequeño, el descanso. */
-function Turno({ t }: { t: { inicio: number; fin: number; descansoMin: number } }) {
+function Turno({ t }: { t: { inicio: number; fin: number; descansoMin: number; entradaHasta?: number } }) {
+  // AUTO-49 · Franja flexible (oficinas): se entra dentro de la franja y el día acaba al cumplir las horas.
+  if (t.entradaHasta != null) {
+    const neto = t.fin - t.entradaHasta - t.descansoMin;
+    return (
+      <span className="turno">
+        <span>{`Entrada ${horaDeMin(t.inicio)}–${horaDeMin(t.entradaHasta)}`}</span>
+        <small>{horasTexto(neto)}{t.descansoMin > 0 ? ` · ${horasTexto(t.descansoMin)} de descanso` : ''}</small>
+      </span>
+    );
+  }
   return (
     <span className="turno">
       <span>{`${horaDeMin(t.inicio)}–${horaDeMin(t.fin)}`}</span>

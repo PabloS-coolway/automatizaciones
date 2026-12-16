@@ -4,6 +4,8 @@ import type {
   CuadranteDto,
   ExcepcionAperturaDto,
   GuardarTurnoResultadoDto,
+  DiaHabitualDto,
+  HorarioHabitualDto,
   HorarioTiendaDto,
   LimitesConvenioDto,
   TabletCreadaDto,
@@ -12,6 +14,8 @@ import type {
 } from '@yorga/contracts';
 import { apiFetch, errorMessage } from './api-client';
 
+const rutaHabitual = (d: { employeeId: number } | { departmentId: number }) =>
+  'employeeId' in d ? `/rrhh/empleados/${d.employeeId}/horario-habitual` : `/rrhh/departamentos/${d.departmentId}/horario-habitual`;
 const json = (method: string, body: unknown): RequestInit => ({ method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
 
 async function leer<T>(res: Response, fallo: string): Promise<T> {
@@ -65,6 +69,13 @@ export class HttpJornadaGateway {
   }
   async guardarTurno(employeeId: number, fecha: string, turno: { inicio: number; fin: number; descansoMin: number } | null): Promise<GuardarTurnoResultadoDto> {
     return leer(await apiFetch('/rrhh/cuadrante/turno', json('PUT', { employeeId, fecha, turno })), 'No se pudo guardar el turno.');
+  }
+  // AUTO-49 · Horario habitual de una persona o departamento.
+  async horarioHabitual(dueno: { employeeId: number } | { departmentId: number }): Promise<HorarioHabitualDto> {
+    return leer(await apiFetch(rutaHabitual(dueno)), 'No se pudo cargar el horario habitual.');
+  }
+  async guardarHorarioHabitual(dueno: { employeeId: number } | { departmentId: number }, dias: DiaHabitualDto[]): Promise<HorarioHabitualDto> {
+    return leer(await apiFetch(rutaHabitual(dueno), json('PUT', { dias })), 'No se pudo guardar el horario habitual.');
   }
   async copiarSemana(lunesOrigen: string, employeeIds?: number[]): Promise<CopiarSemanaResultadoDto> {
     return leer(await apiFetch('/rrhh/cuadrante/copiar', json('POST', { lunesOrigen, employeeIds })), 'No se pudo copiar la semana.');
