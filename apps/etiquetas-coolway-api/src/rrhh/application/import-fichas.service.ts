@@ -5,6 +5,7 @@ import { PASSWORD_HASHER, PasswordHasher } from '../../auth/application/ports';
 import { generarPasswordTemporal } from '../../auth/infrastructure/usuarios-excel-reader';
 import { FichaFila } from '../infrastructure/fichas-rrhh-excel-reader';
 import { FICHAS_IMPORT_REPOSITORY, FichaEmpleadoData, FichasImportRepository } from './fichas-import.port';
+import { sociedadDe } from '../domain/sociedad';
 
 /** Rol de login por defecto de las fichas importadas (rol de sistema, siempre existe). */
 const ROL_DEFECTO = 'operador';
@@ -47,6 +48,7 @@ export class ImportFichasService {
     const creados: FichaImportadaDto[] = [];
     const actualizados: FichaImportadaDto[] = [];
     const saltados: FichaSaltadaDto[] = [];
+    const sociedades = await this.repo.listSociedades();
 
     for (const f of filas) {
       const base = { fila: f.fila, empresa: f.empresaCodigo, codigo: f.empleadoCodigo, nombre: f.nombre };
@@ -59,7 +61,9 @@ export class ImportFichasService {
       try {
         // Estructura y catálogos (idempotentes por su clave). El grupo del Excel es una tienda (→ centro, con su
         // zona) o un departamento (→ department, p.ej. SISTEMAS). Un grupo no puede ser ambos a la vez.
-        const company = await this.repo.upsertCompany(f.empresaCodigo, f.empresaNombre || f.empresaCodigo);
+        const sociedad = sociedadDe(f.empresaNombre, sociedades);
+        if (sociedad && !sociedad.registraHorario) { saltar(`${sociedad.name} queda fuera del registro horario`); continue; }
+        const company = await this.repo.upsertCompany(f.empresaCodigo, f.empresaNombre || f.empresaCodigo, sociedad?.id);
         const esCentro = !!f.grupo && esTienda(f.grupo);
         const zone = esCentro && f.zona ? await this.repo.upsertZone(f.zona) : null;
         const center = esCentro ? await this.repo.upsertCenter(f.grupo, f.grupo, zone?.id ?? null) : null;

@@ -17,6 +17,52 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es/).
 - Web: «Exportar registro horario» en Personas → Control de fichajes y «Mi registro horario» en Mi jornada; guía al día.
 - Pruebas: `test/registro-legal.spec.ts` (17), `test/registro-legal.service.spec.ts` (9), `test/ExportarRegistro.spec.tsx` (7).
 
+## [2026-12-04] AUTO-50 · Importar el «Listado de personal» de nóminas y el catálogo de convenios (rama `feat/AUTO-50-listado-personal`)
+
+### Añadido
+- **Import del listado de nóminas** en el mismo «Importar fichas» (se detecta el formato por la cabecera): por
+  persona, convenio propio, % de jornada (→ jornada semanal = % × jornada completa del convenio, o 40 h), situación
+  («Profesión»), categoría, contrato, fechas de alta/antigüedad/nacimiento/fin de contrato y bajas. La matrícula de
+  cada grupo se casa con el código de sucursal del centro (`SUC.01` ↔ 1). Idempotente.
+- **Informe** del import: sin cambios, cambios registrados, bajas, matrículas sin centro, convenios desconocidos y
+  fichas de baja en el panel que siguen activas en nóminas (no se reactivan solas).
+- **Catálogo de convenios** (`POST /rrhh/import-convenios`, botón en Maestros → Convenios): código, nombre, REGCON y
+  vigencia. `docs/requerimientos/registro-horario-2026-12/CONVENIOS.xlsx`.
+- **Convenio por persona**, que prevalece sobre el de la zona de su centro en permisos y en límites de jornada.
+- **Historial de condiciones** (`hr_employee_condicion`): cada cambio de categoría, % de jornada, convenio, centro,
+  situación o contrato, con fecha de efecto y origen (nóminas o a mano). Visible en la ficha
+  (`GET /rrhh/empleados/:id/condiciones`).
+- Ficha: convenio propio, % de jornada, situación y fin de contrato, editables por RRHH.
+- **Sociedades con CIF** (`hr_sociedad`, datos de Ángeles): los códigos de empresa se agrupan por CIF (YORGA = 12, 120,
+  121) y se ven en Maestros → Empresas. **MOOMAI** (Consejo Directivo) queda fuera del registro horario: los
+  importadores no crean sus fichas y el informe dice cuántas personas son.
+- Migraciones `20261204084650_auto_50_listado_personal` y `20261216090000_auto_50_sociedades_cif` (solo aditivas).
+
+### Verificado
+- Base local, listado real (409 personas) importado dos veces: 409 fichas, 406 con convenio, 409 con % y jornada
+  semanal, 320 con situación, 9 bajas, 1959 filas de historial; el segundo import, 0 cambios. Convenios: 32 creados,
+  0 desconocidos. Sin datos personales en el repo ni en las pruebas (Excel sintético).
+- 16-dic-2026, con los CIF: 403 personas importadas y las 6 de MOOMAI fuera; los códigos de empresa casan con su CIF
+  (0 sin casar); el segundo import, 0 cambios.
+
+## [2026-12-04] AUTO-49 · Horario habitual con franja de entrada flexible (rama `feat/AUTO-49-horario-habitual`)
+
+### Añadido
+- **Horario habitual** por persona o por departamento (oficinas): por día, entrada desde/hasta (franja flexible o
+  hora fija), horas del día y descanso. Cubre los días sin turno del cuadrante, salvo festivos y ausencias aprobadas.
+  Precedencia: cuadrante > persona > departamento (el propio sustituye entero al del departamento).
+- Panel: «Horario habitual» desde el nombre de la persona en el Cuadrante y en cada departamento (Centros y
+  departamentos); el Cuadrante pinta en gris los días cubiertos y los suma en la semana. Al activar el control ya no
+  se avisa de «sin turnos» a quien tiene horario habitual.
+- App `/fichar`: el turno de hoy enseña la franja («Entrada 08:00–09:30 · 8 h · 1 h de descanso»).
+- Con franja: se ficha desde «entrada desde» menos el margen del convenio; el aviso es al cumplir las horas.
+- Migración `hr_horario_habitual` (con CHECK: de una persona o de un departamento). Endpoints
+  `GET/PUT /api/rrhh/empleados/:id/horario-habitual` y `GET/PUT /api/rrhh/departamentos/:id/horario-habitual`.
+
+### Corregido
+- **BUG** (antes de salir): el contexto del control perdía la franja del turno → motivo y horas mal. Regresión en
+  `test/fichaje-control.spec.ts`.
+
 ## [2026-12-02] AUTO-46 · «Mi semana» no suma horas de un día sin cerrar (rama `fix/AUTO-46-semana-dia-abierto`)
 
 ### Corregido

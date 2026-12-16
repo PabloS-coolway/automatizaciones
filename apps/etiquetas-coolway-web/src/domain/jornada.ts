@@ -54,12 +54,18 @@ export function turnoDeHoras(entrada: string, salida: string, descansoMin: numbe
 }
 
 /** Minutos netos de un turno (sin descanso), en reloj de pared. */
-export function netoTurno(t: { inicio: number; fin: number; descansoMin: number }): number {
-  return t.fin - t.inicio - t.descansoMin;
+export function netoTurno(t: { inicio: number; fin: number; descansoMin: number; entradaHasta?: number }): number {
+  // AUTO-49 · Con franja flexible, las horas se miden desde el final de la franja (son las netas del día).
+  return t.fin - (t.entradaHasta ?? t.inicio) - t.descansoMin;
 }
 
 /** Texto corto de un turno: «8:15–18:00 (1 h 30 desc.)». */
-export function textoTurno(t: { inicio: number; fin: number; descansoMin: number }): string {
+export function textoTurno(t: { inicio: number; fin: number; descansoMin: number; entradaHasta?: number }): string {
+  // AUTO-49 · Franja flexible: «entra 8:00–9:30 · 8 h (1 h desc.)».
+  if (t.entradaHasta != null) {
+    const base = `entra ${horaDeMin(t.inicio)}–${horaDeMin(t.entradaHasta)} · ${horasTexto(netoTurno(t))}`;
+    return t.descansoMin > 0 ? `${base} (${horasTexto(t.descansoMin)} desc.)` : base;
+  }
   const base = `${horaDeMin(t.inicio)}–${horaDeMin(t.fin)}`;
   return t.descansoMin > 0 ? `${base} (${horasTexto(t.descansoMin)} desc.)` : base;
 }

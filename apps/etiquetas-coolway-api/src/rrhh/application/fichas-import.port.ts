@@ -1,3 +1,5 @@
+import type { SociedadCif } from '../domain/sociedad';
+
 /**
  * REQ-012 · Puerto de salida del importador de fichas. Aísla la orquestación (idempotente) de la
  * persistencia, para poder probar la lógica con una implementación en memoria y llevar la real a Prisma.
@@ -25,8 +27,10 @@ export interface FichaEmpleadoData {
 }
 
 export interface FichasImportRepository {
-  /** Sociedad por `code` (crea o actualiza el nombre). */
-  upsertCompany(code: string, name: string): Promise<{ id: number }>;
+  /** AUTO-50 · Sociedades jurídicas (CIF), con las que no registran horario. */
+  listSociedades(): Promise<SociedadCif[]>;
+  /** Sociedad por `code` (crea o actualiza el nombre). `sociedadId` ausente = no tocarla. */
+  upsertCompany(code: string, name: string, sociedadId?: number): Promise<{ id: number }>;
   /** Zona por `name`. */
   upsertZone(name: string): Promise<{ id: number }>;
   /**

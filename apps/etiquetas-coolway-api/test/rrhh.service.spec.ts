@@ -45,6 +45,8 @@ function repo(over: Partial<EmployeeRepository> = {}): EmployeeRepository {
     create: async (n) => fila({ id: 99, userId: n.userId, fullName: n.fullName, rrhhRole: n.rrhhRole, managerId: n.managerId ?? null }),
     update: async (id, d: EmpleadoUpdate) => fila({ id, ...d, position: d.position ?? null, managerId: d.managerId ?? null }),
     catalogos: async () => ({ empresas: [], categorias: [], contratos: [], secciones: [] }),
+    registrarCondiciones: async () => undefined,
+    condiciones: async () => [],
     ...over,
   };
 }
@@ -203,5 +205,37 @@ describe('RrhhService · plantillaParaCumples respeta la privacidad', () => {
   it('quien oculta el cumpleaños nunca aparece en la lista', async () => {
     const nombres = (await svc.plantillaParaCumples()).map((e) => e.fullName);
     expect(nombres).not.toContain('Bea');
+  });
+});
+
+describe('RrhhService · historial de condiciones al editar (AUTO-50)', () => {
+  it('cambiar la situación y el % de jornada deja dos filas MANUAL con quién lo hizo', async () => {
+    const registradas: { id: number; cambios: { campo: string; valorAnterior: string | null; valorNuevo: string | null }[]; origen: string; actorEmail: string }[] = [];
+    const svc = new RrhhService(
+      repo({
+        findById: async () => fila({ id: 5, situacion: 'INDEFINIDA', jornadaPct: 50 }),
+        registrarCondiciones: async (id, cambios, meta) => {
+          registradas.push({ id, cambios, origen: meta.origen, actorEmail: meta.actorEmail });
+        },
+      }),
+      estructura(),
+      recorderSpy().recorder,
+      db,
+    );
+    await svc.editar(5, { situacion: 'GUARDA LEGAL', jornadaPct: 75 }, actor);
+    expect(registradas).toHaveLength(1);
+    expect(registradas[0]).toMatchObject({ id: 5, origen: 'MANUAL', actorEmail: 'rrhh@y.com' });
+    expect(registradas[0].cambios).toEqual(
+      expect.arrayContaining([
+        { campo: 'JORNADA_PCT', valorAnterior: '50', valorNuevo: '75' },
+        { campo: 'SITUACION', valorAnterior: 'INDEFINIDA', valorNuevo: 'GUARDA LEGAL' },
+      ]),
+    );
+    expect(registradas[0].cambios).toHaveLength(2);
+  });
+
+  it('el % de jornada fuera de rango se rechaza', async () => {
+    const svc = new RrhhService(repo({ findById: async () => fila({ id: 5 }) }), estructura(), recorderSpy().recorder, db);
+    await expect(svc.editar(5, { jornadaPct: 150 }, actor)).rejects.toThrow('entre 0 y 100');
   });
 });

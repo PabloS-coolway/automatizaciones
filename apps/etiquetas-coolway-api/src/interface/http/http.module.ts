@@ -28,6 +28,9 @@ import { ImportFichasController } from '../../rrhh/interface/http/import-fichas.
 import { ImportFichasService } from '../../rrhh/application/import-fichas.service';
 import { FICHAS_IMPORT_REPOSITORY } from '../../rrhh/application/fichas-import.port';
 import { PrismaFichasImportRepository } from '../../rrhh/infrastructure/prisma-fichas-import.repository';
+import { ImportListadoPersonalService } from '../../rrhh/application/import-listado-personal.service';
+import { LISTADO_PERSONAL_REPOSITORY } from '../../rrhh/application/listado-personal.port';
+import { PrismaListadoPersonalRepository } from '../../rrhh/infrastructure/prisma-listado-personal.repository';
 import { ConvenioPermisosController } from '../../rrhh/interface/http/convenio-permisos.controller';
 import { ConvenioPermisosService } from '../../rrhh/application/convenio-permisos.service';
 import { CONVENIO_PERMISOS_REPOSITORY } from '../../rrhh/application/convenio-permisos.port';
@@ -56,6 +59,9 @@ import { RegistroLegalService } from '../../rrhh/application/registro-legal.serv
     ImportFichasService,
     PrismaFichasImportRepository,
     { provide: FICHAS_IMPORT_REPOSITORY, useExisting: PrismaFichasImportRepository },
+    ImportListadoPersonalService,
+    PrismaListadoPersonalRepository,
+    { provide: LISTADO_PERSONAL_REPOSITORY, useExisting: PrismaListadoPersonalRepository },
     ConvenioPermisosService,
     PrismaConvenioPermisosRepository,
     { provide: CONVENIO_PERMISOS_REPOSITORY, useExisting: PrismaConvenioPermisosRepository },

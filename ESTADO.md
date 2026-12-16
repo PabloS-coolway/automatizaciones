@@ -3,6 +3,8 @@
 > Documento de traspaso. Si retomas el trabajo (o cambias de ordenador), **empieza por aquí**.
 > Última actualización: **2026-12-04** (AUTO-51 en rama: exportar el registro horario legal). Antes: 2026-12-02 (AUTO-48; AUTO-46 en producción). Antes: 2026-09-14, desplegado REQ-012 RRHH Fase 2. Historial detallado en [`CHANGELOG.md`](CHANGELOG.md).
 
+> Última actualización: **2026-12-04** (plan de registro horario de Ángeles: AUTO-49/50/51 en ramas; AUTO-52 propuesta). Antes: 2026-09-14, desplegado REQ-012 RRHH Fase 2. Historial detallado en [`CHANGELOG.md`](CHANGELOG.md).
+
 ## Arranque en un ordenador nuevo
 
 ```bash
@@ -36,6 +38,16 @@ leer los PDFs de SAP).
 > No hace falta que te acuerdes: **`npm run setup` los comprueba** (preflight) y aborta diciéndote qué
 > falta y cómo instalarlo. `pdftotext` es dependencia **de sistema**, no de npm: `sudo apt-get install -y poppler-utils`.
 
+## En curso · AUTO-50 listado de personal de nóminas (rama `feat/AUTO-50-listado-personal`, 4-dic-2026)
+
+- «Importar fichas» acepta el listado de nóminas (convenio por persona, % de jornada, situación, bajas, historial);
+  catálogo de convenios desde Maestros → Convenios. Diseño y decisiones provisionales en
+  `openspec/changes/auto-50-listado-personal/`.
+- **Antes de usarlo en producción:** cargar primero CONVENIOS.xlsx y revisar que los centros tengan su código de
+  sucursal (`SUC.NN`); si no, todas las personas salen en «matrículas sin centro» (en local, 62 de 64 matrículas).
+- Preguntas abiertas para Ángeles: matrícula 0 (28 personas), fecha real de cada cambio,
+  programa de nóminas para sincronizar a diario.
+
 ## En curso · AUTO-46 app de fichaje con cuadrantes (rama `feat/AUTO-46-app-fichaje`)
 
 Cambio SDD en `openspec/changes/auto-46-app-fichaje-cuadrantes/` (tareas en su `tasks.md`). Se entrega en 3 PRs:
@@ -64,6 +76,13 @@ Cambio SDD en `openspec/changes/auto-46-app-fichaje-cuadrantes/` (tareas en su `
   sistema. CSV por persona/centro/sociedad desde Personas → Control de fichajes y «Mi registro horario» en Mi jornada.
 - Decisiones provisionales en `design.md` (DNI solo RRHH/Admin, 366 días, encargado = su rama). `jornada_pct` se
   rellena cuando AUTO-50 añada `jornadaPct`. Falta la 5.4 (RRHH descarga un periodo real tras el despliegue).
+
+## AUTO-49 · Horario habitual con franja flexible (4-dic-2026)
+
+- Rama `feat/AUTO-49-horario-habitual`, cambio `openspec/changes/auto-49-horario-habitual`. Oficinas sin copiar el
+  cuadrante cada semana. Probado en local de punta a punta (persona y departamento). Falta merge, despliegue (aplica la
+  migración) y el piloto con el horario de Pablo (5.3).
+- Plan completo del registro horario de RRHH (Ángeles, 4-dic-2026): `diseño/iniciativas/REQ-014-registro-horario/plan.md`.
 
 ## AUTO-48 · Crear la ficha de RRHH desde Usuarios (2-dic-2026)
 

@@ -23,7 +23,7 @@ function recorderSpy() {
 
 const actor = { email: 'rrhh@y.com' };
 
-const company = (p: Partial<CompanyRow> = {}): CompanyRow => ({ id: 1, code: '16', name: 'VANYOR SAU', employees: 0, ...p });
+const company = (p: Partial<CompanyRow> = {}): CompanyRow => ({ id: 1, code: '16', name: 'VANYOR SAU', cif: null, registraHorario: true, employees: 0, ...p });
 const zone = (p: Partial<ZoneRow> = {}): ZoneRow => ({ id: 1, name: 'VALENCIA', convenioId: null, convenioName: null, centers: 0, ...p });
 const convenio = (p: Partial<ConvenioRow> = {}): ConvenioRow => ({ id: 1, code: null, name: 'Comercio Valencia', zonas: 0, ...p });
 const cat = (p: Partial<CatalogoRow> = {}): CatalogoRow => ({ id: 1, code: null, name: 'DEPENDIENT', employees: 0, ...p });

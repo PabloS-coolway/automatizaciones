@@ -51,6 +51,16 @@ export interface EmployeeDto {
   seccionId: number | null;
   /** Fecha de antigüedad reconocida (YYYY-MM-DD), separada del alta. */
   fechaAntiguedad: string | null;
+  // AUTO-50 · Del listado de nóminas.
+  /** Convenio PROPIO de la persona (manda sobre el de la zona de su centro). */
+  convenio?: string | null;
+  convenioId?: number | null;
+  /** Porcentaje de jornada tal cual lo da nóminas (100, 88.83…). */
+  jornadaPct?: number | null;
+  /** Situación para el registro (guarda legal, excedencia, sustitución…). */
+  situacion?: string | null;
+  /** Fecha final del contrato (YYYY-MM-DD). */
+  fechaFinContrato?: string | null;
 }
 
 /**
@@ -101,6 +111,11 @@ export interface UpdateEmployeeDto {
   contractTypeId?: number | null;
   seccionId?: number | null;
   fechaAntiguedad?: string | null;
+  // AUTO-50
+  convenioId?: number | null;
+  jornadaPct?: number | null;
+  situacion?: string | null;
+  fechaFinContrato?: string | null;
 }
 
 /** REQ-012 · Catálogos para poblar los selects de la ficha (todo lo maestro que el empleado referencia). */
@@ -109,6 +124,8 @@ export interface RrhhCatalogosDto {
   categorias: { id: number; name: string }[];
   contratos: { id: number; code: string; name: string | null }[];
   secciones: { id: number; code: string; name: string | null }[];
+  /** AUTO-50 · Convenios, para el convenio propio de la ficha. */
+  convenios?: { id: number; code: string | null; name: string }[];
 }
 
 /** Un centro/tienda del grupo. La `brand` (enseña) es la que **segmenta el organigrama** (multimarca). */

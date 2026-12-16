@@ -10,6 +10,33 @@ export interface TurnoDto {
   inicio: number;
   fin: number;
   descansoMin: number;
+  /** AUTO-49 · Franja de entrada flexible: se entra entre `inicio` y `entradaHasta` (si no, hora fija). */
+  entradaHasta?: number;
+  /** AUTO-49 · Del cuadrante o del horario habitual. */
+  origen?: 'CUADRANTE' | 'HABITUAL';
+}
+
+/** AUTO-49 · Un día del horario habitual (minutos desde las 00:00 locales). `entradaHasta === entradaDesde` = hora fija. */
+export interface DiaHabitualDto {
+  /** 1 = lunes … 7 = domingo. */
+  diaSemana: number;
+  entradaDesde: number;
+  entradaHasta: number;
+  netoMin: number;
+  descansoMin: number;
+}
+
+/** AUTO-49 · Horario habitual de una persona o departamento. */
+export interface HorarioHabitualDto {
+  dias: DiaHabitualDto[];
+  /** Para una persona sin horario propio: el de su departamento, que es el que se le aplica. */
+  heredado: { departamento: string; dias: DiaHabitualDto[] } | null;
+  /** Máximo diario que se le aplica (para validar en el formulario). */
+  maxMinDia: number;
+}
+
+export interface GuardarHorarioHabitualDto {
+  dias: DiaHabitualDto[];
 }
 
 /** Sesión larga de la app (30 días), que solo sirve para las rutas de fichaje. */
@@ -179,6 +206,8 @@ export interface CuadranteDto {
     controlJornada: boolean | null;
     controlEfectivo: boolean;
     tienePin: boolean;
+    /** AUTO-49 · Días de la semana cubiertos por el horario habitual (sin turno en el cuadrante). */
+    habitual: TurnoDto[];
   }[];
 }
 

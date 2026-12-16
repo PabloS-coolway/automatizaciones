@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { RrhhRole } from '@yorga/contracts';
 import { PrismaService } from '../../infrastructure/db/prisma.service';
-import { EmpleadoUpdate, EmployeeRepository, EmployeeRow, NuevoEmpleado, RrhhCatalogos } from '../application/ports';
+import { CondicionRow, EmpleadoUpdate, EmployeeRepository, EmployeeRow, NuevoEmpleado, RrhhCatalogos } from '../application/ports';
 
 const INCLUDE = {
   user: { select: { email: true } },
@@ -13,6 +13,7 @@ const INCLUDE = {
   categoria: { select: { name: true } },
   contractTypeRef: { select: { code: true, name: true } },
   seccion: { select: { code: true, name: true } },
+  convenio: { select: { name: true } }, // AUTO-50
 } as const;
 
 type ConRelaciones = {
@@ -37,6 +38,11 @@ type ConRelaciones = {
   contractTypeId: number | null;
   seccionId: number | null;
   fechaAntiguedad: Date | null;
+  convenioId: number | null;
+  jornadaPct: number | null;
+  situacion: string | null;
+  fechaFinContrato: Date | null;
+  convenio: { name: string } | null;
   user: { email: string };
   department: { name: string } | null;
   center: { name: string; brand: string } | null;
@@ -77,6 +83,11 @@ function toRow(e: ConRelaciones): EmployeeRow {
     seccion: e.seccion ? (e.seccion.name ?? e.seccion.code) : null,
     seccionId: e.seccionId,
     fechaAntiguedad: e.fechaAntiguedad ? e.fechaAntiguedad.toISOString().slice(0, 10) : null,
+    convenio: e.convenio?.name ?? null,
+    convenioId: e.convenioId,
+    jornadaPct: e.jornadaPct,
+    situacion: e.situacion,
+    fechaFinContrato: e.fechaFinContrato ? e.fechaFinContrato.toISOString().slice(0, 10) : null,
   };
 }
 
@@ -165,6 +176,11 @@ export class PrismaEmployeeRepository implements EmployeeRepository {
         ...(data.contractTypeId !== undefined ? { contractTypeId: data.contractTypeId } : {}),
         ...(data.seccionId !== undefined ? { seccionId: data.seccionId } : {}),
         ...(data.fechaAntiguedad !== undefined ? { fechaAntiguedad: fecha(data.fechaAntiguedad) } : {}),
+        // AUTO-50
+        ...(data.convenioId !== undefined ? { convenioId: data.convenioId } : {}),
+        ...(data.jornadaPct !== undefined ? { jornadaPct: data.jornadaPct } : {}),
+        ...(data.situacion !== undefined ? { situacion: data.situacion } : {}),
+        ...(data.fechaFinContrato !== undefined ? { fechaFinContrato: fecha(data.fechaFinContrato) } : {}),
       },
       include: INCLUDE,
     });
@@ -172,12 +188,31 @@ export class PrismaEmployeeRepository implements EmployeeRepository {
   }
 
   async catalogos(): Promise<RrhhCatalogos> {
-    const [empresas, categorias, contratos, secciones] = await Promise.all([
+    const [empresas, categorias, contratos, secciones, convenios] = await Promise.all([
       this.prisma.company.findMany({ orderBy: { name: 'asc' }, select: { id: true, code: true, name: true } }),
       this.prisma.categoria.findMany({ orderBy: { name: 'asc' }, select: { id: true, name: true } }),
       this.prisma.contractType.findMany({ orderBy: { code: 'asc' }, select: { id: true, code: true, name: true } }),
       this.prisma.seccion.findMany({ orderBy: { code: 'asc' }, select: { id: true, code: true, name: true } }),
+      this.prisma.convenio.findMany({ orderBy: { name: 'asc' }, select: { id: true, code: true, name: true } }),
     ]);
-    return { empresas, categorias, contratos, secciones };
+    return { empresas, categorias, contratos, secciones, convenios };
+  }
+
+  /** AUTO-50 · Historial de condiciones (append-only). */
+  async registrarCondiciones(
+    employeeId: number,
+    cambios: { campo: string; valorAnterior: string | null; valorNuevo: string | null }[],
+    meta: { fechaEfecto: Date; origen: 'IMPORT' | 'MANUAL'; actorEmail: string },
+    tx?: Prisma.TransactionClient,
+  ): Promise<void> {
+    if (!cambios.length) return;
+    await (tx ?? this.prisma).employeeCondicion.createMany({
+      data: cambios.map((c) => ({ employeeId, ...c, fechaEfecto: meta.fechaEfecto, origen: meta.origen, actorEmail: meta.actorEmail })),
+    });
+  }
+
+  async condiciones(employeeId: number): Promise<CondicionRow[]> {
+    const filas = await this.prisma.employeeCondicion.findMany({ where: { employeeId }, orderBy: [{ fechaEfecto: 'desc' }, { id: 'desc' }] });
+    return filas.map((f) => ({ ...f, fechaEfecto: f.fechaEfecto.toISOString().slice(0, 10) }));
   }
 }
