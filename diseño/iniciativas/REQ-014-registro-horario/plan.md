@@ -12,7 +12,7 @@
 | REGISTRO HORARIO.pdf | Las obligaciones legales y las respuestas a nuestras preguntas de REQ-012 | Requisitos del registro, permisos, vacaciones, calendario, origen de los datos |
 | NUEVOS PERMISOS.jpg | Cuadro del RDL 42/2026 (permisos cambiados hace una semana) | Duelo 10/3–5 días laborables, nacimiento 20 semanas (34 monoparental), eutanasia 1 día |
 | CONVENIOS.xlsx | 32 convenios con su código interno, código oficial (REGCON) y vigencia | Catálogo de convenios |
-| LISTADO PERSONAL (dic-2026) | 409 personas de 9 sociedades y 29 convenios, agrupadas por «matrícula» (tienda) | Convenio y % de jornada por persona, situación, fechas |
+| LISTADO PERSONAL (dic-2026) | 409 personas de 8 sociedades y 29 convenios, agrupadas por «matrícula» (tienda) | Convenio y % de jornada por persona, situación, fechas |
 
 ## 2. Lo que pide RRHH, punto por punto, y cómo queda
 
@@ -28,7 +28,7 @@
 | R8 | Permisos generales del Estatuto (y ya actualizados por el RDL 42/2026); los del convenio solo si el trabajador los pide | 🟡 hay tipos de ausencia configurables, pero sin duración legal | **AUTO-52**: catálogo de permisos con duración y unidad. **Lo valida Ángeles antes de cargarlo** |
 | R9 | Vacaciones 30 días naturales; asuntos propios solo si el convenio los da (Valencia: 1); día de cumpleaños solo en tiendas | 🟡 saldo de vacaciones existe | Dentro de **AUTO-52** |
 | R10 | Altas y bajas **en el día**, no por Excel: «ensamblar con el programa de nóminas» | ❌ hoy es por Excel | **Fase siguiente** (ver §4): saber qué programa de nóminas es y si tiene exportación o API. Mientras, el importador de AUTO-50 cubre el arranque |
-| R11 | Sociedades con varios números (YORGA 12 y 120): son códigos de cuenta de cotización por convenio/provincia; se pueden agrupar por CIF | ✅ ya identificamos por código de empresa | Pedir los CIF y añadir «sociedad jurídica (CIF)» para agrupar informes (pequeño, cuando lleguen) |
+| R11 | Sociedades con varios números (YORGA 12 y 120): son códigos de cuenta de cotización por convenio/provincia; se pueden agrupar por CIF | ✅ CIF recibidos (dic-2026) | **AUTO-50**: los códigos de empresa se agrupan por CIF. **MOOMAI** (Consejo Directivo, 6 personas) queda fuera del registro horario por indicación de RRHH. Pendiente: exportar por CIF (AUTO-51 exporta por código de empresa) |
 | R12 | Calendario laboral anual por tienda: festivos, periodo de vacaciones y domingos de apertura | 🟡 hay festivos por tienda y excepciones de apertura | **Fase siguiente**: importar el calendario anual que RRHH está preparando (formato a acordar) |
 | R13 | Acuerdos sindicales o por zona (p. ej. sábados por la tarde pagados distinto) | ❌ | Después de implantar, cuando RRHH pase su unidad de red |
 | R14 | No meter el texto del convenio en la ficha de cada uno | ✅ no se hace | — |
@@ -51,7 +51,7 @@ Orden de merge recomendado: AUTO-49 → AUTO-50 → AUTO-51. Probadas las tres j
 **Antes de usar AUTO-50 en producción:**
 1. Cargar CONVENIOS.xlsx.
 2. Poner a cada centro su código de sucursal (`SUC.01` = matrícula 1). Si no, todas las personas salen en «matrículas sin centro».
-3. Decidir qué hacer con la matrícula 0 (28 personas).
+3. Decidir qué hacer con la matrícula 0 (28 personas: 24 de RAMPAL y 1 de GROWTH, YORGA, MAYUKA y VANYOR).
 
 ## 4. Siguiente fase (no empezada)
 
@@ -76,7 +76,7 @@ Orden de merge recomendado: AUTO-49 → AUTO-50 → AUTO-51. Probadas las tres j
    (SUC.01…)? ¿La 0 son los servicios centrales? Necesitamos esa tabla para casar personas y tiendas.
 5. **Jornada completa por convenio.** El % de jornada se convierte en horas sobre la jornada completa del convenio
    (40 h por defecto). ¿Algún convenio tiene otra jornada completa (anual o semanal)?
-6. **Programa de nóminas** (ver §4.1) y **CIF de cada sociedad** (R11).
+6. **Programa de nóminas** (ver §4.1). Los **CIF** ya los mandó Ángeles (dic-2026).
 7. **Permisos (AUTO-52).** Validar la tabla de la tarea y decir qué convenios tienen particularidades ya pedidas.
 8. **Representantes legales.** ¿Necesitan un acceso propio (solo lectura del registro de su centro) o basta con que
    RRHH les entregue la exportación?
