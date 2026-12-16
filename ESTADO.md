@@ -1,7 +1,7 @@
 # Estado del proyecto · dónde vamos y qué sigue
 
 > Documento de traspaso. Si retomas el trabajo (o cambias de ordenador), **empieza por aquí**.
-> Última actualización: **2026-12-02** (AUTO-48 en rama: crear ficha de RRHH desde Usuarios; AUTO-46 en producción). Antes: 2026-09-14, desplegado REQ-012 RRHH Fase 2. Historial detallado en [`CHANGELOG.md`](CHANGELOG.md).
+> Última actualización: **2026-12-04** (plan de registro horario de Ángeles: AUTO-49/50/51 en ramas; AUTO-52 propuesta). Antes: 2026-09-14, desplegado REQ-012 RRHH Fase 2. Historial detallado en [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Arranque en un ordenador nuevo
 
@@ -56,6 +56,13 @@ Cambio SDD en `openspec/changes/auto-46-app-fichaje-cuadrantes/` (tareas en su `
 - Antes de activar el bloqueo en tiendas: que RRHH/asesoría lo valide (el registro debe reflejar la jornada real).
 - 2-dic-2026: PR #75 (PIN solo RRHH + estilo de Tareas) mergeado y desplegado. En rama aparte
   `fix/AUTO-46-semana-dia-abierto`: «Mi semana» ya no suma hasta hoy un día pasado sin cerrar (salían 27 h 52).
+
+## AUTO-49 · Horario habitual con franja flexible (4-dic-2026)
+
+- Rama `feat/AUTO-49-horario-habitual`, cambio `openspec/changes/auto-49-horario-habitual`. Oficinas sin copiar el
+  cuadrante cada semana. Probado en local de punta a punta (persona y departamento). Falta merge, despliegue (aplica la
+  migración) y el piloto con el horario de Pablo (5.3).
+- Plan completo del registro horario de RRHH (Ángeles, 4-dic-2026): `diseño/iniciativas/REQ-014-registro-horario/plan.md`.
 
 ## AUTO-48 · Crear la ficha de RRHH desde Usuarios (2-dic-2026)
 

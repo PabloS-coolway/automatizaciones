@@ -163,9 +163,11 @@ model Holiday {
 
 /// REQ-008 · Departamento (Ventas, Almacén, IT…).
 model Department {
-  id        Int        @id @default(autoincrement())
-  name      String     @unique
-  employees Employee[]
+  id              Int               @id @default(autoincrement())
+  name            String            @unique
+  employees       Employee[]
+  /// AUTO-49 · Horario habitual por defecto de la gente del departamento (oficinas).
+  horarioHabitual HorarioHabitual[]
 
   @@map("hr_department")
 }
@@ -326,6 +328,8 @@ model Employee {
   pinBloqueadoHasta  DateTime?          @map("pin_bloqueado_hasta")
   turnos             Turno[]
   excepcionesJornada ExcepcionJornada[]
+  /// AUTO-49 · Horario habitual propio (si lo tiene, sustituye entero al de su departamento).
+  horarioHabitual    HorarioHabitual[]
 
   @@unique([companyId, employeeCode])
   @@index([managerId])
@@ -579,4 +583,27 @@ model Tablet {
   createdAt  DateTime  @default(now()) @map("created_at")
 
   @@map("hr_tablet")
+}
+
+/// AUTO-49 · Horario habitual: un día de la semana de una PERSONA o de un DEPARTAMENTO (uno de los dos). Cubre los días
+/// sin turno del cuadrante (oficinas con horario fijo y franja de entrada flexible). Minutos desde las 00:00 locales.
+model HorarioHabitual {
+  id           Int         @id @default(autoincrement())
+  employeeId   Int?        @map("employee_id")
+  employee     Employee?   @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  departmentId Int?        @map("department_id")
+  department   Department? @relation(fields: [departmentId], references: [id], onDelete: Cascade)
+  /// 1 = lunes … 7 = domingo.
+  diaSemana    Int         @map("dia_semana")
+  /// Franja de entrada: desde/hasta (iguales = hora fija).
+  entradaDesde Int         @map("entrada_desde")
+  entradaHasta Int         @map("entrada_hasta")
+  /// Horas netas del día (sin descanso) y descanso, en minutos.
+  netoMin      Int         @map("neto_min")
+  descansoMin  Int         @default(0) @map("descanso_min")
+  createdAt    DateTime    @default(now()) @map("created_at")
+
+  @@unique([employeeId, diaSemana])
+  @@unique([departmentId, diaSemana])
+  @@map("hr_horario_habitual")
 }

@@ -240,6 +240,7 @@ const CAPITULOS: Capitulo[] = [
           'Elige la semana con las flechas (o «Esta semana») y, si quieres, una tienda.',
           'Pulsa la celda de una persona y un día, pon entrada, salida y descanso, y guarda.',
           'Para repetir la semana, pulsa «Copiar a la semana siguiente».',
+          'Para las oficinas (horario fijo), en vez de copiar cada semana pon un «Horario habitual» desde el nombre de la persona, o para todo un departamento en «Centros y departamentos». Admite franja de entrada flexible (p. ej. de 8:00 a 9:30) y las horas del día. Cubre los días sin turno (no festivos ni ausencias aprobadas) y se ve en gris en el cuadrante.',
         ],
         nota: 'Al guardar se comprueba que el turno cabe en el horario de la tienda, que la semana no pasa de las horas del contrato, que no pasa del máximo diario del convenio y que deja el descanso mínimo entre jornadas. Si no cabe, se dice el motivo en la propia celda. Los días pasados no se pueden cambiar: las correcciones de días pasados las hace RRHH sobre los fichajes.',
       },
@@ -258,7 +259,7 @@ const CAPITULOS: Capitulo[] = [
         titulo: '7. Control de jornada, excepciones y PIN',
         texto: 'El control de jornada hace que la app no deje fichar la entrada sin turno, fuera del turno, con la tienda cerrada o con las horas ya cumplidas. Se activa por tienda («Horarios y tablets») o por persona (columna «Control» del cuadrante). La salida y la pausa se pueden fichar siempre.',
         pasos: [
-          'Pon primero el cuadrante de la semana y después activa el control (si alguien no tiene turnos, se avisa).',
+          'Pon primero el cuadrante de la semana (o el horario habitual) y después activa el control (si alguien no tiene ni turnos ni horario habitual, se avisa).',
           'Si un día alguien tiene que trabajar fuera de lo previsto, ábrele una excepción con su motivo desde la celda del cuadrante o desde «Control de fichajes».',
           'Para la tablet, cada persona necesita un PIN de 4 a 6 cifras: se lo asigna RRHH con «Asignar PIN».',
         ],
