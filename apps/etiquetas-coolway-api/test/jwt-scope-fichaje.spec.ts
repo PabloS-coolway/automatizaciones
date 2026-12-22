@@ -17,7 +17,8 @@ function contexto(token: string, permiteFichaje: boolean) {
 
 describe('AUTO-46 · token largo de la app de fichaje (scope fichaje)', () => {
   const jwt = new JwtService({ secret: 'test' });
-  const guard = new JwtAuthGuard(new Reflector(), jwt);
+  const activo = { id: 1, email: 'a@b.c', name: 'A', passwordHash: 'x', role: 'admin', active: true };
+  const guard = new JwtAuthGuard(new Reflector(), jwt, { findById: async () => activo });
 
   it('un token de fichaje NO abre una ruta del panel', async () => {
     const t = await jwt.signAsync({ sub: 1, email: 'a@b.c', name: 'A', role: 'admin', scope: 'fichaje' });

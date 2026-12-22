@@ -6,6 +6,7 @@ import { EtiquetasPage } from './pages/EtiquetasPage';
 import { BaseDatosPage } from './pages/BaseDatosPage';
 import { ComingSoonPage } from './pages/ComingSoonPage';
 import { LoginPage } from './pages/LoginPage';
+import { RecuperarPage, RestablecerPage } from './pages/RecuperarPage';
 import { UsuariosPage } from './pages/UsuariosPage';
 import { RolesPage } from './pages/RolesPage';
 import { PodaPage } from './pages/PodaPage';
@@ -25,6 +26,9 @@ export function App() {
       <AuthProvider>
         <Routes>
           <Route path="/login" element={<LoginPage />} />
+          {/* AUTO-86 · Sin sesión: pedir el enlace y poner contraseña nueva. */}
+          <Route path="/recuperar" element={<RecuperarPage />} />
+          <Route path="/restablecer" element={<RestablecerPage />} />
           <Route element={<RequireAuth />}>
             <Route element={<AppShell />}>
               <Route index element={<Navigate to="/inicio" replace />} />

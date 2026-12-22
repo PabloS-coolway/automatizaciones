@@ -56,6 +56,19 @@ services:
       - key: JWT_EXPIRES_IN
         value: 12h
         scope: RUN_TIME
+      # AUTO-86 · «He olvidado mi contraseña». El enlace sale SOLO de APP_URL (nunca de las cabeceras). Sin SMTP_URL,
+      # MAIL_FROM o APP_URL, el login remite al administrador. Mismo buzón que Tareas y ventas.
+      - key: APP_URL
+        value: https://etiquetas-coolway-kn5mr.ondigitalocean.app
+        scope: RUN_TIME
+      - key: SMTP_URL
+        scope: RUN_TIME
+        type: SECRET
+      - key: MAIL_FROM
+        scope: RUN_TIME
+        type: SECRET
+      # AUTO-86 · CORS cerrado. Solo si alguna web de otro origen tuviera que llamar a la API: orígenes separados por comas.
+      # - key: CORS_ORIGINS
       # MCP de SOLO LECTURA del maestro (/api/mcp) para el agente de consulta. Tokens de servicio separados
       # por comas (openssl rand -hex 32). Sin valor → /api/mcp responde 503 (deshabilitado, nunca abierto).
       - key: MCP_TOKENS

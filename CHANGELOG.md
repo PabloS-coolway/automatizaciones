@@ -3,6 +3,30 @@
 Registro de avances del proyecto de automatizaciones de Yorga.
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es/).
 
+## [2026-12-22] AUTO-86 · Fase 0 de la cuenta única: una baja en RRHH corta el acceso, y login más seguro (rama `feat/AUTO-86-fase0-cuenta`)
+
+### Corregido
+- **Dar de baja en RRHH no quitaba el acceso al panel**: solo desactivaba la ficha, no el usuario. Ahora quien tiene la
+  ficha de baja no entra, y si ya estaba dentro queda fuera en su siguiente clic; reactivar la ficha devuelve el acceso.
+- **Un usuario desactivado seguía dentro hasta 12 h**: el guard solo miraba la firma del JWT. Ahora lee el usuario en
+  cada petición y aplica su rol actual.
+
+### Añadido
+- Límite de intentos de login: 5 fallos seguidos con un correo (o 30 desde una IP) bloquean 15 minutos.
+- «¿Has olvidado tu contraseña?» en el login: enlace por correo que caduca en una hora y sirve una vez
+  (`/recuperar`, `/restablecer`; API `POST /auth/olvido`, `GET /auth/olvido/info`, `POST /auth/restablecer`; tabla
+  `password_reset`). Necesita `SMTP_URL`, `MAIL_FROM` y `APP_URL`; sin ellas remite al administrador.
+- Usuarios marca «de baja en RRHH» a quien tiene el usuario activo pero la ficha de baja.
+
+### Seguridad
+- CORS cerrado (solo `CORS_ORIGINS` si se configura) y `trust proxy` para la IP real.
+- Los usuarios internos de la tablet (`…@fichaje.invalid`) no pueden entrar con contraseña.
+
+### Verificado
+- Local con Postgres: baja en RRHH con el mismo token → 401; reactivada → 200; usuario desactivado → 401; sexto intento →
+  429; otra web sin cabeceras CORS; enlace de restablecer usado dos veces → 400 la segunda; login con la nueva → OK.
+- Pruebas rompiendo el arreglo a propósito: fallan 2 del guard y 4 de la regla de baja.
+
 ## [2026-12-16] AUTO-58 · Exportar el registro horario de una sociedad entera por su CIF (rama `feat/AUTO-58-exportar-por-cif`)
 
 ### Añadido

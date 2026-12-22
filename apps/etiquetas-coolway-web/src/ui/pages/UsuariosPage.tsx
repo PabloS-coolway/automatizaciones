@@ -154,9 +154,11 @@ export function UsuariosPage() {
       {
         key: 'active',
         label: 'estado',
-        value: (u) => (u.active ? 'activo' : 'inactivo'),
+        value: (u) => (!u.active ? 'inactivo' : u.bajaRrhh ? 'de baja en RRHH' : 'activo'),
         render: (u) =>
-          u.active ? (
+          u.active && u.bajaRrhh ? (
+            <Badge bg="warning-subtle" text="warning-emphasis" title="Su ficha de RRHH está de baja: no puede entrar">de baja en RRHH</Badge>
+          ) : u.active ? (
             <Badge bg="success-subtle" text="success">activo</Badge>
           ) : (
             <Badge bg="secondary-subtle" text="secondary">inactivo</Badge>

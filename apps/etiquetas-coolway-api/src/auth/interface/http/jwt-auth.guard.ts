@@ -1,15 +1,24 @@
-import { CanActivate, ExecutionContext, ForbiddenException, Injectable, UnauthorizedException } from '@nestjs/common';
+import { CanActivate, ExecutionContext, ForbiddenException, Inject, Injectable, UnauthorizedException } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { JwtService } from '@nestjs/jwt';
 import { JwtPayload } from '../../application/auth.service';
+import { USER_REPOSITORY, UserRepository } from '../../application/ports';
+import { puedeEntrar } from '../../domain/user';
 import { IS_PUBLIC, PERMITE_TOKEN_FICHAJE } from './decorators';
 
-/** Guard global: exige un JWT válido salvo en rutas marcadas @Public. */
+/**
+ * Guard global: exige un JWT válido salvo en rutas marcadas @Public.
+ *
+ * AUTO-86 · Además lee el usuario en CADA petición: si lo han desactivado o RRHH lo ha dado de baja, queda fuera en su
+ * siguiente clic (antes seguía dentro hasta que caducaba el token, 12 h). Y pone en `req.user` el rol, nombre y correo
+ * actuales, así que un cambio de rol se aplica al momento.
+ */
 @Injectable()
 export class JwtAuthGuard implements CanActivate {
   constructor(
     private readonly reflector: Reflector,
     private readonly jwt: JwtService,
+    @Inject(USER_REPOSITORY) private readonly users: Pick<UserRepository, 'findById'>,
   ) {}
 
   async canActivate(ctx: ExecutionContext): Promise<boolean> {
@@ -32,7 +41,11 @@ export class JwtAuthGuard implements CanActivate {
       const permite = this.reflector.getAllAndOverride<boolean>(PERMITE_TOKEN_FICHAJE, [ctx.getHandler(), ctx.getClass()]);
       if (!permite) throw new ForbiddenException('Este acceso solo sirve para fichar.');
     }
-    req.user = payload;
+
+    const user = await this.users.findById(payload.sub);
+    if (!user || !puedeEntrar(user)) throw new UnauthorizedException('Tu acceso ya no está activo.');
+
+    req.user = { ...payload, email: user.email, name: user.name, role: user.role } satisfies JwtPayload;
     return true;
   }
 }
