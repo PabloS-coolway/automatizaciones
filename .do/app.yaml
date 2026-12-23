@@ -19,6 +19,12 @@
 name: etiquetas-coolway
 region: fra # Frankfurt (lo más cerca de España en DO)
 
+# AUTO-81 · portada del grupo. CNAME en Arsys → etiquetas-coolway-kn5mr.ondigitalocean.app.
+domains:
+  - domain: inicio.grupoyorga.com
+    type: ALIAS
+    minimum_tls_version: "1.2"
+
 services:
   - name: api
     # Se construye desde la raíz del monorepo con el Dockerfile de la API (trae poppler-utils).
@@ -59,7 +65,7 @@ services:
       # AUTO-86 · «He olvidado mi contraseña». El enlace sale SOLO de APP_URL (nunca de las cabeceras). Sin SMTP_URL,
       # MAIL_FROM o APP_URL, el login remite al administrador. Mismo buzón que Tareas y ventas.
       - key: APP_URL
-        value: https://etiquetas-coolway-kn5mr.ondigitalocean.app
+        value: https://inicio.grupoyorga.com
         scope: RUN_TIME
       - key: SMTP_URL
         scope: RUN_TIME
