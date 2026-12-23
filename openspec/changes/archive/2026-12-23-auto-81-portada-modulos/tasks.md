@@ -20,8 +20,8 @@
 
 ## 4. Merge del PR
 
-- [ ] 4.1 Pablo abre y mergea el PR. Verificar: despliegue ACTIVE en DigitalOcean.
+- [x] 4.1 Pablo abre y mergea el PR. Verificar: despliegue ACTIVE en DigitalOcean.
 
 ## 5. Verificación con el negocio
 
-- [ ] 5.1 Comprobar los 5 criterios de aceptación en https://inicio.grupoyorga.com y dejar el resultado en AUTO-81.
+- [x] 5.1 Comprobar los 5 criterios de aceptación en https://inicio.grupoyorga.com y dejar el resultado en AUTO-81.
