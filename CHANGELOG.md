@@ -3,6 +3,17 @@
 Registro de avances del proyecto de automatizaciones de Yorga.
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es/).
 
+## [2026-12-23] AUTO-81 · Arreglo: «demasiadas conexiones» a la base de datos (rama `fix/AUTO-81-conexiones-bd`)
+
+### Corregido
+- **Síntoma:** al abrir la portada en producción, la API dio 60 errores «remaining connection slots are reserved…» y el
+  panel echó a Pablo al login.
+- **Causa raíz:** Prisma abre núcleos*2+1 conexiones por cliente según los núcleos que VE (en App Platform, los del
+  anfitrión) y la app tiene dos clientes; la base de datos de desarrollo de DigitalOcean admite pocas. Desde AUTO-86
+  cada petición consulta al usuario, y la portada lanza varias a la vez.
+- **Arreglo:** `PrismaService` añade `connection_limit=5` a la URL si no lo trae (configurable con
+  `DB_CONNECTION_LIMIT`). Test `prisma-conexiones.spec.ts` (en rojo con el arreglo quitado).
+
 ## [2026-12-23] AUTO-81 · Portada del grupo en inicio.grupoyorga.com, por módulos (rama `feat/AUTO-81-portada-modulos`)
 
 ### Añadido
