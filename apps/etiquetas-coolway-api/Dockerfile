@@ -35,4 +35,6 @@ EXPOSE 3000
 
 # `migrate deploy` es idempotente: seguro en cada arranque (1 instancia). Si se escala a >1,
 # mover la migración a un job PRE_DEPLOY en el app spec.
-CMD ["sh", "-c", "npm run db:migrate && npm run serve -w @yorga/etiquetas-coolway-api"]
+# AUTO-81 · Si la migración falla solo por falta de conexiones (la versión anterior aún vive), arranca igual y
+# reintenta la migración en segundo plano; ver arrancar.sh.
+CMD ["sh", "apps/etiquetas-coolway-api/arrancar.sh"]
