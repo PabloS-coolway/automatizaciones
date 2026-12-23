@@ -13,6 +13,10 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es/).
   cada petición consulta al usuario, y la portada lanza varias a la vez.
 - **Arreglo:** `PrismaService` añade `connection_limit=5` a la URL si no lo trae (configurable con
   `DB_CONNECTION_LIMIT`). Test `prisma-conexiones.spec.ts` (en rojo con el arreglo quitado).
+- **El arreglo no se podía desplegar** (dos despliegues fallidos): la versión vieja tenía ocupadas todas las conexiones
+  y la nueva no podía migrar al arrancar, así que nunca llegaba a sustituirla. `arrancar.sh` (nuevo CMD del Dockerfile):
+  si la migración falla solo por «remaining connection slots», arranca igual y reintenta la migración en segundo plano
+  cada 20 s; cualquier otro error de migración sigue parando el arranque.
 
 ## [2026-12-23] AUTO-81 · Portada del grupo en inicio.grupoyorga.com, por módulos (rama `feat/AUTO-81-portada-modulos`)
 
