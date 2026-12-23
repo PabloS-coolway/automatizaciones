@@ -12,5 +12,5 @@
 ## 3. Cierre
 
 - [x] 3.1 typecheck, pruebas y build; CHANGELOG y ESTADO
-- [ ] 3.2 Variables de correo en DigitalOcean con OK de Pablo; merge. Verificar: despliegue activo
-- [ ] 3.3 Comprobar los 5 criterios en producción y dejarlo en AUTO-86
+- [x] 3.2 Variables de correo en DigitalOcean con OK de Pablo; merge. Verificar: despliegue activo
+- [x] 3.3 Comprobar los 5 criterios en producción y dejarlo en AUTO-86
