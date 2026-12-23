@@ -74,14 +74,14 @@ const CAPITULOS: Capitulo[] = [
   },
   {
     id: 'inicio', ruta: '/inicio', grupo: 'Empezar aquí', titulo: 'Inicio', menu: 'Inicio', quien: 'Para todo el mundo', img: inicioImg,
-    intro: 'Tu pantalla de bienvenida: se adapta a tu rol y te lleva con un clic a todo lo que puedes usar.',
+    intro: 'La portada del grupo (inicio.grupoyorga.com): una tarjeta por cada módulo del panel y por cada app del grupo a la que tienes acceso.',
     acciones: [
-      'Fichar y ver tu jornada de hoy sin salir de aquí (si eres empleado).',
-      'Ver tus próximos cumpleaños del equipo y tu próxima ausencia.',
-      'Si gestionas equipo, ver los indicadores: empleados activos, ausencias por aprobar, usuarios sin ficha, jornadas sin cerrar y fichados ahora.',
-      'Accesos directos a los módulos disponibles para ti.',
+      'Entrar en un módulo (Etiquetas y colección, RRHH, Administración): dentro, el menú solo enseña ese módulo y «Inicio» te devuelve aquí.',
+      'Abrir las apps del grupo (Ventas del día, Gastos, Tareas, Catálogos, Cartelería, Yorgi) en otra pestaña. Cada app te pide todavía su propio usuario.',
+      'Si solo tienes un módulo (por ejemplo, RRHH para fichar), entras directamente en él, sin pasar por la portada.',
+      'Tu jornada, los cumpleaños, tu próxima ausencia y los indicadores de personal están en la portada de RRHH (RRHH → Resumen).',
     ],
-    notas: ['Lo que ves cambia según tu rol y tus permisos: si algo no te aparece, es que tu usuario no tiene acceso a ese módulo.'],
+    notas: ['Lo que ves cambia según tu rol y tus permisos: si algo no te aparece, es que tu usuario no tiene acceso a ese módulo. Las tarjetas de las apps las da el administrador en Roles («Ver la app …»).'],
   },
   {
     id: 'etiquetas', ruta: '/etiquetas', feature: 'etiquetas.ver', grupo: 'Etiquetas y colección', titulo: 'Etiquetas', menu: 'Etiquetas y colección → Etiquetas', quien: 'Para el equipo de etiquetas', img: etiquetasImg,
@@ -151,7 +151,7 @@ const CAPITULOS: Capitulo[] = [
     ],
   },
   {
-    id: 'fichar', ruta: '/mi-jornada', soloEmpleado: true, grupo: 'Personas (RRHH)', titulo: 'Fichar', menu: 'Personas → Fichar', quien: 'Para el personal', img: ficharImg,
+    id: 'fichar', ruta: '/mi-jornada', soloEmpleado: true, grupo: 'Personas (RRHH)', titulo: 'Fichar', menu: 'RRHH → Fichar', quien: 'Para el personal', img: ficharImg,
     intro: 'Fichar tu jornada (entrada, salida y pausas) y ver la de hoy.',
     acciones: [
       'Marcar entrada, salida e inicio/fin de pausa según tu estado.',
@@ -169,7 +169,7 @@ const CAPITULOS: Capitulo[] = [
     ],
   },
   {
-    id: 'ausencias', ruta: '/ausencias', soloEmpleado: true, grupo: 'Personas (RRHH)', titulo: 'Ausencias y vacaciones', menu: 'Personas → Ausencias', quien: 'Para el personal (y quien aprueba)', img: ausenciasImg,
+    id: 'ausencias', ruta: '/ausencias', soloEmpleado: true, grupo: 'Personas (RRHH)', titulo: 'Ausencias y vacaciones', menu: 'RRHH → Ausencias', quien: 'Para el personal (y quien aprueba)', img: ausenciasImg,
     intro: 'Solicitar ausencias y vacaciones, ver su estado y (según tu rol) aprobarlas o administrarlas.',
     acciones: [
       '«Solicitar ausencia»: tipo, fechas, medio día, motivo y justificante (opcional).',
@@ -183,13 +183,13 @@ const CAPITULOS: Capitulo[] = [
     ],
   },
   {
-    id: 'avisos', ruta: '/avisos', soloEmpleado: true, grupo: 'Personas (RRHH)', titulo: 'Avisos', menu: 'Personas → Avisos', quien: 'Para el personal', img: avisosImg,
+    id: 'avisos', ruta: '/avisos', soloEmpleado: true, grupo: 'Personas (RRHH)', titulo: 'Avisos', menu: 'RRHH → Avisos', quien: 'Para el personal', img: avisosImg,
     intro: 'Las notificaciones del módulo de personal (solicitudes por aprobar, decisiones sobre tus ausencias…).',
     acciones: ['Ver tus avisos (los no leídos van marcados).', 'Marcar un aviso como leído.', 'Marcar todos como leídos.'],
     notas: ['El menú muestra un contador con los avisos sin leer.'],
   },
   {
-    id: 'personas', ruta: '/personas', soloEmpleado: true, grupo: 'Personas (RRHH)', titulo: 'Personas', menu: 'Personas → Personas', quien: 'Consulta: el personal · Gestión: RRHH', img: personasImg,
+    id: 'personas', ruta: '/personas', soloEmpleado: true, grupo: 'Personas (RRHH)', titulo: 'Personas', menu: 'RRHH → Personas', quien: 'Consulta: el personal · Gestión: RRHH', img: personasImg,
     intro:
       'El núcleo del día a día: la gestión completa del personal del grupo. Aquí llevas la plantilla, la ficha de cada persona, el organigrama, el control de fichajes y los maestros de RRHH (empresas, zonas y convenios). Este capítulo lo vemos con más detalle por ser el que más se usa.',
     acciones: [

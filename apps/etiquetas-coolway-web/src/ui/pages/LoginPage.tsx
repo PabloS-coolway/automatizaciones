@@ -14,7 +14,7 @@ export function LoginPage() {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
-  const from = (location.state as { from?: { pathname: string } } | null)?.from?.pathname ?? '/etiquetas';
+  const from = (location.state as { from?: { pathname: string } } | null)?.from?.pathname ?? '/inicio'; // AUTO-81 · la portada decide a dónde va cada uno
   if (user) return <Navigate to={from} replace />;
 
   async function onSubmit(e: FormEvent) {

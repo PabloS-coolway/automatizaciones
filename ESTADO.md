@@ -95,8 +95,9 @@ Cambio SDD en `openspec/changes/auto-46-app-fichaje-cuadrantes/` (tareas en su `
   Columna «Ficha RRHH» y botón «Crear ficha» en Usuarios para RRHH/Admin. Falta la 4.3 (probar en producción) y cerrar.
 - AUTO-47 / épica AUTO-80 (22-dic-2026): el panel será la cuenta única del grupo y la portada en inicio.grupoyorga.com.
   Diseño en `diseño/iniciativas/AUTO-47-cuenta-unica/`. Fase 0 (AUTO-86, rama `feat/AUTO-86-fase0-cuenta`): una baja en
-  RRHH corta el acceso, guard contra la BD, límite de intentos, «he olvidado mi contraseña» y CORS cerrado. Siguiente:
-  AUTO-81 (subdominio inicio + lista de apps).
+  RRHH corta el acceso, guard contra la BD, límite de intentos, «he olvidado mi contraseña» y CORS cerrado (en
+  producción 23-dic-2026). AUTO-81: el panel ya está en https://inicio.grupoyorga.com; portada por módulos + apps del
+  grupo en la rama `feat/AUTO-81-portada-modulos`. RRHH se separa como módulo dentro del panel, no como app aparte.
 
 ## Resumen en una línea
 

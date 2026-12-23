@@ -17,6 +17,14 @@ export const FEATURES = [
   'usuarios.password',
   'roles.gestionar',
   'actividad.ver',
+  // AUTO-81 · Apps del grupo. NO protegen rutas del panel: deciden qué tarjetas de app ve cada rol en la portada.
+  // Cada app sigue con su propio login hasta AUTO-83/84.
+  'app.ventas',
+  'app.gastos',
+  'app.tareas',
+  'app.catalogos',
+  'app.carteleria',
+  'app.yorgi',
 ] as const;
 
 export type Feature = (typeof FEATURES)[number];
@@ -32,6 +40,12 @@ export const FEATURE_LABELS: Record<Feature, string> = {
   'usuarios.password': 'Cambiar la contraseña de usuarios',
   'roles.gestionar': 'Gestionar roles y permisos',
   'actividad.ver': 'Ver el log de actividad',
+  'app.ventas': 'Ver la app Ventas del día',
+  'app.gastos': 'Ver la app Gastos',
+  'app.tareas': 'Ver la app Tareas',
+  'app.catalogos': 'Ver la app Catálogos',
+  'app.carteleria': 'Ver la app Cartelería',
+  'app.yorgi': 'Ver la app Yorgi',
 };
 
 /** La feature sin la que nadie podría volver a administrar: no puede quedarse sin ningún rol que la tenga. */

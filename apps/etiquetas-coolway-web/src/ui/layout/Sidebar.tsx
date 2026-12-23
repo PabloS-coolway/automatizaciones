@@ -1,123 +1,81 @@
-import { NavLink } from 'react-router-dom';
+import { NavLink, useLocation } from 'react-router-dom';
 import {
-  Bell,
+  ArrowLeft,
   BoxArrowRight,
   BoxSeamFill,
-  CalendarCheck,
-  ClockHistory,
-  Database,
-  FileEarmarkText,
-  GeoAlt,
   HouseDoorFill,
   Key,
-  People,
   PersonCircle,
   QuestionCircle,
-  Scissors,
-  ShieldLock,
-  Tags,
 } from 'react-bootstrap-icons';
-import { useState, type ReactNode } from 'react';
-import type { Feature } from '@yorga/contracts';
+import { useState } from 'react';
 import { Button } from 'react-bootstrap';
 import { ThemeSwitcher } from './ThemeSwitcher';
 import type { Theme } from '../useTheme';
 import { useAuth } from '../auth/AuthContext';
 import { CambiarPasswordModal } from '../auth/CambiarPasswordModal';
 import { useRrhh } from '../rrhh/RrhhContext';
-
-interface NavItem {
-  to: string;
-  label: string;
-  icon: ReactNode;
-  ready?: boolean;
-  /** REQ-006 · Si se declara, la entrada sólo se ve con esa feature. */
-  feature?: Feature;
-  /** REQ-008 · Si es true, la entrada sólo se ve si el usuario tiene ficha de empleado (módulo RRHH). */
-  soloEmpleados?: boolean;
-  /** REQ-008 Fase 4 · Si es true, muestra el badge de avisos sin leer. */
-  badgeAvisos?: boolean;
-}
-
-/** MEJ-003 · La navegación se agrupa por módulos (antes era plana). Un grupo sin título va suelto. */
-interface NavGroup {
-  title?: string;
-  items: NavItem[];
-}
-
-const NAV: NavGroup[] = [
-  {
-    items: [
-      { to: '/inicio', label: 'Inicio', icon: <HouseDoorFill />, ready: true },
-      { to: '/guia', label: 'Guía de uso', icon: <QuestionCircle />, ready: true },
-    ],
-  },
-  {
-    title: 'Etiquetas y colección',
-    items: [
-      { to: '/etiquetas', label: 'Etiquetas', icon: <Tags />, ready: true, feature: 'etiquetas.ver' },
-      { to: '/maestro', label: 'Base de datos', icon: <Database />, ready: true, feature: 'maestro.ver' },
-      { to: '/poda', label: 'Podar SAP', icon: <Scissors />, ready: true, feature: 'maestro.cargar' },
-      { to: '/surtidos', label: 'Surtidos', icon: <BoxSeamFill />, ready: true, feature: 'maestro.cargar' },
-      { to: '/destinos', label: 'Destinos', icon: <GeoAlt />, ready: true, feature: 'destinos.gestionar' },
-    ],
-  },
-  {
-    title: 'Personas',
-    items: [
-      { to: '/mi-jornada', label: 'Fichar', icon: <ClockHistory />, ready: true, soloEmpleados: true },
-      { to: '/ausencias', label: 'Ausencias', icon: <CalendarCheck />, ready: true, soloEmpleados: true },
-      { to: '/avisos', label: 'Avisos', icon: <Bell />, ready: true, soloEmpleados: true, badgeAvisos: true },
-      { to: '/personas', label: 'Personas', icon: <PersonCircle />, ready: true, soloEmpleados: true },
-    ],
-  },
-  {
-    title: 'Administración',
-    items: [
-      { to: '/usuarios', label: 'Usuarios', icon: <People />, ready: true, feature: 'usuarios.gestionar' },
-      { to: '/roles', label: 'Roles', icon: <ShieldLock />, ready: true, feature: 'roles.gestionar' },
-      { to: '/actividad', label: 'Actividad', icon: <ClockHistory />, ready: true, feature: 'actividad.ver' },
-    ],
-  },
-  {
-    title: 'Próximamente',
-    items: [{ to: '/plantillas', label: 'Plantillas de ventas', icon: <FileEarmarkText /> }],
-  },
-];
+import { appsVisibles, moduloDeRuta, modulosVisibles, pantallasVisibles } from '../../domain/modulos';
+import { ICONO_MODULO, ICONO_PANTALLA } from '../modulos-iconos';
 
 export function Sidebar({ theme, setTheme }: { theme: Theme; setTheme: (t: Theme) => void }) {
   const { user, logout, hasFeature } = useAuth();
   const { esEmpleado, avisosNoLeidos } = useRrhh();
   const [cambiarPass, setCambiarPass] = useState(false);
-  const visibles = (items: NavItem[]) =>
-    items.filter((n) => (!n.feature || hasFeature(n.feature)) && (!n.soloEmpleados || esEmpleado));
+  const { pathname } = useLocation();
+  const acceso = { hasFeature, esEmpleado };
+  const modulos = modulosVisibles(acceso);
+  // AUTO-81 · Si sólo tiene un módulo y ninguna app, no hay portada a la que volver.
+  const tienePortada = modulos.length > 1 || appsVisibles(acceso).length > 0;
+  const actual = moduloDeRuta(pathname);
 
   return (
     <aside className="sidebar">
       <div className="sidebar-brand">
         <BoxSeamFill className="me-2" />
-        <span>Coolway</span>
-        <span className="brand-chip">Yorga</span>
+        <span>Grupo Yorga</span>
       </div>
 
       <nav className="sidebar-nav">
-        {NAV.map((grupo, i) => {
-          const items = visibles(grupo.items);
-          if (items.length === 0) return null; // grupo sin nada visible → no se pinta
-          return (
-            <div key={grupo.title ?? `grupo-${i}`} className="nav-group">
-              {grupo.title && <div className="nav-group-title">{grupo.title}</div>}
-              {items.map((n) => (
-                <NavLink key={n.to} to={n.to} className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
-                  <span className="nav-ico">{n.icon}</span>
-                  <span className="nav-label">{n.label}</span>
-                  {n.badgeAvisos && avisosNoLeidos > 0 && <span className="badge bg-danger rounded-pill ms-auto">{avisosNoLeidos}</span>}
-                  {!n.ready && <span className="soon-tag">pronto</span>}
+        {tienePortada && (
+          <div className="nav-group">
+            <NavLink to="/inicio" className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
+              <span className="nav-ico">{actual ? <ArrowLeft /> : <HouseDoorFill />}</span>
+              <span className="nav-label">Inicio</span>
+            </NavLink>
+          </div>
+        )}
+        {/* Fuera de un módulo (portada, guía) el menú lista los módulos; dentro, sólo las pantallas del módulo. */}
+        {actual ? (
+          <div className="nav-group">
+            <div className="nav-group-title">{actual.nombre}</div>
+            {pantallasVisibles(actual, acceso).map((n) => (
+              <NavLink key={n.to} to={n.to} end className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
+                <span className="nav-ico">{ICONO_PANTALLA[n.to]}</span>
+                <span className="nav-label">{n.label}</span>
+                {n.badgeAvisos && avisosNoLeidos > 0 && <span className="badge bg-danger rounded-pill ms-auto">{avisosNoLeidos}</span>}
+              </NavLink>
+            ))}
+          </div>
+        ) : (
+          modulos.length > 0 && (
+            <div className="nav-group">
+              <div className="nav-group-title">Módulos</div>
+              {modulos.map((m) => (
+                <NavLink key={m.key} to={m.inicio ?? pantallasVisibles(m, acceso)[0].to} className="nav-item">
+                  <span className="nav-ico">{ICONO_MODULO[m.key]}</span>
+                  <span className="nav-label">{m.nombre}</span>
                 </NavLink>
               ))}
             </div>
-          );
-        })}
+          )
+        )}
+        <div className="nav-group">
+          <NavLink to="/guia" className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
+            <span className="nav-ico"><QuestionCircle /></span>
+            <span className="nav-label">Guía de uso</span>
+          </NavLink>
+        </div>
       </nav>
 
       <div className="sidebar-foot">
