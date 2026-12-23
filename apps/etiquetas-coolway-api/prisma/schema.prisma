@@ -102,20 +102,36 @@ model Role {
 
 /// Usuarios internos de la herramienta. Alta/baja por un admin (no hay registro abierto).
 model User {
-  id           Int       @id @default(autoincrement())
-  email        String    @unique
-  name         String
-  passwordHash String    @map("password_hash")
+  id                Int             @id @default(autoincrement())
+  email             String          @unique
+  name              String
+  passwordHash      String          @map("password_hash")
   /// Clave del rol (FK a role.key). Se conserva la columna `role` de antes.
-  role         String    @default("operador")
-  roleRef      Role      @relation(fields: [role], references: [key])
-  active       Boolean   @default(true)
+  role              String          @default("operador")
+  roleRef           Role            @relation(fields: [role], references: [key])
+  active            Boolean         @default(true)
   /// REQ-008 · Enlace 1:1 con su ficha de empleado (RRHH). El módulo RRHH comparte SÓLO la identidad.
-  employee     Employee?
-  createdAt    DateTime  @default(now()) @map("created_at")
-  updatedAt    DateTime  @updatedAt @map("updated_at")
+  employee          Employee?
+  /// AUTO-86 · Enlaces de «he olvidado mi contraseña».
+  restablecimientos PasswordReset[]
+  createdAt         DateTime        @default(now()) @map("created_at")
+  updatedAt         DateTime        @updatedAt @map("updated_at")
 
   @@map("app_user")
+}
+
+/// AUTO-86 · Enlace para poner contraseña nueva. Solo se guarda el sha256 del token; caduca en 1 h y sirve una vez.
+model PasswordReset {
+  id        Int       @id @default(autoincrement())
+  userId    Int       @map("user_id")
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String    @unique @map("token_hash")
+  expiresAt DateTime  @map("expires_at")
+  usedAt    DateTime? @map("used_at")
+  createdAt DateTime  @default(now()) @map("created_at")
+
+  @@index([userId])
+  @@map("password_reset")
 }
 
 /// REQ-008 · Centro de trabajo (con su marca/enseña). Un empleado pertenece a un centro; el organigrama
@@ -175,16 +191,16 @@ model Department {
 /// REQ-012 · Sociedad/empresa jurídica del grupo (VANYOR SAU, YORGA SAU, MAYUKA SLU…). Distinta de la MARCA
 /// (Center.brand). La identidad de negocio del empleado es (empresa + código de empleado).
 model Company {
-  id        Int        @id @default(autoincrement())
+  id         Int        @id @default(autoincrement())
   /// Número/código de empresa que usa RRHH (16, 12, 105, 120…). Clave estable.
-  code      String     @unique
-  name      String
-  employees Employee[]
+  code       String     @unique
+  name       String
+  employees  Employee[]
   /// AUTO-50 · Sociedad jurídica (CIF) a la que pertenece este código de nóminas.
-  sociedadId Int?      @map("sociedad_id")
-  sociedad   Sociedad? @relation(fields: [sociedadId], references: [id])
-  createdAt DateTime   @default(now()) @map("created_at")
-  updatedAt DateTime   @updatedAt @map("updated_at")
+  sociedadId Int?       @map("sociedad_id")
+  sociedad   Sociedad?  @relation(fields: [sociedadId], references: [id])
+  createdAt  DateTime   @default(now()) @map("created_at")
+  updatedAt  DateTime   @updatedAt @map("updated_at")
 
   @@map("hr_company")
 }
@@ -287,77 +303,77 @@ model Seccion {
 /// `User`, por correo). `rrhhRole` es el rol DENTRO del módulo (no reutiliza REQ-006). `managerId` sostiene el
 /// organigrama y la visibilidad jerárquica. Baja = `active=false` (archiva, no borra).
 model Employee {
-  id                 Int                @id @default(autoincrement())
+  id                 Int                 @id @default(autoincrement())
   /// Identidad compartida: el empleado entra con este usuario del login existente.
-  userId             Int                @unique @map("user_id")
-  user               User               @relation(fields: [userId], references: [id])
-  fullName           String             @map("full_name")
+  userId             Int                 @unique @map("user_id")
+  user               User                @relation(fields: [userId], references: [id])
+  fullName           String              @map("full_name")
   position           String?
   /// EMPLEADO | MANAGER | RRHH | ADMIN (rol del módulo RRHH, jerárquico).
-  rrhhRole           String             @default("EMPLEADO") @map("rrhh_role")
+  rrhhRole           String              @default("EMPLEADO") @map("rrhh_role")
   /// Responsable directo → organigrama automático.
-  managerId          Int?               @map("manager_id")
-  manager            Employee?          @relation("Org", fields: [managerId], references: [id])
-  reports            Employee[]         @relation("Org")
-  departmentId       Int?               @map("department_id")
-  department         Department?        @relation(fields: [departmentId], references: [id])
-  centerId           Int?               @map("center_id")
-  center             Center?            @relation(fields: [centerId], references: [id])
-  contractType       String?            @map("contract_type")
+  managerId          Int?                @map("manager_id")
+  manager            Employee?           @relation("Org", fields: [managerId], references: [id])
+  reports            Employee[]          @relation("Org")
+  departmentId       Int?                @map("department_id")
+  department         Department?         @relation(fields: [departmentId], references: [id])
+  centerId           Int?                @map("center_id")
+  center             Center?             @relation(fields: [centerId], references: [id])
+  contractType       String?             @map("contract_type")
   /// REQ-012 · Sociedad jurídica del empleado (per-empleado y autoritativo; distinta de la marca del centro).
-  companyId          Int?               @map("company_id")
-  company            Company?           @relation(fields: [companyId], references: [id])
+  companyId          Int?                @map("company_id")
+  company            Company?            @relation(fields: [companyId], references: [id])
   /// REQ-012 · Código de empleado que usa RRHH. La clave de negocio es (empresa + código).
-  employeeCode       String?            @map("employee_code")
+  employeeCode       String?             @map("employee_code")
   dni                String?
-  categoriaId        Int?               @map("categoria_id")
-  categoria          Categoria?         @relation(fields: [categoriaId], references: [id])
-  contractTypeId     Int?               @map("contract_type_id")
-  contractTypeRef    ContractType?      @relation(fields: [contractTypeId], references: [id])
-  seccionId          Int?               @map("seccion_id")
-  seccion            Seccion?           @relation(fields: [seccionId], references: [id])
+  categoriaId        Int?                @map("categoria_id")
+  categoria          Categoria?          @relation(fields: [categoriaId], references: [id])
+  contractTypeId     Int?                @map("contract_type_id")
+  contractTypeRef    ContractType?       @relation(fields: [contractTypeId], references: [id])
+  seccionId          Int?                @map("seccion_id")
+  seccion            Seccion?            @relation(fields: [seccionId], references: [id])
   /// REQ-012 · Fecha de antigüedad reconocida (separada de `hiredAt`/fecha de alta).
-  fechaAntiguedad    DateTime?          @map("fecha_antiguedad") @db.Date
+  fechaAntiguedad    DateTime?           @map("fecha_antiguedad") @db.Date
   /// Jornada teórica semanal en minutos (p.ej. 2400 = 40 h/semana). `null` = sin horario definido → no se
   /// computan horas extra. La diaria teórica se deriva repartiendo entre los días laborables (L–V).
-  weeklyMinutes      Int?               @map("weekly_minutes")
+  weeklyMinutes      Int?                @map("weekly_minutes")
   /// Días de vacaciones que devenga al año (para el saldo). `null` = sin cupo definido.
-  annualLeaveDays    Int?               @map("annual_leave_days")
+  annualLeaveDays    Int?                @map("annual_leave_days")
   /// Desde qué día se le exige fichar: antes de esta fecha NO se marca "falta fichar" (no existía o no
   /// fichaba). Por defecto, el día de alta. `null` = no se controla la asistencia por faltas.
-  fichajeDesde       DateTime?          @map("fichaje_desde") @db.Date
+  fichajeDesde       DateTime?           @map("fichaje_desde") @db.Date
   /// Datos bancarios opcionales, preparados para una futura nómina (no se usan en Fase 1).
   iban               String?
   /// Fecha de nacimiento (para los próximos cumpleaños del equipo). Sólo la fecha, sin hora.
-  birthDate          DateTime?          @map("birth_date") @db.Date
+  birthDate          DateTime?           @map("birth_date") @db.Date
   /// Privacidad: si el empleado no quiere que su cumpleaños se muestre al equipo. No borra la fecha
   /// (RRHH la necesita), sólo la oculta de los próximos cumpleaños.
-  hideBirthday       Boolean            @default(false) @map("hide_birthday")
-  active             Boolean            @default(true)
-  hiredAt            DateTime?          @map("hired_at")
-  terminatedAt       DateTime?          @map("terminated_at")
-  createdAt          DateTime           @default(now()) @map("created_at")
-  updatedAt          DateTime           @updatedAt @map("updated_at")
+  hideBirthday       Boolean             @default(false) @map("hide_birthday")
+  active             Boolean             @default(true)
+  hiredAt            DateTime?           @map("hired_at")
+  terminatedAt       DateTime?           @map("terminated_at")
+  createdAt          DateTime            @default(now()) @map("created_at")
+  updatedAt          DateTime            @updatedAt @map("updated_at")
   timeEntries        TimeEntry[]
   absences           Absence[]
   notifications      HrNotification[]
   /// AUTO-46 · Control de jornada propio. `null` = hereda el del centro.
-  controlJornada     Boolean?           @map("control_jornada")
+  controlJornada     Boolean?            @map("control_jornada")
   /// AUTO-46 · PIN de la tablet de tienda (hash bcrypt; nunca en claro) y su bloqueo por intentos.
-  pinHash            String?            @map("pin_hash")
-  pinIntentos        Int                @default(0) @map("pin_intentos")
-  pinBloqueadoHasta  DateTime?          @map("pin_bloqueado_hasta")
+  pinHash            String?             @map("pin_hash")
+  pinIntentos        Int                 @default(0) @map("pin_intentos")
+  pinBloqueadoHasta  DateTime?           @map("pin_bloqueado_hasta")
   turnos             Turno[]
   excepcionesJornada ExcepcionJornada[]
   /// AUTO-50 · Convenio PROPIO (del listado de nóminas). `null` = el de la zona de su centro.
-  convenioId         Int?               @map("convenio_id")
-  convenio           Convenio?          @relation(fields: [convenioId], references: [id])
+  convenioId         Int?                @map("convenio_id")
+  convenio           Convenio?           @relation(fields: [convenioId], references: [id])
   /// AUTO-50 · Porcentaje de jornada tal cual lo da nóminas (100, 75, 88.83…). `weeklyMinutes` se deriva de él.
-  jornadaPct         Float?             @map("jornada_pct")
+  jornadaPct         Float?              @map("jornada_pct")
   /// AUTO-50 · Situación que RRHH quiere ver en el registro (guarda legal, excedencia, sustitución…). Texto libre.
   situacion          String?
   /// AUTO-50 · Fecha final del contrato (temporales), si consta.
-  fechaFinContrato   DateTime?          @map("fecha_fin_contrato") @db.Date
+  fechaFinContrato   DateTime?           @map("fecha_fin_contrato") @db.Date
   condiciones        EmployeeCondicion[]
   /// AUTO-49 · Horario habitual propio (si lo tiene, sustituye entero al de su departamento).
   horarioHabitual    HorarioHabitual[]

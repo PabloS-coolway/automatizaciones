@@ -17,6 +17,24 @@ export interface UserDto {
   /** Las features efectivas de ese rol — lo que el front usa para mostrar/ocultar y la API para permitir. */
   features: Feature[];
   active: boolean;
+  /** AUTO-86 · Su ficha de RRHH está de baja: no puede entrar aunque el usuario siga activo. */
+  bajaRrhh?: boolean;
+}
+
+/** AUTO-86 · POST /api/auth/olvido: pide el enlace para poner contraseña nueva. Responde siempre 204. */
+export interface OlvidoRequest {
+  email: string;
+}
+
+/** AUTO-86 · GET /api/auth/olvido/info: si el panel puede mandar el enlace por correo. */
+export interface OlvidoInfo {
+  correo: boolean;
+}
+
+/** AUTO-86 · POST /api/auth/restablecer: pone la contraseña nueva con el token del enlace. */
+export interface RestablecerRequest {
+  token: string;
+  password: string;
 }
 
 /** POST /api/users (alta de usuario, sólo admin). */

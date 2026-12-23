@@ -93,7 +93,10 @@ Cambio SDD en `openspec/changes/auto-46-app-fichaje-cuadrantes/` (tareas en su `
 
 - Rama `feat/AUTO-48-crear-ficha-desde-usuarios`, cambio `openspec/changes/auto-48-crear-ficha-desde-usuarios`.
   Columna «Ficha RRHH» y botón «Crear ficha» en Usuarios para RRHH/Admin. Falta la 4.3 (probar en producción) y cerrar.
-- AUTO-47 (aparte, pendiente): estudiar una cuenta única para el panel y Tareas Yorga (sin base de datos compartida).
+- AUTO-47 / épica AUTO-80 (22-dic-2026): el panel será la cuenta única del grupo y la portada en inicio.grupoyorga.com.
+  Diseño en `diseño/iniciativas/AUTO-47-cuenta-unica/`. Fase 0 (AUTO-86, rama `feat/AUTO-86-fase0-cuenta`): una baja en
+  RRHH corta el acceso, guard contra la BD, límite de intentos, «he olvidado mi contraseña» y CORS cerrado. Siguiente:
+  AUTO-81 (subdominio inicio + lista de apps).
 
 ## Resumen en una línea
 

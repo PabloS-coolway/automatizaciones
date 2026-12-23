@@ -27,7 +27,14 @@ import { crearManejadorMcp } from '../../mcp/interface/http/mcp-http';
 async function bootstrap(): Promise<void> {
   const app = await NestFactory.create<NestExpressApplication>(HttpModule);
   app.setGlobalPrefix('api');
-  app.enableCors(); // el front (Vite) corre en otro puerto en desarrollo
+  /**
+   * AUTO-86 · CORS cerrado: el front y la API comparten origen (DigitalOcean enruta /api y /; en local Vite hace de
+   * proxy), así que no hace falta. Solo se abre a los orígenes de CORS_ORIGINS (separados por comas). El MCP pone el suyo.
+   */
+  const origenes = (process.env.CORS_ORIGINS ?? '').split(',').map((o) => o.trim()).filter(Boolean);
+  if (origenes.length) app.enableCors({ origin: origenes });
+  // Detrás del proxy de DigitalOcean: la IP real (para el límite de intentos) viene en X-Forwarded-For.
+  app.set('trust proxy', 1);
 
   /**
    * ⚠️ Express parsea la query con `qs`, que por defecto tiene `arrayLimit: 20`: a partir de 21

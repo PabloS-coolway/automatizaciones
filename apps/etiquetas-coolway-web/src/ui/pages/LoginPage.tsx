@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Alert, Button, Card, Form, Spinner } from 'react-bootstrap';
 import { BoxSeamFill } from 'react-bootstrap-icons';
-import { Navigate, useLocation, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
 
 /** Pantalla de acceso. Si ya hay sesión, redirige a la app. */
@@ -77,6 +77,9 @@ export function LoginPage() {
               )}
             </Button>
           </Form>
+          <div className="text-center mt-3">
+            <Link to="/recuperar" state={{ email }} className="small">¿Has olvidado tu contraseña?</Link>
+          </div>
         </Card.Body>
       </Card>
     </div>
