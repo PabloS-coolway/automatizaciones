@@ -3,6 +3,19 @@
 Registro de avances del proyecto de automatizaciones de Yorga.
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es/).
 
+## [2026-12-23] AUTO-81 · Portada del grupo en inicio.grupoyorga.com, por módulos (rama `feat/AUTO-81-portada-modulos`)
+
+### Añadido
+- El panel responde en https://inicio.grupoyorga.com (CNAME en Arsys, dominio en DigitalOcean, `APP_URL` nueva).
+- Portada nueva en `/inicio`: tarjetas de los módulos del panel (Etiquetas y colección, RRHH, Administración) y de las
+  apps del grupo (Ventas del día, Gastos, Tareas, Catálogos, Cartelería, Yorgi), según el acceso de cada uno.
+- Permisos `app.*` en Roles («Ver la app …»); la migración `auto_81_permisos_apps` se los da a los administradores.
+- Portada del módulo RRHH en `/rrhh` con lo que antes estaba en Inicio (jornada, cumpleaños, próxima ausencia, KPIs).
+
+### Cambiado
+- El menú lateral enseña solo el módulo en el que estás, con «Inicio» para volver.
+- Quien tiene un solo módulo y ninguna app entra directo a él; tras el login se va a la portada (antes, a /etiquetas).
+
 ## [2026-12-22] AUTO-86 · Fase 0 de la cuenta única: una baja en RRHH corta el acceso, y login más seguro (rama `feat/AUTO-86-fase0-cuenta`)
 
 ### Corregido
