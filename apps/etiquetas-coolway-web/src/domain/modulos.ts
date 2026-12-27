@@ -79,10 +79,10 @@ export interface AppGrupo {
 export const APPS_GRUPO: AppGrupo[] = [
   { key: 'ventas', nombre: 'Ventas del día', desc: 'Ventas de las tiendas online, en directo.', url: 'https://ventas.grupoyorga.com', feature: 'app.ventas' },
   { key: 'gastos', nombre: 'Gastos', desc: 'Tickets y notas de gastos.', url: 'https://gastos.grupoyorga.com', feature: 'app.gastos' },
-  { key: 'tareas', nombre: 'Tareas', desc: 'Tareas y proyectos de los equipos.', url: 'https://tareas-yorga-ewv2n.ondigitalocean.app', feature: 'app.tareas' },
-  { key: 'catalogos', nombre: 'Catálogos', desc: 'Catálogos de wholesale.', url: 'https://coolway-catalogos-a8zdf.ondigitalocean.app', feature: 'app.catalogos' },
-  { key: 'carteleria', nombre: 'Cartelería', desc: 'Pantallas de las tiendas.', url: 'https://yorga-signage-3ci3i.ondigitalocean.app', feature: 'app.carteleria' },
-  { key: 'yorgi', nombre: 'Yorgi', desc: 'Pregunta a Yorgi por ventas, pedidos y productos.', url: 'https://agente-consulta-icfb4.ondigitalocean.app', feature: 'app.yorgi' },
+  { key: 'tareas', nombre: 'Tareas', desc: 'Tareas y proyectos de los equipos.', url: 'https://tareas.grupoyorga.com', feature: 'app.tareas' },
+  { key: 'catalogos', nombre: 'Catálogos', desc: 'Catálogos de wholesale.', url: 'https://catalogos.grupoyorga.com', feature: 'app.catalogos' },
+  { key: 'carteleria', nombre: 'Cartelería', desc: 'Pantallas de las tiendas.', url: 'https://carteleria.grupoyorga.com', feature: 'app.carteleria' },
+  { key: 'yorgi', nombre: 'Yorgi', desc: 'Pregunta a Yorgi por ventas, pedidos y productos.', url: 'https://yorgi.grupoyorga.com', feature: 'app.yorgi' },
 ];
 
 export interface Acceso {

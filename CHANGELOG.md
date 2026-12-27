@@ -3,6 +3,12 @@
 Registro de avances del proyecto de automatizaciones de Yorga.
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es/).
 
+## [2026-12-27] AUTO-82 · Las apps del grupo en su subdominio (rama `feat/AUTO-82-portada-subdominios`)
+
+### Cambiado
+- Las tarjetas de la portada abren tareas, catalogos, carteleria y yorgi.grupoyorga.com en vez de sus direcciones
+  …ondigitalocean.app, que siguen funcionando. Test nuevo: cada app abre su subdominio.
+
 ## [2026-12-23] AUTO-81 · Arreglo: «demasiadas conexiones» a la base de datos (rama `fix/AUTO-81-conexiones-bd`)
 
 ### Corregido

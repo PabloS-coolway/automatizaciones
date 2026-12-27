@@ -66,4 +66,8 @@ describe('AUTO-81 · portada por módulos', () => {
   it('cada app tiene su permiso en el catálogo', () => {
     for (const app of appsVisibles(ADMIN)) expect(FEATURES).toContain(app.feature);
   });
+
+  it('cada app abre su subdominio de grupoyorga.com (AUTO-82)', () => {
+    for (const app of appsVisibles(ADMIN)) expect(app.url).toBe(`https://${app.key}.grupoyorga.com`);
+  });
 });
