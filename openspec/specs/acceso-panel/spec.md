@@ -2,7 +2,7 @@
 
 ## Purpose
 
-TBD - created by archiving change auto-86-fase0-cuenta. Update Purpose after archive.
+Quién puede entrar en el panel del grupo (https://inicio.grupoyorga.com) y cómo se protege el acceso: solo cuentas activas, límite de intentos, recuperación de la contraseña por correo y una API que solo atiende al panel (AUTO-86, primer paso de la cuenta única).
 
 ## Requirements
 
