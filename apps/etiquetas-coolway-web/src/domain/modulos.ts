@@ -65,7 +65,7 @@ export const MODULOS: Modulo[] = [
   },
 ];
 
-export type AppKey = 'ventas' | 'gastos' | 'tareas' | 'catalogos' | 'carteleria' | 'yorgi';
+export type AppKey = 'ventas' | 'gastos' | 'tareas' | 'catalogos' | 'carteleria' | 'growth';
 
 export interface AppGrupo {
   key: AppKey;
@@ -82,7 +82,7 @@ export const APPS_GRUPO: AppGrupo[] = [
   { key: 'tareas', nombre: 'Tareas', desc: 'Tareas y proyectos de los equipos.', url: 'https://tareas.grupoyorga.com', feature: 'app.tareas' },
   { key: 'catalogos', nombre: 'Catálogos', desc: 'Catálogos de wholesale.', url: 'https://catalogos.grupoyorga.com', feature: 'app.catalogos' },
   { key: 'carteleria', nombre: 'Cartelería', desc: 'Pantallas de las tiendas.', url: 'https://carteleria.grupoyorga.com', feature: 'app.carteleria' },
-  { key: 'yorgi', nombre: 'Yorgi', desc: 'Pregunta a Yorgi por ventas, pedidos y productos.', url: 'https://yorgi.grupoyorga.com', feature: 'app.yorgi' },
+  { key: 'growth', nombre: 'Growth AI', desc: 'Inversión publicitaria y crecimiento de las marcas.', url: 'https://growth-ia.grupoyorga.com', feature: 'app.growth' },
 ];
 
 export interface Acceso {

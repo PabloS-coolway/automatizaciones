@@ -1,5 +1,6 @@
 import { FEATURES, type Feature } from '@yorga/contracts';
 import {
+  APPS_GRUPO,
   appsVisibles,
   entradaDirecta,
   entradaModulo,
@@ -68,6 +69,13 @@ describe('AUTO-81 · portada por módulos', () => {
   });
 
   it('cada app abre su subdominio de grupoyorga.com (AUTO-82)', () => {
-    for (const app of appsVisibles(ADMIN)) expect(app.url).toBe(`https://${app.key}.grupoyorga.com`);
+    for (const app of appsVisibles(ADMIN).filter((a) => a.key !== 'growth')) expect(app.url).toBe(`https://${app.key}.grupoyorga.com`);
+  });
+
+  it('Growth AI sustituye a Yorgi en la portada (AUTO-94)', () => {
+    const keys = appsVisibles(ADMIN).map((a) => a.key);
+    expect(keys).toContain('growth');
+    expect(keys).not.toContain('yorgi');
+    expect(APPS_GRUPO.find((a) => a.key === 'growth')).toMatchObject({ url: 'https://growth-ia.grupoyorga.com', feature: 'app.growth' });
   });
 });

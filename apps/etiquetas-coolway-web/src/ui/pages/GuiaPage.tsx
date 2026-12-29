@@ -77,7 +77,7 @@ const CAPITULOS: Capitulo[] = [
     intro: 'La portada del grupo (inicio.grupoyorga.com): una tarjeta por cada módulo del panel y por cada app del grupo a la que tienes acceso.',
     acciones: [
       'Entrar en un módulo (Etiquetas y colección, RRHH, Administración): dentro, el menú solo enseña ese módulo y «Inicio» te devuelve aquí.',
-      'Abrir las apps del grupo (Ventas del día, Gastos, Tareas, Catálogos, Cartelería, Yorgi) en otra pestaña. Cada app te pide todavía su propio usuario.',
+      'Abrir las apps del grupo (Ventas del día, Gastos, Tareas, Catálogos, Cartelería, Growth AI) en otra pestaña. Cada app te pide todavía su propio usuario.',
       'Si solo tienes un módulo (por ejemplo, RRHH para fichar), entras directamente en él, sin pasar por la portada.',
       'Tu jornada, los cumpleaños, tu próxima ausencia y los indicadores de personal están en la portada de RRHH (RRHH → Resumen).',
     ],
