@@ -3,6 +3,19 @@
 Registro de avances del proyecto de automatizaciones de Yorga.
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es/).
 
+## [2026-12-29] AUTO-94 · Growth AI sustituye a Yorgi en la portada (rama `feat/AUTO-82-portada-subdominios`)
+
+### Cambiado
+- Yorgi se apaga (lo que hacía está en «Preguntar» de Ventas del día): su tarjeta y su permiso salen de la portada y
+  de Roles. Tarjeta nueva Growth AI → https://growth-ia.grupoyorga.com, permiso «Ver la app Growth AI» solo para
+  administradores al desplegar (migración 20261229120000_auto_94_permiso_growth).
+
+## [2026-12-27] AUTO-82 · Las apps del grupo en su subdominio (rama `feat/AUTO-82-portada-subdominios`)
+
+### Cambiado
+- Las tarjetas de la portada abren tareas, catalogos, carteleria y yorgi.grupoyorga.com en vez de sus direcciones
+  …ondigitalocean.app, que siguen funcionando. Test nuevo: cada app abre su subdominio.
+
 ## [2026-12-23] AUTO-81 · Arreglo: «demasiadas conexiones» a la base de datos (rama `fix/AUTO-81-conexiones-bd`)
 
 ### Corregido

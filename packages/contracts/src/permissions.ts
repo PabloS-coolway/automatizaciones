@@ -24,7 +24,8 @@ export const FEATURES = [
   'app.tareas',
   'app.catalogos',
   'app.carteleria',
-  'app.yorgi',
+  // AUTO-94 · Growth AI sustituye a Yorgi (apagado: su función pasó a «Preguntar» de Ventas del día).
+  'app.growth',
 ] as const;
 
 export type Feature = (typeof FEATURES)[number];
@@ -45,7 +46,7 @@ export const FEATURE_LABELS: Record<Feature, string> = {
   'app.tareas': 'Ver la app Tareas',
   'app.catalogos': 'Ver la app Catálogos',
   'app.carteleria': 'Ver la app Cartelería',
-  'app.yorgi': 'Ver la app Yorgi',
+  'app.growth': 'Ver la app Growth AI',
 };
 
 /** La feature sin la que nadie podría volver a administrar: no puede quedarse sin ningún rol que la tenga. */
